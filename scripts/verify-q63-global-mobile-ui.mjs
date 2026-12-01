@@ -8,6 +8,7 @@ const pages=readdirSync(new URL('../src/pages/',import.meta.url))
  .filter(name=>name.endsWith('.tsx'));
 const css=read('src/global-page-header-cleanup.css');
 const app=read('src/main.tsx');
+const shell=read('src/components/AppShell.tsx');
 assert.ok(app.includes("import './global-page-header-cleanup.css'"));
 for(const key of ['.module-page-hero','.module-page-copy',
  'flex-direction:column','align-items:flex-start',
@@ -43,6 +44,6 @@ assert.ok(read('src/pages/ModulePage.tsx').includes('This module is not availabl
  'Unavailable modules must remain clearly labelled');
 assert.ok(read('src/pages/UserManagementPage.tsx').includes('UserActionDialog'),
  'Account role enforcement controls must remain intact');
-assert.ok(read('src/components/CallProvider.tsx').includes("dli_call_signal_durable"),
- 'Do not modify original call signaling');
+assert.ok(!shell.includes('CallProvider')&&!shell.includes('useDliCalls'),
+ 'Retired phone/video calls must not be mounted in the app shell');
 console.log('Q63: all '+pages.length+' page source files, full-width 360–480px header contracts, clean metadata and core actions verified.');
