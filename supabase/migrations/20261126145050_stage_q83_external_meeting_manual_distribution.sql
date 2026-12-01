@@ -75,3 +75,63 @@ drop policy if exists dli_meeting_reminder_delivery_create on public.dli_meeting
 drop policy if exists communication_reminders_read on public.communication_reminders;
 drop policy if exists communication_reminders_insert on public.communication_reminders;
 drop policy if exists communication_reminders_update on public.communication_reminders;
+
+-- Stop server-side delivery too. Keep the rows for audit, but cancel work that
+-- would send old in-app/email announcements or reminders after this release.
+drop trigger if exists dli_notice_email_enqueue on public.dli_notices;
+drop trigger if exists dli_meeting_reminder_email_enqueue on public.dli_meeting_reminders;
+drop trigger if exists dli_meeting_reminder_push_enqueue on public.dli_meeting_reminders;
+
+update public.dli_notice_email_outbox
+set status='cancelled', claimed_at=null,
+    last_error='Automatic announcement and reminder delivery is retired; use owner-managed WhatsApp.'
+where status in ('pending','sending');
+
+update public.dli_meeting_reminder_deliveries
+set status='cancelled',
+    last_error='Automatic meeting reminders are retired; use owner-managed WhatsApp.'
+where status='pending';
+
+update public.dli_push_outbox
+set status='failed', claimed_at=null,
+    last_error='Automatic announcement and meeting reminders are retired; use owner-managed WhatsApp.'
+where kind in ('urgent_notice','conference_reminder','meeting_reminder')
+  and status in ('pending','sending');
+
+-- Remove the retired in-app conference system from every client-facing path.
+-- Keep rows and private audit history for recordkeeping; do not delete data.
+revoke all on table public.dli_conference_rooms, public.dli_conference_attendees,
+  public.dli_conference_chat, public.dli_conference_schedules,
+  public.dli_prod_realtimekit_room_map, public.dli_prod_realtimekit_participants
+  from public,anon,authenticated;
+
+drop policy if exists dli_q52_conference_schedule_read on public.dli_conference_schedules;
+drop trigger if exists dli_q52_urgent_push on public.dli_notices;
+
+do $retire_in_app_conferencing$
+declare routine_signature regprocedure;
+declare routine_name text;
+begin
+  foreach routine_name in array array[
+    'public.dli_conference_create(text,text,text,uuid)',
+    'public.dli_conference_join(uuid)',
+    'public.dli_conference_action(uuid,text,uuid)',
+    'public.dli_conference_send(uuid,text)',
+    'public.dli_schedule_conference(uuid,timestamptz)',
+    'public.dli_prod_realtimekit_access(uuid)',
+    'public.dli_push_enqueue_due_conferences()'
+  ] loop
+    routine_signature:=to_regprocedure(routine_name);
+    if routine_signature is not null then
+      execute format(
+        'revoke all on function %s from public,anon,authenticated,service_role',
+        routine_signature
+      );
+    end if;
+  end loop;
+end
+$retire_in_app_conferencing$;
+
+-- Existing in-app notices are no longer active; WhatsApp is the distribution
+-- channel. This preserves their history and leaves meeting records intact.
+update public.dli_notices set status='withdrawn' where status='live';

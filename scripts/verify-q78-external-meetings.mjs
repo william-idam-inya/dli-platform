@@ -20,7 +20,19 @@ for(const needle of ['create or replace function public.dli_create_external_meet
  "default '{}'::integer[]",'security invoker','select distinct unnest(p_attendee_ids)',
  'insert into public.dli_external_meeting_attendees','revoke all on table public.dli_notices',
  'public.dli_notice_recipients,','public.communication_reminders',
- 'dli_meeting_reminders_create','communication_reminders_insert'])
+ 'dli_meeting_reminders_create','communication_reminders_insert',
+ 'drop trigger if exists dli_notice_email_enqueue',
+ 'drop trigger if exists dli_meeting_reminder_email_enqueue',
+ 'drop trigger if exists dli_meeting_reminder_push_enqueue',
+ 'drop trigger if exists dli_q52_urgent_push',
+ 'public.dli_conference_create(text,text,text,uuid)',
+ 'public.dli_conference_join(uuid)','public.dli_conference_action(uuid,text,uuid)',
+ 'public.dli_conference_send(uuid,text)','public.dli_schedule_conference(uuid,timestamptz)',
+ 'public.dli_prod_realtimekit_access(uuid)','public.dli_push_enqueue_due_conferences()',
+ 'from public,anon,authenticated,service_role','set status=\'withdrawn\' where status=\'live\'',
+ "where status in ('pending','sending')",
+ "where kind in ('urgent_notice','conference_reminder','meeting_reminder')",
+ "set status='cancelled', claimed_at=null"])
  assert.ok(revision.includes(needle),'Missing Q83 backend behavior: '+needle);
 for(const needle of ['meet.google.com','type="datetime-local"','p_attendee_ids',
  'Share the meeting details with invitees through WhatsApp','Join Google Meet'])
@@ -30,8 +42,14 @@ assert.ok(!ui.includes('p_reminder_offsets')&&!ui.includes('Remind invitees')&&
  'Meeting UI must leave all announcement and reminder distribution outside DLI');
 assert.ok(app.includes('path="/conferences" element={<Navigate to="/timetable?tab=meet"'),
  'Conference route must forward to external meeting links');
+assert.ok(app.includes('path="/conference-rooms" element={<Navigate to="/timetable?tab=meet"'),
+ 'Legacy conference room URLs must forward to the external meeting schedule');
 assert.ok(push.includes("body?.kind==='call'")&&push.includes('DLI calling is disabled'),
  'Retired calling push guard remains intact');
+assert.ok(!push.includes('RESEND_API_KEY')&&!push.includes('api.resend.com')&&
+ !push.includes('dispatchNoticeEmails')&&!push.includes('dli_push_enqueue_due_conferences')&&
+ push.includes(".eq('kind','message')")&&push.includes("row.kind!=='message'"),
+ 'Scheduled delivery must send direct-message push only; announcements, meeting reminders and email stay external');
 assert.ok(recovery.includes('claimed_at')&&scheduler.includes('dli_notice_dispatch_token')&&
  scheduler.includes('dli-q80-notification-dispatch')&&apiKeySchedule.includes('dli_publishable_key'),
  'Existing service-only delivery protections remain intact');

@@ -89,6 +89,7 @@ function ClassesRedirect(){const [params]=useSearchParams();return <Navigate to=
 const IMPLEMENTED_PATHS:ReadonlySet<string>=new Set([
  '/','/enrolment','/payroll','/profile','/feedback','/users','/people','/members/:userId',
  '/conferences','/meetings','/academics','/cohorts','/assignments','/classes','/my-classes','/private-classes',
+ '/conference-rooms',
  '/study','/learning','/assessments','/quizzes','/schedule','/attendance','/finance','/finance/reviews',
  '/communications','/communications/reminders','/announcements','/reports/audit','/reports','/settings','/timetable','/activity','/tutors','/audit-trail',
 ]);
@@ -109,6 +110,7 @@ function Workspace(){return <RequireWorkspace><AppShell><ProfileSetupGate><Suspe
  <Route path="/users" element={<AllowedArea path="/users"><Navigate to="/people?tab=staff" replace/></AllowedArea>}/>
  <Route path="/tutors" element={<AllowedArea path="/tutors"><Navigate to="/people?tab=staff" replace/></AllowedArea>}/>
  <Route path="/conferences" element={<Navigate to="/timetable?tab=meet" replace/>}/>
+ <Route path="/conference-rooms" element={<Navigate to="/timetable?tab=meet" replace/>}/>
  <Route path="/meetings" element={<AllowedArea path="/meetings"><Navigate to="/timetable?tab=meet" replace/></AllowedArea>}/>
  <Route path="/cohorts" element={<AllowedArea path="/cohorts"><Navigate to="/academics?tab=classes" replace/></AllowedArea>}/>
  <Route path="/assignments" element={<Navigate to="/academics?tab=results" replace/>}/>
