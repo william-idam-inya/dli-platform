@@ -1,6 +1,6 @@
 # DLI-ONLINE deployment and recovery status
 
-Last checked: 2026-12-04 (Africa/Lagos).
+Last checked: 2026-12-05 (Africa/Lagos).
 
 ## Production
 
@@ -11,8 +11,8 @@ Last checked: 2026-12-04 (Africa/Lagos).
 
 ## Current release candidate
 
-- PR #130 remains open; application changes are at `2b96356788a6b087c05e7f2d573ab767ce3052b4`, with this recovery register on the same branch.
-- On 2026-12-04, `TypeScript, source guards and browser bundle` and `Cloudflare Pages: dli-platform-qa` succeeded for documentation commit `368c856`. Cloudflare deployed the QA branch preview. A read-only browser check of `/academics` redirected to the branded `/login` page because the browser was unauthenticated; there were no console warnings or errors. This does not verify authenticated roles or production. The source validation workflow does not deploy.
+- PR #130 remains open at application commit `ab3bc2bbc930a73433b53d982b1c6cf2cd1a008e`; the full source validation workflow and Cloudflare QA deployment succeeded.
+- QA Preview for `ab3bc2b`: `https://00a3be31.dli-platform-qa.pages.dev`; branch alias: `https://codex-q82-class-course-outli.dli-platform-qa.pages.dev`. The browser rendered the branded sign-in page. Authenticated role flows remain unverified because separate QA accounts were unavailable. Production Pages and production Supabase remain unchanged.
 - PR #130 stages Q83 and updated functions/UI only. Merging the PR is configured to trigger production Pages; its database migration is a separate production release risk.
 
 ## Backup and recovery

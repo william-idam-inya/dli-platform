@@ -1,12 +1,14 @@
 # DLI-ONLINE testing report
 
-## Q85 local candidate
+## Q85 QA candidate
 
-Branch: `codex/q82-class-course-outlines`, continuing PR #130. The Q85 source is a development/QA candidate; it has not been deployed to production.
+Branch: `codex/q82-class-course-outlines`, continuing PR #130 at `ab3bc2b`. QA is deployed at [the immutable build preview](https://00a3be31.dli-platform-qa.pages.dev) and [the branch preview](https://codex-q82-class-course-outli.dli-platform-qa.pages.dev). The source and schema are development/QA only; production has not been deployed or migrated.
 
 | Check | Result | Evidence and limit |
 |---|---|---|
 | `npm run build` | Passed | TypeScript and Vite completed; 2,218 modules transformed. Prebuild ran AI, migration-integrity, pricing, Q75, Q76, Q50, calling-retirement, Q78 and Q84/Q85 source guards. Postbuild scanned 81 browser artifacts. |
+| GitHub `DLI validation (no deploy)` | Passed | All 77 steps passed for `ab3bc2b`, including source guards, TypeScript, Vite build, artifact checks and production-release blocking gate. |
+| Cloudflare Pages `dli-platform-qa` | Passed | QA deployment completed for `ab3bc2b`; immutable preview is `00a3be31.dli-platform-qa.pages.dev`. |
 | `npm run check:role-matrix` | Passed | 26 role cases and 28 guarded routes. This is a source-level matrix, not live RLS impersonation. |
 | `npm run check:q31-sidebar-navigation` | Passed | One canonical sidebar; no duplicate header search/message shortcuts; old route redirects retained. |
 | `node scripts/verify-q35-global-focus-roles-realtime.mjs` | Passed | Role, learning/finance safeguards, and retired conferencing route checks. |
@@ -19,13 +21,13 @@ Branch: `codex/q82-class-course-outlines`, continuing PR #130. The Q85 source is
 
 ## QA visual review
 
-Pending the current PR branch build. Previous QA previews redirected unauthenticated routes to sign-in; no credentials were entered. Production remains unchanged.
+The deployed preview rendered the branded sign-in page. The role-based workspaces are behind QA authentication; no QA credentials were available, and none were entered. This confirms the QA build and login surface only, not authenticated dashboard, broadcast, Drive or Meet workflows. Production remains unchanged.
 
 ## Not verified
 
 - Authenticated Founder, Admin, Assistant Admin, Tutor, Free Student and Paid Student acceptance.
 - Live positive/negative RLS checks for class Drive links, broadcasts and cross-class access using authorized accounts.
-- Full desktop/tablet/mobile browser review of every workspace and real-device accessibility.
+- Full desktop/tablet/mobile browser review of authenticated workspaces and real-device accessibility.
 - Full backup restoration of schema, rows, Auth identities and private Storage.
 - Production schema/Auth/Edge Function parity or any production migration/deployment.
 - Final tutoring schedule, class rosters, approved Drive folders, course content and attendance operation.

@@ -1,11 +1,11 @@
 # DLI-ONLINE handover
 
-Updated 2026-12-04 (Africa/Lagos).
+Updated 2026-12-05 (Africa/Lagos).
 
 ## Start here
 
 1. Read [project context](PROJECT_CONTEXT.md), [recovery report](PROJECT_RECOVERY_REPORT.md), [requirements](MASTER_REQUIREMENTS.md), and [outstanding tasks](OUTSTANDING_TASKS.md).
-2. Continue on branch `codex/q82-class-course-outlines` at the latest PR #130 head. Q85 adds the editorial shell, Drive resources, role broadcasts and in-app Meet reminder workflow.
+2. Continue on branch `codex/q82-class-course-outlines` at the latest PR #130 head (`ab3bc2b`). Q85 adds the editorial shell, Drive resources, role broadcasts and in-app Meet reminder workflow.
 3. Read `docs/q75-dli-online-comprehensive-tutorial-20261126.md` for current pricing/timetable/tutor-compensation directives; read Q23/Q24 for manual payment and tutor payout rules.
 4. Do not merge/deploy to production, apply Q83–Q85 there, change production Auth/Edge Functions, or open paid enrolment until [the recovery gate](DEPLOYMENT_STATUS.md) is cleared.
 
@@ -15,7 +15,7 @@ Updated 2026-12-04 (Africa/Lagos).
 - The Q85 shell has one role-filtered sidebar, compact page-title/profile/notification header, urgent broadcast ticker and near-session Google Meet banner. The six canvas themes are Free Student, Paid Student, Tutor, Admin, Assistant Admin and DLI Founder.
 - The active learning workspace routes each subject to its authorized Drive folder. Built-in lesson-file/course-outline upload, assignment submission and gradebook components were removed from source; their database records were preserved.
 - Broadcasts use the audited in-app announcement table and independent Founder publication. Direct-message safeguards remain. Meet reminders are local UI only; invitations and outbound reminders remain owner-managed through WhatsApp.
-- A clean local build and typecheck passed. QA preview visual review and authenticated role acceptance remain pending until the current branch build completes; production is not deployed.
+- Local build and all 77 GitHub validation steps passed; Cloudflare deployed QA preview `https://00a3be31.dli-platform-qa.pages.dev`. Its branded sign-in screen rendered, but the authenticated role views remain unreviewed because QA accounts were unavailable; production is not deployed.
 - The 13-object private R2 backup copy is present, but complete schema/Auth/migration-history and verified isolated restoration remain outstanding.
 - Q74 consolidation PR #122 remains a separate integration task. Q85 adds the shared design tokens, while page-specific and legacy style imports remain; native confirmation dialogs outside this redesign also remain.
 - Supabase issue #31 (attachment-deletion RLS correlation), #36 (class/offering membership), and #44 (development Auth redirect) remain open; #28 remains the overall release gate.
@@ -26,7 +26,7 @@ Updated 2026-12-04 (Africa/Lagos).
 - Requested: recover project state, keep working without waiting for a reply, use available laptop access, write permanent context and continue safe implementation.
 - Implemented for the Q85 continuation: one editorial app shell, role-specific canvas tokens, persistent urgent announcements, class-scoped Google Drive routing, broadcast channels, and a near-session Meet banner; removed deprecated lesson upload, assignment and gradebook UI while retaining underlying records.
 - Database: applied Q83–Q85 to the development project only. Q83 now handles dev/production-specific conferencing table names; Q85 aligns Drive-folder reads to free-demo and paid-student class visibility.
-- Verification: `npm run typecheck`, `npm run build`, migration-integrity, source guards and browser-bundle scan passed locally. See [testing report](TESTING_REPORT.md) for preview and role-acceptance status.
+- Verification: `npm run build`, migration-integrity, source guards and browser-bundle scan passed locally; GitHub validation passed all 77 steps; QA Pages deployment succeeded. See [testing report](TESTING_REPORT.md) for the authenticated role-acceptance limitation.
 - Deployment: QA only. No production migration or Pages release was performed.
 
 ## Next action
