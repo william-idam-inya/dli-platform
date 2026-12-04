@@ -5,7 +5,7 @@ Prepared 2026-12-04 (Africa/Lagos) from the repository, GitHub, Supabase, Cloudf
 ## 1. Current repository state
 
 - Repository: `william-idam-inya/dli-platform`; 1,875 reachable commits; 155 remote branches (156 remote refs including `origin/HEAD`); 124 pull requests examined across two pages.
-- Active continuation branch: `codex/q82-class-course-outlines`, fast-forwarded to `2b96356788a6b087c05e7f2d573ab767ce3052b4`, matching open PR #130. It was clean before this report was added. Separate Q75 worktree at `40786cf` was not altered.
+- Active continuation branch: `codex/q82-class-course-outlines`, fast-forwarded to PR #130 app code head `2b96356788a6b087c05e7f2d573ab767ce3052b4` and updated with the recovery register on the same branch. The worktree was clean at recovery start before the register was first added. Separate Q75 worktree at `40786cf` was not altered.
 - Q82 is a large existing React/TypeScript/Vite application with Supabase and Cloudflare; no replatforming is warranted. See [architecture](ARCHITECTURE.md).
 
 ## 2. Recovered development history
@@ -23,7 +23,7 @@ The prior recovered Codex task was to audit the current production candidate and
 - Q75 source and safeguards represent the ₦7,000 comprehensive monthly plan, manual student evidence review and manual tutor compensation reference without automating payment or payout.
 - Q64 role-scoped media index and search infrastructure exists in source.
 - Q72/Q73 UI/metadata work is merged; the current metadata verification script covers 36 pages.
-- Q82 PR #130 latest head has passing GitHub QA Pages and TypeScript/source-guard/browser-bundle checks.
+- PR #130 application code head `2b96356` passed local checks; documentation snapshot `368c856` passed GitHub source validation and Cloudflare QA checks, and its unauthenticated preview redirected to sign-in without console warnings/errors.
 - Live production `/academics` rendered during a read-only browser check. This verifies delivery of that page only.
 
 ## 5. Partially implemented features
@@ -59,7 +59,7 @@ Open PRs: #130 active Q82; #122 CSS/dialog consolidation; #108 and #107 overlapp
 ## 10. Production deployment status
 
 - Cloudflare Pages production served main commit `3516fbd42bbe27f8b2b3c2fd682e757dab7e24f8` on 2026-11-26 14:08 UTC.
-- PR #130 is not deployed; its QA and source CI checks passed on 2026-12-01.
+- PR #130 is not deployed; the QA preview and source CI checks passed on 2026-12-04.
 - Existing approved private R2 backup copy: 13 objects, 2,511,338 bytes. Full backup coverage and isolated restore remain missing; no deployment/migration/Edge Function change was performed.
 
 ## 11. Security concerns

@@ -15,9 +15,9 @@ Last recovered: 2026-12-04 (Africa/Lagos). The repository is the technical sourc
 
 ## Active source state
 
-- The continuation worktree is `codex/q82-class-course-outlines` at `2b96356788a6b087c05e7f2d573ab767ce3052b4`, matching open PR [#130](https://github.com/william-idam-inya/dli-platform/pull/130). The Q82 worktree was clean before this register was added.
+- The continuation worktree is `codex/q82-class-course-outlines` with application code at `2b96356788a6b087c05e7f2d573ab767ce3052b4` and this register committed on open [PR #130](https://github.com/william-idam-inya/dli-platform/pull/130). The Q82 worktree was clean before this register was added.
 - A separate `feature/stage-q75-dli-online-comprehensive-tutorial` worktree remains at `40786cf`; it was not modified.
-- PR #130 is open and its latest GitHub Actions checks completed successfully on 2026-12-01. It is not deployed to production.
+- PR #130 is open. GitHub validation and QA preview passed for documentation snapshot `368c856` on 2026-12-04; the preview rendered its sign-in page without console warnings/errors. It is not deployed to production.
 - Production Pages last served commit `3516fbd42bbe27f8b2b3c2fd682e757dab7e24f8` on 2026-11-26. Production Supabase has Q82 schema, not Q83.
 
 ## Product decisions that must remain configurable or unresolved

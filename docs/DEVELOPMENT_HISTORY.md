@@ -12,13 +12,13 @@ This is a verified milestone timeline, not a complete prose copy of all commits.
 | 2026-11-23, Q73 | merged PR #121; commit `7798d45` | Visible technical/decorative metadata cleanup merged. The current Q73 check covers 36 pages. |
 | 2026-11-23, Q74 | open PR #122, head `da3e80a97694d71c8ccbe08300ef83196d81cb54` | Proposes CSS consolidation and accessible replacement for browser-native confirm/prompt dialogs. Its own no-deploy CI passed. It conflicts with Q82 in `package.json`, app shell, quiz/announcement flows and multiple regression scripts; not integrated. |
 | 2026-11-26, Q75 | `docs/q75-dli-online-comprehensive-tutorial-20261126.md`; commit `40786cf` | Tutorial requirements reconciled into source and guarded. Operational schedules, staffing, content and pay definitions remain unseeded/unfinalized. |
-| 2026-11-26, Q82 | PR #130, latest head `2b96356788a6b087c05e7f2d573ab767ce3052b4`; commits `bf0084a`, `2b96356` | Workspace/course outline update, Gemini quiz-link workflow, calling retirement, Q83 external meeting distribution migration and recovery-bundle changes staged in the open PR. CI passed on 2026-12-01. |
+| 2026-11-26, Q82 | PR #130, app code head `2b96356788a6b087c05e7f2d573ab767ce3052b4`; documentation snapshot `368c856` was validated on 2026-12-04; commits `bf0084a`, `2b96356` | Workspace/course outline update, Gemini quiz-link workflow, calling retirement, Q83 external meeting distribution migration and recovery-bundle changes staged in the open PR. Source validation and QA preview checks passed on 2026-12-04. |
 
 ## Historical identifiers checked
 
 - `31bfd3e` is part of merged Q72 work (PR #120); `7798d45` is part of merged Q73 work (PR #121).
 - `30d746d` is the 2026-11-16 Q50 production RealtimeKit readiness commit; it remains a historical lead, not evidence that calling should be re-enabled.
-- PR #130 remains open. Its latest head includes Q83; production database and Edge Functions remain unchanged.
+- PR #130 remains open. Its app changes through `2b96356` include Q83; subsequent documentation-only commits maintain this register; production database and Edge Functions remain unchanged.
 
 ## Current open pull requests
 

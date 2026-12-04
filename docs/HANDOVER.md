@@ -5,13 +5,13 @@ Updated 2026-12-04 (Africa/Lagos).
 ## Start here
 
 1. Read [project context](PROJECT_CONTEXT.md), [recovery report](PROJECT_RECOVERY_REPORT.md), [requirements](MASTER_REQUIREMENTS.md), and [outstanding tasks](OUTSTANDING_TASKS.md).
-2. Continue on branch `codex/q82-class-course-outlines` at PR #130’s latest submitted head `2b96356788a6b087c05e7f2d573ab767ce3052b4`. The current checkout was fast-forwarded from `28ae220` and had no local changes before this register.
+2. Continue on branch `codex/q82-class-course-outlines` at the current PR #130 head; application code is unchanged since `2b96356788a6b087c05e7f2d573ab767ce3052b4`. The recovery register is committed on the same branch.
 3. Read `docs/q75-dli-online-comprehensive-tutorial-20261126.md` for current pricing/timetable/tutor-compensation directives; read Q23/Q24 for manual payment and tutor payout rules.
 4. Do not merge, deploy, apply Q83 to production, change production Auth/Edge Functions, or open paid enrolment until [the recovery gate](DEPLOYMENT_STATUS.md) is cleared.
 
 ## Current state
 
-- PR #130 remains open; latest CI checks passed on 2026-12-01. The production site remains on `3516fbd`.
+- PR #130 remains open; source validation and QA preview checks passed on 2026-12-04. The unauthenticated preview shows the sign-in page. The production site remains on `3516fbd`.
 - Q83 external-meeting distribution and call retirement are source staged, not deployed.
 - The 13-object private R2 backup copy is present, but complete schema/Auth/migration-history and verified isolated restoration remain outstanding.
 - Q74 consolidation PR #122 is open with merge conflicts against Q82. Q82 still has CSS override layers and native browser dialogs; integrate selectively and test in authenticated staging.

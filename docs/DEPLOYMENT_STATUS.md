@@ -11,8 +11,8 @@ Last checked: 2026-12-04 (Africa/Lagos).
 
 ## Current release candidate
 
-- PR #130 is open at `2b96356788a6b087c05e7f2d573ab767ce3052b4`.
-- On 2026-12-01, GitHub reported successful `Cloudflare Pages: dli-platform-qa` and `TypeScript, source guards and browser bundle` checks. The Cloudflare result is QA, not production. The source validation workflow states it does not deploy.
+- PR #130 remains open; application changes are at `2b96356788a6b087c05e7f2d573ab767ce3052b4`, with this recovery register on the same branch.
+- On 2026-12-04, `TypeScript, source guards and browser bundle` and `Cloudflare Pages: dli-platform-qa` succeeded for documentation commit `368c856`. Cloudflare deployed the QA branch preview. A read-only browser check of `/academics` redirected to the branded `/login` page because the browser was unauthenticated; there were no console warnings or errors. This does not verify authenticated roles or production. The source validation workflow does not deploy.
 - PR #130 stages Q83 and updated functions/UI only. Merging the PR is configured to trigger production Pages; its database migration is a separate production release risk.
 
 ## Backup and recovery

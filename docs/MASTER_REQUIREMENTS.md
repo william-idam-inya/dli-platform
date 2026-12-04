@@ -1,6 +1,6 @@
 # DLI-ONLINE master requirements register
 
-Statuses describe evidence at the Q82 PR head on 2026-12-04. “Completed” refers to source or static checks where stated; it does not imply authenticated production acceptance.
+Statuses describe evidence at Q82 app code `2b96356` and PR head `368c856` on 2026-12-04. “Completed” refers to source or static checks where stated; it does not imply authenticated production acceptance.
 
 | Requirement and source | Status | Current implementation and evidence | Dependencies and acceptance criteria |
 |---|---|---|---|
