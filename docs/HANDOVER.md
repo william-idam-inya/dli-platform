@@ -5,27 +5,29 @@ Updated 2026-12-04 (Africa/Lagos).
 ## Start here
 
 1. Read [project context](PROJECT_CONTEXT.md), [recovery report](PROJECT_RECOVERY_REPORT.md), [requirements](MASTER_REQUIREMENTS.md), and [outstanding tasks](OUTSTANDING_TASKS.md).
-2. Continue on branch `codex/q82-class-course-outlines` at the current PR #130 head; application code is unchanged since `2b96356788a6b087c05e7f2d573ab767ce3052b4`. The recovery register is committed on the same branch.
+2. Continue on branch `codex/q82-class-course-outlines` at the latest PR #130 head. Q85 adds the editorial shell, Drive resources, role broadcasts and in-app Meet reminder workflow.
 3. Read `docs/q75-dli-online-comprehensive-tutorial-20261126.md` for current pricing/timetable/tutor-compensation directives; read Q23/Q24 for manual payment and tutor payout rules.
-4. Do not merge, deploy, apply Q83 to production, change production Auth/Edge Functions, or open paid enrolment until [the recovery gate](DEPLOYMENT_STATUS.md) is cleared.
+4. Do not merge/deploy to production, apply Q83–Q85 there, change production Auth/Edge Functions, or open paid enrolment until [the recovery gate](DEPLOYMENT_STATUS.md) is cleared.
 
 ## Current state
 
-- PR #130 remains open; source validation and QA preview checks passed on 2026-12-04. The unauthenticated preview shows the sign-in page. The production site remains on `3516fbd`.
-- Q83 external-meeting distribution and call retirement are source staged, not deployed.
+- PR #130 remains the active continuation. Q83, Q84 and Q85 are applied only to development/QA (`pbepbcdkrdqnepvcwtyw`); production remains unchanged on its approved release.
+- The Q85 shell has one role-filtered sidebar, compact page-title/profile/notification header, urgent broadcast ticker and near-session Google Meet banner. The six canvas themes are Free Student, Paid Student, Tutor, Admin, Assistant Admin and DLI Founder.
+- The active learning workspace routes each subject to its authorized Drive folder. Built-in lesson-file/course-outline upload, assignment submission and gradebook components were removed from source; their database records were preserved.
+- Broadcasts use the audited in-app announcement table and independent Founder publication. Direct-message safeguards remain. Meet reminders are local UI only; invitations and outbound reminders remain owner-managed through WhatsApp.
+- A clean local build and typecheck passed. QA preview visual review and authenticated role acceptance remain pending until the current branch build completes; production is not deployed.
 - The 13-object private R2 backup copy is present, but complete schema/Auth/migration-history and verified isolated restoration remain outstanding.
-- Q74 consolidation PR #122 is open with merge conflicts against Q82. Q82 still has CSS override layers and native browser dialogs; integrate selectively and test in authenticated staging.
+- Q74 consolidation PR #122 remains a separate integration task. Q85 adds the shared design tokens, while page-specific and legacy style imports remain; native confirmation dialogs outside this redesign also remain.
 - Supabase issue #31 (attachment-deletion RLS correlation), #36 (class/offering membership), and #44 (development Auth redirect) remain open; #28 remains the overall release gate.
 - Production operational tables show little/no seeded teaching activity; do not describe the application as a fully operating live school based on source checks or the public page render.
 
 ## Change record for this continuation
 
 - Requested: recover project state, keep working without waiting for a reply, use available laptop access, write permanent context and continue safe implementation.
-- Implemented here: fast-forwarded the Q82 local worktree to the exact PR head; added this project register and recovery report; recorded verified statuses and blocked work.
-- Files changed: the README continuity link, ten register files and `docs/PROJECT_RECOVERY_REPORT.md`.
-- Commits: see Git history for this documentation update on the PR #130 continuation branch.
-- Tests: see [testing report](TESTING_REPORT.md); local exact-head test results will be recorded before commit.
-- Deployment: none. Production DB, Auth, Edge Functions, Pages and payment state were not changed.
+- Implemented for the Q85 continuation: one editorial app shell, role-specific canvas tokens, persistent urgent announcements, class-scoped Google Drive routing, broadcast channels, and a near-session Meet banner; removed deprecated lesson upload, assignment and gradebook UI while retaining underlying records.
+- Database: applied Q83–Q85 to the development project only. Q83 now handles dev/production-specific conferencing table names; Q85 aligns Drive-folder reads to free-demo and paid-student class visibility.
+- Verification: `npm run typecheck`, `npm run build`, migration-integrity, source guards and browser-bundle scan passed locally. See [testing report](TESTING_REPORT.md) for preview and role-acceptance status.
+- Deployment: QA only. No production migration or Pages release was performed.
 
 ## Next action
 

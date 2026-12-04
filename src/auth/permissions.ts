@@ -35,7 +35,7 @@ const routeRoles: Record<string, readonly DliRole[]> = {
   '/classes': ['owner', 'admin', 'assistant_admin', 'tutor', 'student'],
   '/my-classes': ['tutor', 'student'],
   '/private-classes': ['owner', 'admin', 'assistant_admin', 'student', 'tutor'],
-  '/study': ['owner', 'admin', 'tutor', 'student'],
+  '/study': ['owner', 'admin', 'assistant_admin', 'tutor', 'student'],
   '/learning': ['owner', 'admin', 'tutor', 'student'],
   '/assessments': ['owner', 'admin', 'tutor', 'student'],
   '/quizzes': ['owner', 'admin', 'tutor', 'student'],

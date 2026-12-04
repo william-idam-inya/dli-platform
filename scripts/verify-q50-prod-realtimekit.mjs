@@ -8,7 +8,7 @@ const packageJson=JSON.parse(read('package.json'));
 const lock=JSON.parse(read('package-lock.json'));
 const manifest=JSON.parse(read('scripts/migration-integrity-manifest.json'));
 const edge=read('supabase/functions/dli-prod-realtimekit-session/index.ts');
-const retirement=read('supabase/migrations/20261126145050_stage_q83_external_meeting_manual_distribution.sql');
+const retirement=read('supabase/migrations/20261204152915_stage_q83_external_meeting_manual_distribution.sql');
 const mediaMigration=read('supabase/migrations/20261116170000_stage_q50_prod_realtimekit_membership.sql');
 const pilot=read('supabase/migrations/20261116173000_stage_q50_prod_media_admin_pilot.sql');
 

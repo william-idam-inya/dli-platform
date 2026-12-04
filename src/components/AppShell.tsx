@@ -7,23 +7,26 @@ import {canAccessPath,accountRoleLabel} from '../auth/permissions';
 import {supabase} from '../lib/supabase';
 import OfficialDliLogo from './OfficialDliLogo';
 import ProfileAvatar from './ProfileAvatar';
-import GlobalSearch from './GlobalSearch';
 import {disableDliDevicePush} from '../lib/pushNotifications';
-import DliMessageBadge from './DliMessageBadge';
 import WorkspaceNotificationBell from './WorkspaceNotificationBell';
 import WorkspaceFocus from './WorkspaceFocus';
+import AnnouncementTicker from './AnnouncementTicker';
+import ClassReminderBanner from './ClassReminderBanner';
 
-function Sidebar({onNavigate}:{onNavigate?:()=>void}){
+function Sidebar({onNavigate,collapsed,onToggle}:{onNavigate?:()=>void;collapsed:boolean;onToggle?:()=>void}){
  const {account}=useAuth();
  const allowed=navigationItems.filter(item=>account&&canAccessPath(account.role,item.path,account.studentTier));
  return <div className="redesign-sidebar-content">
   <nav className="redesign-nav" aria-label="Main navigation">
    {allowed.map(item=><NavLink key={item.path} to={item.path} end={item.path==='/'}
-    onClick={onNavigate} className={({isActive})=>'redesign-nav-link'+(isActive?' active':'')}>
+    title={collapsed?item.label:undefined} aria-label={item.label} onClick={onNavigate} className={({isActive})=>'redesign-nav-link'+(isActive?' active':'')}>
     <item.icon size={18} strokeWidth={1.8}/><span>{item.label}</span>
    </NavLink>)}
   </nav>
-  <div className="redesign-sidebar-foot"><span>{account?accountRoleLabel(account):'DLI member'}</span></div>
+  <div className="redesign-sidebar-foot"><span>{account?accountRoleLabel(account):'DLI member'}</span>
+   {onToggle&&<button type="button" className="redesign-sidebar-collapse" aria-label={collapsed?'Expand navigation':'Collapse navigation'}
+    aria-expanded={!collapsed} onClick={onToggle}>{collapsed?<PanelLeftOpen size={17}/>:<PanelLeftClose size={17}/>}<span>{collapsed?'Expand':'Collapse'} navigation</span></button>}
+  </div>
  </div>;
 }
 
@@ -67,33 +70,34 @@ export default function AppShell({children}:{children:ReactNode}){
  async function toggleTheme(){if(themeBusy)return;const next=!dark;setDark(next);setThemeBusy(true);setThemeWarning(null);const result=await updatePreferredTheme(next?'dark':'light');if(!result.ok)setThemeWarning(result.warning??'Theme changed on this device but could not be saved.');setThemeBusy(false);}
  const activeItem=navigationItems.find(item=>item.path===location.pathname)||navigationItems.find(item=>item.path!=='/'&&location.pathname.startsWith(item.path));
  const tabName=new URLSearchParams(location.search).get('tab');
- const tabLabels:Record<string,string>={students:'Students',staff:'Tutors & Staff',invites:'Invites',classes:'Classes & Subjects',results:'Results',setup:'Academic Setup',weekly:'Weekly Schedule',meet:'Live Meet Links',overview:'Overview',plans:'Student Plans',payroll:'Tutor Payroll',approvals:'Approvals',messages:'Messages',support:'Feedback & Support',reports:'Reports',changes:'Change History'};
- const breadcrumb=[activeItem?.label,tabName?tabLabels[tabName]:null].filter(Boolean).join(' / ');
+ const tabLabels:Record<string,string>={students:'Students',staff:'Tutors & Staff',invites:'Invites',classes:'Classes & Subjects',setup:'Academic Setup',weekly:'Weekly Schedule',meet:'Google Meet',overview:'Overview',plans:'Student Plans',payroll:'Tutor Payroll',approvals:'Approvals',messages:'Messages',broadcasts:'Broadcasts',support:'Feedback & Support',reports:'Reports',changes:'Change History'};
+ const routeTitles:Record<string,string>={'/profile':'My Profile','/settings':'Settings','/study':'Study resources','/change-password':'Change password'};
+ const pageTitle=tabName?(tabLabels[tabName]??activeItem?.label):(activeItem?.label??routeTitles[location.pathname]??'Overview');
+ const theme=account?.role==='student'?(account.studentTier==='paid'?'paid-student':'free-student'):
+  account?.role==='owner'?'founder':account?.role==='assistant_admin'?'assistant-admin':account?.role??'guest';
  const openDrawer=(button:HTMLButtonElement)=>{triggerRef.current=button;setMobileOpen(true);};
  const closeDrawer=()=>{setMobileOpen(false);triggerRef.current?.focus();};
- return <div className={'app-layout dli-redesign'+(collapsed?' dli-sidebar-collapsed':'')} data-dli-role={account?.role??'guest'}>
-  <aside id="dli-desktop-sidebar" className="desktop-sidebar" aria-hidden={collapsed}>
+ return <div className={'app-layout dli-redesign'+(collapsed?' dli-sidebar-collapsed':'')}
+   data-dli-role={account?.role??'guest'} data-dli-theme={theme}>
+  <aside id="dli-desktop-sidebar" className="desktop-sidebar">
    <div className="redesign-sidebar-brand"><Link to="/" aria-label="DLI Platform home"><OfficialDliLogo decorative/><span>DLI Platform</span></Link></div>
-   <Sidebar/>
+   <Sidebar collapsed={collapsed} onToggle={()=>setCollapsed(value=>!value)}/>
   </aside>
   {mobileOpen&&<div className="mobile-backdrop" role="presentation" onClick={closeDrawer}><aside className="mobile-sidebar redesign-mobile-drawer" ref={drawerRef} role="dialog" aria-modal="true" aria-label="DLI navigation" onClick={event=>event.stopPropagation()}>
-   <div className="redesign-mobile-heading"><Link to="/"><OfficialDliLogo decorative/><strong>DLI Platform</strong></Link><button ref={closeRef} type="button" className="icon-button" aria-label="Close navigation" onClick={closeDrawer}><X size={20}/></button></div><Sidebar onNavigate={closeDrawer}/>
-  </aside></div>}
+   <div className="redesign-mobile-heading"><Link to="/"><OfficialDliLogo decorative/><strong>DLI Platform</strong></Link><button ref={closeRef} type="button" className="icon-button" aria-label="Close navigation" onClick={closeDrawer}><X size={20}/></button></div><Sidebar collapsed={false} onNavigate={closeDrawer}/>
+   </aside></div>}
   <main className="main-area">
    <header className="redesign-topbar">
     <div className="redesign-topbar-left">
      <button type="button" className="redesign-mobile-menu icon-button" aria-label="Open navigation" aria-expanded={mobileOpen} onClick={event=>openDrawer(event.currentTarget)}><Menu size={20}/></button>
-     <button type="button" className="redesign-collapse icon-button" aria-label={collapsed?'Show navigation':'Hide navigation'} aria-expanded={!collapsed} onClick={()=>setCollapsed(value=>!value)}>{collapsed?<PanelLeftOpen size={18}/>:<PanelLeftClose size={18}/>}</button>
-     <Link to="/" className="redesign-compact-brand" aria-label="DLI Platform home"><OfficialDliLogo decorative/><span>DLI</span></Link>
-     <span className="redesign-breadcrumb" aria-label="Current page">{breadcrumb||'Overview'}</span>
+     <h1 className="redesign-page-title">{pageTitle}</h1>
     </div>
-    <div className="redesign-search"><GlobalSearch/></div>
     <div className="redesign-topbar-actions">
-     <Link className="redesign-icon-link" to="/communications" aria-label="Messages"><DliMessageBadge/></Link>
      <WorkspaceNotificationBell/>
      <div ref={menuRef} className="redesign-account-menu">
       <button type="button" className="redesign-avatar-trigger" aria-label="Open profile menu" aria-expanded={menuOpen} aria-controls="redesign-account-dropdown" onClick={()=>setMenuOpen(value=>!value)}>
-       {account?<ProfileAvatar key={account.id} name={account.full_name}/>:<span className="profile-placeholder">D</span>}<ChevronDown size={15}/>
+       {account?<ProfileAvatar key={account.id} name={account.full_name}/>:<span className="profile-placeholder">D</span>}
+       <span className="redesign-profile-label">{account?.full_name||'DLI member'}<small>{account?accountRoleLabel(account):'Account'}</small></span><ChevronDown size={15}/>
       </button>
       {menuOpen&&<div id="redesign-account-dropdown" className="redesign-account-dropdown" role="menu">
        <div className="redesign-account-summary"><strong>{account?.full_name||'DLI member'}</strong><span>{account?accountRoleLabel(account):'Account'}</span></div>
@@ -105,6 +109,8 @@ export default function AppShell({children}:{children:ReactNode}){
      </div>
     </div>
    </header>
+   <AnnouncementTicker/>
+   <ClassReminderBanner/>
    <section className="page-content redesign-content">
     {logoutError&&<p role="alert" className="auth-feedback error">{logoutError}</p>}{themeWarning&&<p role="status" className="auth-feedback">{themeWarning}</p>}
     <WorkspaceFocus>{children}</WorkspaceFocus>

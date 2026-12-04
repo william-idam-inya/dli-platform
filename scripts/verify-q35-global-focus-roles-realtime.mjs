@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Q35 source checks: authenticated role boundaries, Free Student coursework,
+// Q35 source checks: authenticated role boundaries, Free Student Drive routing,
 // global compact focus, private Realtime, and externally authored quiz links.
 // Read-only; never contacts production or needs auth credentials.
 import assert from 'node:assert/strict';
@@ -33,11 +33,8 @@ for(const p of ['/study','/learning','/assessments','/quizzes','/attendance'])
  assert.ok(permissions.includes("'"+p+"'"),'Free Student learning path not declared '+p);
 assert.ok(!hub.includes('freeStudent?')&&!hub.includes('private lessons, assignments, quizzes,'),
  'Free Students cannot be blocked by a preview-only learning hub');
-for(const p of ['LearningPage','AssessmentPage']){
- const page=read('src/pages/'+p+'.tsx');
- assert.ok(page.includes('assistant_admin')&&page.includes('tutor'),
-  'Admin and Tutor learning tools must be available in '+p);
-}
+assert.ok(hub.includes('dli_class_drive_folders')&&hub.includes('assistant_admin')&&hub.includes("account?.role==='tutor'"),
+ 'Drive resources are available to Assistant Admins and assigned Tutors under class RLS');
 for(const t of ['Add a Gemini-created quiz','dli_external_quizzes',
  'dli_external_quiz_submissions','dli-quiz-results','Screenshot of result',
  'Send result for review','markReviewed','reviewed_by'])
@@ -97,7 +94,7 @@ for(const f of [
 ])assert.ok(manifest.entries.some(x=>x.file===f&&/^[a-f0-9]{40}$/.test(x.gitBlobSha1)),
  'Missing hash-pinned development migration '+f);
 const conferenceHistory=read('supabase/migrations/20261115220000_stage_q35c_conference_governance.sql');
-const conferenceRetirement=read('supabase/migrations/20261126145050_stage_q83_external_meeting_manual_distribution.sql');
+const conferenceRetirement=read('supabase/migrations/20261204152915_stage_q83_external_meeting_manual_distribution.sql');
 for(const token of ['CREATE TABLE public.dli_conference_rooms',
  'CREATE TABLE public.dli_conference_attendees','CREATE TABLE public.dli_conference_chat',
  'private.dli_conference_eligible','private.dli_is_paid(auth.uid())',
@@ -110,7 +107,9 @@ for(const token of ['public.dli_conference_create(text,text,text,uuid)',
  'public.dli_conference_join(uuid)','public.dli_conference_action(uuid,text,uuid)',
  'public.dli_conference_send(uuid,text)','public.dli_schedule_conference(uuid,timestamptz)',
  'public.dli_prod_realtimekit_access(uuid)','public.dli_push_enqueue_due_conferences()',
- 'public.dli_conference_rooms, public.dli_conference_attendees',
+ "'public.dli_conference_rooms',",
+ "'public.dli_dev_realtimekit_room_map',",
+ "'public.dli_prod_realtimekit_room_map'",
  'drop trigger if exists dli_q52_urgent_push'])
  assert.ok(conferenceRetirement.includes(token),'Retired conferencing backend access missing '+token);
 assert.ok(manifest.entries.some(x=>x.file==='20261115220000_stage_q35c_conference_governance.sql'

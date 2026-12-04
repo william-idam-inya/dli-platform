@@ -100,10 +100,33 @@ where kind in ('urgent_notice','conference_reminder','meeting_reminder')
 
 -- Remove the retired in-app conference system from every client-facing path.
 -- Keep rows and private audit history for recordkeeping; do not delete data.
-revoke all on table public.dli_conference_rooms, public.dli_conference_attendees,
-  public.dli_conference_chat, public.dli_conference_schedules,
-  public.dli_prod_realtimekit_room_map, public.dli_prod_realtimekit_participants
-  from public,anon,authenticated;
+-- Development and production use separate RealtimeKit mapping table names.
+-- Revoke whichever environment-specific tables exist without making the
+-- environment-specific migration path fail on the other project.
+do $retire_conference_tables$
+declare relation_name text;
+declare relation_oid regclass;
+begin
+  foreach relation_name in array array[
+    'public.dli_conference_rooms',
+    'public.dli_conference_attendees',
+    'public.dli_conference_chat',
+    'public.dli_conference_schedules',
+    'public.dli_dev_realtimekit_room_map',
+    'public.dli_dev_realtimekit_participants',
+    'public.dli_prod_realtimekit_room_map',
+    'public.dli_prod_realtimekit_participants'
+  ] loop
+    relation_oid:=to_regclass(relation_name);
+    if relation_oid is not null then
+      execute format(
+        'revoke all on table %s from public,anon,authenticated',
+        relation_oid
+      );
+    end if;
+  end loop;
+end
+$retire_conference_tables$;
 
 drop policy if exists dli_q52_conference_schedule_read on public.dli_conference_schedules;
 drop trigger if exists dli_q52_urgent_push on public.dli_notices;

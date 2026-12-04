@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const base=read('supabase/migrations/20261126132029_stage_q78_external_meetings_reminders.sql');
-const revision=read('supabase/migrations/20261126145050_stage_q83_external_meeting_manual_distribution.sql');
+const revision=read('supabase/migrations/20261204152915_stage_q83_external_meeting_manual_distribution.sql');
 const ui=read('src/pages/MeetingsPage.tsx');
 const app=read('src/App.tsx');
 const push=read('supabase/functions/send-call-push/index.ts');
@@ -54,5 +54,8 @@ assert.ok(recovery.includes('claimed_at')&&scheduler.includes('dli_notice_dispat
  scheduler.includes('dli-q80-notification-dispatch')&&apiKeySchedule.includes('dli_publishable_key'),
  'Existing service-only delivery protections remain intact');
 assert.ok(manifest.entries.some(x=>x.file==='20261126132029_stage_q78_external_meetings_reminders.sql'));
-assert.ok(manifest.entries.some(x=>x.file==='20261126145050_stage_q83_external_meeting_manual_distribution.sql'));
-console.log('Google Meet access remains role-scoped; DLI meeting announcements and reminders are disabled for browser users.');
+assert.ok(manifest.entries.some(x=>x.file==='20261204152915_stage_q83_external_meeting_manual_distribution.sql'));
+const reminder=read('src/components/ClassReminderBanner.tsx');
+assert.ok(reminder.includes('dli_external_meetings')&&reminder.includes('30*60*1000')&&reminder.includes('meet_url'),
+ 'The in-app class reminder shows only attendee-authorized external Meet links near start time');
+console.log('Google Meet access remains role-scoped; reminders are local UI only and outbound distribution remains external.');

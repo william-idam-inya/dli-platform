@@ -4,7 +4,7 @@ import {Link} from 'react-router-dom';
 import {useAuth} from '../auth/AuthProvider';
 import {supabase} from '../lib/supabase';
 
-/** Operational alerts only. General announcements and reminders are managed externally. */
+/** Finance alerts stay in the bell; platform broadcasts and class reminders have dedicated banners. */
 export default function WorkspaceNotificationBell(){
  const {account}=useAuth();
  const [payments,setPayments]=useState(0);

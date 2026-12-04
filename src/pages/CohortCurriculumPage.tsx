@@ -3,7 +3,6 @@ import { ArrowDown, ArrowLeft, ArrowUp, BookOpen, CalendarClock, CheckCircle2, G
 import {Link} from 'react-router-dom';
 import {useAuth} from '../auth/AuthProvider';
 import {supabase} from '../lib/supabase';
-import CourseOutlinePanel from '../components/CourseOutlinePanel';
 import './AcademicSetupPage.css';
 import './CohortCurriculumPage.css';
 
@@ -243,7 +242,6 @@ export default function CohortCurriculumPage(){
      <h3>Subjects in {selected.name}</h3>
      {assigned.map(offering=><article className="dli-cohort-assigned-subject" key={offering.id}>
       <h4>{memberTitle(offering.course_id)}</h4>
-      <CourseOutlinePanel offeringId={offering.id} canManage/>
      </article>)}
     </div>}
    </>}

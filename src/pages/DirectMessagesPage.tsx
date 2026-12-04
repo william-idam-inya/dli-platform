@@ -636,8 +636,8 @@ export default function DirectMessagesPage({initialCompose=false}:{initialCompos
     </details>
     {['owner','admin','assistant_admin','tutor'].includes(account?.role??'')&&
       <p className="dli-direct-drafts-link">
-        Announcements and permitted member communication are available in
-        <Link to="/announcements"> Announcements</Link>.
+        Role based updates are available in
+        <Link to="/communications?tab=broadcasts"> Broadcasts</Link>.
       </p>}
     <div className="dli-direct-controls">
       <div className="dli-direct-modes">

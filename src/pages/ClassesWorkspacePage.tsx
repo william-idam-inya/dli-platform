@@ -703,9 +703,7 @@ export default function ClassesWorkspacePage(){
             </div>
             <div className="ref-course-tabs" aria-label="Related class learning areas">
               {account?.role!=='assistant_admin'&&
-               <Link to={'/study?tab=lessons&class='+encodeURIComponent(group.id)}>Learning resources</Link>}
-              {account?.role!=='assistant_admin'&&
-               <Link to={'/study?tab=assignments&class='+encodeURIComponent(group.id)}>Assignments</Link>}
+               <Link to={'/study?class='+encodeURIComponent(group.id)}>Drive resources</Link>}
               {account?.role!=='assistant_admin'&&
                <Link to={'/study?tab=quizzes&class='+encodeURIComponent(group.id)}>Quizzes</Link>}
             </div>

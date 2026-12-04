@@ -22,14 +22,14 @@ Client route guards improve navigation but do not replace Postgres RLS or truste
 
 - **Identity and roles:** profiles, authorized-user records, Owner/Admin/Assistant Admin/Tutor/Student roles and free/paid student entitlement.
 - **Academic structure:** programs/cohorts/course offerings and curriculum coexist with a separate teaching-class/membership model. Issue #36 records the missing authoritative mapping between them.
-- **Learning:** lesson resources, course outlines, assignments/submissions, quizzes and attendance. Access must be based on the relevant role, offering/class and entitlement.
+- **Learning:** scheduled subject classes route to externally managed Google Drive folders. Q84 removes lesson-file/course-outline uploads, assignment submissions and the internal gradebook UI while retaining historical records. Quizzes and attendance remain separate protected areas. Drive URLs are in `dli_class_drive_folders`, scoped through the class row and checked against free-demo/paid-student membership by `private.can_read_class_drive_folder`.
 - **Search:** `GlobalSearch.tsx` delegates to `SearchBarWithMediaScope.tsx`; Q64 uses `platform_media_index` plus paginated SQL functions. The view excludes sensitive finance and identity-proof sources and depends on source-level RLS.
 - **Payments and tutor compensation:** manual student payment evidence and review; manual tutor bank-transfer/receipt workflow. No automatic confirmation or payout is current policy.
-- **Meetings and communication:** Q82 retires in-app calling. Q83 retains meeting records and role-gated scheduling while moving meeting-detail distribution to owner-managed WhatsApp and disabling browser-facing notices/reminders. Existing messaging remains separate from group chat/offline push proposals.
+- **Meetings and communication:** Q83 retains meeting records and role-gated Google Meet scheduling while moving invitations and outbound reminders to owner-managed WhatsApp. The app polls attendee-visible meetings and shows a local banner with a direct Meet link shortly before start. Direct messages retain their existing split-pane safety model. Q84 adds role-targeted broadcast channels over audited `in_app_announcements`; Founder publication remains independent of draft authorship. Urgent published broadcasts feed the shell ticker.
 
 ## Styling and UI composition
 
-Q82 imports `styles.css`, `design-system.css`, `academic-pro.css`, `reference-shell.css`, `sidebar-navigation-fix.css`, `q36-workspace-theme.css`, `q45-shell.css`, `mobile-overlay-resilience.css`, `global-page-header-cleanup.css`, `TopbarUtilityDropdown.css`, `compact-sidebar-welcome.css` and `redesign.css`. The imports have historically intentional precedence; Q74 proposes replacing legacy layers with `app-shell.css`. Q74 cannot be blindly merged because its branch conflicts with newer shell and page implementations.
+The shared shell is `AppShell.tsx` with a role-filtered sidebar, compact title/profile/notification header, urgent announcement ticker and near-session Meet reminder. `editorial-platform.css` provides the role canvas palettes and shared responsive editorial tokens. Existing global and page-specific styles remain in the import stack in `main.tsx`; the new stylesheet is last so that the shared shell and common surfaces have one visible design authority. Further legacy-layer consolidation remains a separate review item because pages have distinct operational controls and responsive behaviors.
 
 The current Q82 source still contains browser-native `window.confirm`/`window.prompt` calls. Q74 adds an accessible queue over existing `ConfirmDialog`; preserve cancellation semantics and clear warnings when porting.
 
@@ -43,4 +43,4 @@ The current Q82 source still contains browser-native `window.confirm`/`window.pr
 
 ## Environment separation
 
-Development Supabase is `pbepbcdkrdqnepvcwtyw`; production is `thoinmwqxmqxrnywjuxq`. Each is `ACTIVE_HEALTHY`, but migration timestamps and some tables/functions differ. Never infer drift from timestamps alone. Compare migration names/schema and review production-only Q81 before applying future changes. Q83 is staged in the Q82 branch only.
+Development Supabase is `pbepbcdkrdqnepvcwtyw`; production is `thoinmwqxmqxrnywjuxq`. Each is `ACTIVE_HEALTHY`, but migration timestamps and some tables/functions differ. Q83, Q84 and Q85 are applied only to development/QA. Production is unchanged; do not infer parity from the development migration list. Compare migration names/schema and review production-only Q81 plus the full backup/restore gate before any production change.

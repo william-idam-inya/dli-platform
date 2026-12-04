@@ -53,7 +53,7 @@ export default function MeetingsPage(){
   if(r.error||!r.data)setError('The meeting could not be cancelled.');else{setMessage('Meeting cancelled.');await refresh();}setSaving(false);
  }
  return <main className="module-page meetings-page">
- <header className="module-page-hero"><span className="module-page-icon"><CalendarClock size={25}/></span><div className="module-page-copy"><h1>Live Google Meet Links</h1><p>Meetings are hosted in Google Meet. Share invitations and reminders with your group through WhatsApp.</p></div></header>
+ <header className="module-page-hero"><span className="module-page-icon"><CalendarClock size={25}/></span><div className="module-page-copy"><h1>Live Google Meet Links</h1><p>Meetings are hosted in Google Meet. DLI shows an in-app reminder shortly before a scheduled class. Share invitations externally through WhatsApp.</p></div></header>
   {error&&<p className="auth-feedback error" role="alert">{error}</p>}{message&&<p className="auth-feedback success" role="status">{message}</p>}
   {canManage&&<section className="panel"><div className="panel-heading"><div><h2>Schedule a meeting</h2><p className="user-caption">Choose active students and tutors. DLI saves the link and attendee access; you send invitations externally.</p></div></div>
    <form className="meetings-form" onSubmit={e=>void create(e)}>

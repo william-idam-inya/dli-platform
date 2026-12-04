@@ -22,8 +22,8 @@ const AcademicSetupPage=lazy(()=>import('./pages/AcademicSetupPage'));
 const CohortCurriculumPage=lazy(()=>import('./pages/CohortCurriculumPage'));
 const ClassesWorkspacePage=lazy(()=>import('./pages/ClassesWorkspacePage'));
 const LearningHubPage=lazy(()=>import('./pages/LearningHubPage'));
-const AssessmentPage=lazy(()=>import('./pages/AssessmentPage'));
 const SchedulePage=lazy(()=>import('./pages/SchedulePage'));
+const BroadcastChannelsPage=lazy(()=>import('./pages/BroadcastChannelsPage'));
 const FinancePage=lazy(()=>import('./pages/FinancePage'));
 const FinanceReviewPage=lazy(()=>import('./pages/FinanceReviewPage'));
 const DirectMessagesPage=lazy(()=>import('./pages/DirectMessagesPage'));
@@ -60,9 +60,8 @@ function PeopleWorkspace(){const {account}=useAuth();const admin=account?.role==
  {id:'staff',label:'Tutors & Staff',to:'/people?tab=staff',sourcePath:'/users',content:<UserManagementPage/>},
  {id:'invites',label:'Invites',to:'/people?tab=invites',sourcePath:'/users',content:<UserManagementPage/>},
 ]}/>;}
-function AcademicsWorkspace(){return <WorkspacePage title="Academics" description="Manage class subjects, learning results and academic setup." views={[
+function AcademicsWorkspace(){const [params]=useSearchParams();if(params.get('tab')==='results')return <Navigate to="/academics?tab=classes" replace/>;return <WorkspacePage title="Academics" description="Manage classes, subjects and academic setup." views={[
  {id:'classes',label:'Classes & Subjects',to:'/academics?tab=classes',sourcePath:'/cohorts',content:<CohortCurriculumPage/>},
- {id:'results',label:'Results',to:'/academics?tab=results',sourcePath:'/study',content:<AssessmentPage/>},
  {id:'setup',label:'Academic Setup',to:'/academics?tab=setup',sourcePath:'/academics',content:<AcademicSetupPage/>},
 ]}/>;}
 function TimetableWorkspace(){const [params]=useSearchParams();const view=params.get('view');return <WorkspacePage title="Timetable" description="Review the weekly teaching schedule and open Google Meet links." views={[
@@ -75,8 +74,9 @@ function FinanceWorkspace(){return <WorkspacePage title="Finance" description="R
  {id:'payroll',label:'Tutor Payroll',to:'/finance?tab=payroll',sourcePath:'/payroll',content:<TutorPayrollPage/>},
  {id:'approvals',label:'Approvals',to:'/finance?tab=approvals',sourcePath:'/finance/reviews',content:<FinanceReviewPage/>},
 ]}/>;}
-function CommunicationWorkspace(){return <WorkspacePage title="Messages & Support" description="Keep private conversations and support requests in one place." views={[
+function CommunicationWorkspace(){return <WorkspacePage title="Messages & Support" description="Private conversations, role channels and support." views={[
  {id:'messages',label:'Messages',to:'/communications?tab=messages',sourcePath:'/communications',content:<DirectMessagesPage/>},
+ {id:'broadcasts',label:'Broadcasts',to:'/communications?tab=broadcasts',sourcePath:'/announcements',content:<BroadcastChannelsPage/>},
  {id:'support',label:'Feedback & Support',to:'/communications?tab=support',sourcePath:'/feedback',content:<FeedbackPage/>},
 ]}/>;}
 function ActivityWorkspace(){return <WorkspacePage title="Activity Log" description="Review operational reports and authorised change history." views={[
@@ -113,19 +113,19 @@ function Workspace(){return <RequireWorkspace><AppShell><ProfileSetupGate><Suspe
  <Route path="/conference-rooms" element={<Navigate to="/timetable?tab=meet" replace/>}/>
  <Route path="/meetings" element={<AllowedArea path="/meetings"><Navigate to="/timetable?tab=meet" replace/></AllowedArea>}/>
  <Route path="/cohorts" element={<AllowedArea path="/cohorts"><Navigate to="/academics?tab=classes" replace/></AllowedArea>}/>
- <Route path="/assignments" element={<Navigate to="/academics?tab=results" replace/>}/>
+ <Route path="/assignments" element={<Navigate to="/study" replace/>}/>
  <Route path="/classes" element={<AllowedArea path="/classes"><ClassesRedirect/></AllowedArea>}/>
  <Route path="/my-classes" element={<AllowedArea path="/my-classes"><ClassesRedirect/></AllowedArea>}/>
  <Route path="/private-classes" element={<AllowedArea path="/private-classes"><Navigate to="/timetable?tab=weekly&view=classes&classTab=payments" replace/></AllowedArea>}/>
  <Route path="/study" element={<AllowedArea path="/study"><LearningHubPage/></AllowedArea>}/>
  <Route path="/learning" element={<AllowedArea path="/learning"><Navigate to="/study?tab=lessons" replace/></AllowedArea>}/>
- <Route path="/assessments" element={<AllowedArea path="/assessments"><Navigate to="/study?tab=assignments" replace/></AllowedArea>}/>
+ <Route path="/assessments" element={<AllowedArea path="/assessments"><Navigate to="/study" replace/></AllowedArea>}/>
  <Route path="/quizzes" element={<AllowedArea path="/quizzes"><Navigate to="/study?tab=quizzes" replace/></AllowedArea>}/>
  <Route path="/schedule" element={<AllowedArea path="/schedule"><Navigate to="/timetable?tab=weekly" replace/></AllowedArea>}/>
  <Route path="/attendance" element={<AllowedArea path="/attendance"><Navigate to="/study?tab=attendance" replace/></AllowedArea>}/>
  <Route path="/finance/reviews" element={<AllowedArea path="/finance/reviews"><Navigate to="/finance?tab=approvals" replace/></AllowedArea>}/>
  <Route path="/communications/reminders" element={<Navigate to="/communications?tab=messages" replace/>}/>
- <Route path="/announcements" element={<Navigate to="/communications?tab=messages" replace/>}/>
+ <Route path="/announcements" element={<Navigate to="/communications?tab=broadcasts" replace/>}/>
  <Route path="/reports/audit" element={<AllowedArea path="/reports/audit"><Navigate to="/activity?tab=changes" replace/></AllowedArea>}/>
  <Route path="/audit-trail" element={<AllowedArea path="/reports/audit"><Navigate to="/activity?tab=changes" replace/></AllowedArea>}/>
  <Route path="/reports" element={<AllowedArea path="/reports"><Navigate to="/activity?tab=reports" replace/></AllowedArea>}/>
