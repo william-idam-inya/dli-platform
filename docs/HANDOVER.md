@@ -22,7 +22,7 @@ Updated 2026-12-04 (Africa/Lagos).
 
 - Requested: recover project state, keep working without waiting for a reply, use available laptop access, write permanent context and continue safe implementation.
 - Implemented here: fast-forwarded the Q82 local worktree to the exact PR head; added this project register and recovery report; recorded verified statuses and blocked work.
-- Files changed: the ten register files plus `docs/PROJECT_RECOVERY_REPORT.md`.
+- Files changed: the README continuity link, ten register files and `docs/PROJECT_RECOVERY_REPORT.md`.
 - Commits: see Git history for this documentation update on the PR #130 continuation branch.
 - Tests: see [testing report](TESTING_REPORT.md); local exact-head test results will be recorded before commit.
 - Deployment: none. Production DB, Auth, Edge Functions, Pages and payment state were not changed.
