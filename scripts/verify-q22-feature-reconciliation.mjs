@@ -10,7 +10,6 @@ const finance=read('src/pages/FinancePage.tsx');
 const comm=read('src/pages/CommunicationDraftsPage.tsx');
 const templates=read('src/pages/CommunicationTemplatesPage.tsx');
 const academic=read('src/pages/AcademicSetupPage.tsx');
-const lesson=read('src/pages/LearningPage.tsx');
 const shell=read('src/components/AppShell.tsx');
 const alerts=read('src/components/WorkspaceNotificationBell.tsx');
 const app=read('src/App.tsx');
@@ -32,12 +31,17 @@ assert.ok(finance.includes('<PaidPlanSettings/>')&&finance.includes('<TutorPayro
 assert.ok(comm.includes('manual preparation'),'Manual communication drafts unavailable');
 assert.ok(templates.includes('manual sharing'),'Reviewed template handoff unavailable');
 assert.ok(academic.includes('Catalogue subjects'),'Catalogue must not impersonate active course entitlement');
-assert.ok(lesson.includes('study?tab=assignments'),'Assignments must remain discoverable');
+assert.ok(app.includes('<Route path="/assignments" element={<Navigate to="/study" replace/>}/>'),
+ 'Retired assignment routes must land on the external Drive resources workspace');
 assert.ok(shell.includes('OfficialDliLogo')&&shell.includes('ProfileAvatar'),'Production brand and avatar lost');
 assert.ok(chat.includes('<ChatPrivateMedia')&&chat.includes('STAFF_CONTACT_ROLES'),
  'Do not regress production private media or staff contact rules');
 assert.ok(headers.includes('microphone=(self), camera=(self)'),'Recording permissions regressed');
 assert.ok(!hub.toLowerCase().includes('skill-tree'),'Rejected skill-tree prototype reintroduced');
+assert.ok(hub.includes("from('dli_class_drive_folders')")&&hub.includes('Open Google Drive folder'),
+ 'Class subject cards must route users to their authorised Google Drive folders');
+assert.doesNotMatch(hub,/dli_assignments|assignment_submissions|gradebook|lesson_files/i,
+ 'Deprecated upload, submission and gradebook modules must stay out of the resource workspace');
 assert.ok(sql.includes('admin_manage_dli_user_lifecycle')&&sql.includes('to service_role'),
  'Safe service-only archive/restore database workflow missing');
 console.log('Q22: consolidated role workflows, local exports, nonmisleading labels, production profiles and private messaging preserved.');
