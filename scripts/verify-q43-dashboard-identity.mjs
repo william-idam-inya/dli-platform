@@ -12,9 +12,9 @@ assert.ok(shell.includes('OfficialDliLogo')&&shell.includes('ProfileAvatar')&&
 assert.ok(shell.includes("accountRoleLabel(account)")&&shell.includes('account?.full_name'),
  'Show the current member identity and role in the account menu');
 assert.ok(!shell.includes('workspace-switcher'),'Do not duplicate the workspace selector');
-assert.ok(home.includes("account?.role==='student'?'Welcome to DLI'")&&
+assert.ok(home.includes("isStudent?'Welcome back, '+firstName:'Good to see you, '+firstName")&&
  home.includes("account?.role==='tutor'?'Your teaching schedule")&&
- home.includes('A clear view of DLI people, learning and operations.'),
+ home.includes('A clear starting point for DLI classes, people and communication.'),
  'Keep role-appropriate dashboard copy');
 for(const role of ["'owner'","'admin'","'assistant_admin'","'tutor'","'student'"])
  assert.ok(roles.includes(role),'A supported organisational role is missing '+role);

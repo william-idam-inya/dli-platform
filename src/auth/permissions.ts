@@ -31,7 +31,7 @@ const routeRoles: Record<string, readonly DliRole[]> = {
   '/payroll': ['owner','admin','assistant_admin','tutor'],
   '/academics': DLI_ROLES, // Unified workspace; each academic tab retains its own source permission.
   '/cohorts': ['owner', 'admin', 'assistant_admin'],
-  '/assignments': ['owner', 'admin'], // legacy route redirects to unified classes.
+  '/assignments': ['owner', 'admin'], // legacy route redirects to external Drive resources.
   '/classes': ['owner', 'admin', 'assistant_admin', 'tutor', 'student'],
   '/my-classes': ['tutor', 'student'],
   '/private-classes': ['owner', 'admin', 'assistant_admin', 'student', 'tutor'],

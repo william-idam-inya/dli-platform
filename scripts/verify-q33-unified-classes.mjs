@@ -27,8 +27,8 @@ assert.ok(nav.includes("path:'/academics'"),'Consolidated Academics workspace ro
 assert.ok(app.includes("to:'/academics?tab=classes',sourcePath:'/cohorts',content:<CohortCurriculumPage/>")&&
  app.includes('<Route path="/academics"'),
  'Class catalog must remain available as the Classes & Subjects workspace tab');
-assert.ok(app.includes('<Route path="/assignments" element={<Navigate to="/academics?tab=results" replace/>}/>'),
- 'Legacy assignment bookmark should redirect into Results safely');
+assert.ok(app.includes('<Route path="/assignments" element={<Navigate to="/study" replace/>}/>'),
+ 'Legacy learner assignment bookmarks should redirect to external Drive resources');
 assert.ok(!app.includes("import('./pages/AcademicAssignmentsPage')"),
  'Retire the redundant academic assignment screen but retain its source history');
 assert.ok(acad.includes("toggle('courses'"),'Existing programme subject mappings must remain manageable');
@@ -86,4 +86,4 @@ assert.ok(audit.indexOf("ELSIF TG_TABLE_NAME='teaching_class_members'")<
   'Never evaluate NEW.student_id for teaching_classes records');
 assert.ok(manifest.entries.some(e=>e.file==='20261115183000_stage_q33a_class_audit_trigger_fix.sql'),
  'Include verified class audit repair in migration manifest');
-console.log('Q33 verified: unified approved-course class wizard, two tutor rules, automatic linked academic assignments, gated legacy redirect and privacy/security checks.');
+console.log('Q33 verified: unified approved-course class wizard, two tutor rules, automatic academic links, Drive resource redirect and privacy/security checks.');

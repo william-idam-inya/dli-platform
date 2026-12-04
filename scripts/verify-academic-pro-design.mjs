@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const css=read('src/academic-pro.css');
+const editorial=read('src/editorial-platform.css');
 const controls=read('src/components/AppearancePreferences.tsx');
 const logic=read('src/lib/appearancePreferences.ts');
 const profile=read('src/pages/MemberProfilePage.tsx');
@@ -40,15 +41,17 @@ for(const token of ["aria-pressed=", "change('accent'", "change('textSize'",
 }
 assert.ok(profile.includes('<AppearancePreferences/>'),'All roles must reach appearance controls from profile');
 assert.ok(profile.includes('preferred_theme'),'Preserve existing cloud-synced light/dark theme');
-assert.ok(dashboard.includes("account?.role==='student'?'Welcome to DLI'")&&
- dashboard.includes('Your classes, study resources and messages')&&
- dashboard.includes('Your teaching schedule, learning resources'),
+assert.ok(dashboard.includes('accountRoleLabel(account)')&&
+ dashboard.includes("isStudent?'Welcome back, '+firstName:'Good to see you, '+firstName")&&
+ dashboard.includes('Your classes, subject folders')&&
+ dashboard.includes("account?.role==='tutor'?'Your teaching schedule"),
  'Role-aware welcome and descriptions must remain');
 assert.ok(dashboard.includes("canAccessPath(account.role,'/study',account.studentTier)"),
- 'Dashboard learning summaries must respect role and student-tier access');
-assert.ok(dashboard.includes('metrics.map(item=>')&&dashboard.includes("select('id',{head:true,count:'exact'})")&&
- !dashboard.includes('ReferenceDashboard'),
- 'Compact dashboard metrics must use scoped live counts without the retired reference dashboard');
+ 'Dashboard resource links must respect role and student-tier access');
+assert.ok(dashboard.includes('dli-dashboard-grid')&&dashboard.includes('Google Drive folder for each assigned subject')&&
+ dashboard.includes('communications?tab=broadcasts')&&!dashboard.includes('ReferenceDashboard')&&
+ !dashboard.includes('metrics.map(item=>'),
+ 'Minimal workspace cards must link to authorised resources and broadcasts without redundant metrics');
 assert.ok(users.includes('id="invite-member"')&&users.includes('id="account-registry"'),
  'Keep invitation and registry discoverable');
 assert.ok(users.includes('<InviteUserPage embedded'),'Keep actual invitation workflow');
@@ -60,6 +63,12 @@ assert.ok(profile.includes('<AppearancePreferences/>')&&
  dashboard.includes("account?.role==='tutor'?'Your teaching schedule"),'Appearance remains in Profile with role-specific dashboard guidance');
 assert.ok(shell.includes('OfficialDliLogo'),'Retain original institution logo');
 assert.ok(shell.includes('redesign-mobile-menu')&&shell.includes('redesign-mobile-drawer'),'Retain accessible responsive navigation');
+for(const roleTheme of ['free-student','paid-student','tutor','admin','assistant-admin','founder']){
+ assert.ok(editorial.includes(`[data-dli-theme="${roleTheme}"]`),
+  'Missing full-canvas theme for '+roleTheme);
+}
+assert.ok(main.includes("import './editorial-platform.css'"),
+ 'The DLI role-theme and responsive editorial design system must load last');
 assert.ok(existingRoles.includes("['owner', 'admin', 'assistant_admin']"),
  'Finance/role scope source must not be edited for design changes');
 assert.doesNotMatch(css,/display:\s*none\s*!important\s*;\s*\}/i,'Do not globally hide live features');

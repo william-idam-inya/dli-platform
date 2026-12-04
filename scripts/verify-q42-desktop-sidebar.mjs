@@ -4,16 +4,17 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const shell=read('src/components/AppShell.tsx');
-const css=read('src/redesign.css');
+const css=read('src/editorial-platform.css');
 const focus=read('src/components/WorkspaceFocus.tsx');
 for(const part of ['PanelLeftOpen','PanelLeftClose',"localStorage.getItem('dli-redesign-sidebar')",
- 'id="dli-desktop-sidebar"','aria-hidden={collapsed}','redesign-mobile-drawer',
+ 'id="dli-desktop-sidebar"','title={collapsed?item.label:undefined}','aria-label={item.label}',
+ 'aria-expanded={!collapsed}','redesign-mobile-drawer',
  'aria-modal="true"',"event.key==='Escape'",'<WorkspaceFocus>{children}</WorkspaceFocus>'])
  assert.ok(shell.includes(part),'Unified shell navigation/focus behavior missing '+part);
-for(const part of ['--rd-sidebar-width:220px','--rd-header-height:56px',
- '.dli-redesign.dli-sidebar-collapsed .desktop-sidebar',
- '.dli-redesign.dli-sidebar-collapsed .main-area','@media(max-width:900px)','@media(max-width:767px)',
- '.redesign-mobile-drawer'])
+for(const part of ['--rd-sidebar-width: 232px','--rd-header-height: 62px',
+ '.dli-redesign.dli-sidebar-collapsed { --rd-sidebar-width:72px; }',
+ '.dli-redesign .main-area { margin-left:var(--rd-sidebar-width); }',
+ '@media(max-width:767px)','@media(max-width:390px)', '.redesign-mobile-drawer'])
  assert.ok(css.includes(part),'Unified desktop/mobile layout rule missing '+part);
 assert.ok(focus.includes('event.key')&&focus.includes('aria-modal'),
  'Existing modal focus management should remain enabled');

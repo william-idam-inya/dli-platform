@@ -1,23 +1,27 @@
 #!/usr/bin/env node
 // Q40: retired in-app tour, preserved learning routes and catalogue RLS checks.
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,existsSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const app=read('src/App.tsx');
 const shell=read('src/components/AppShell.tsx');
 const hub=read('src/pages/LearningHubPage.tsx');
-const areas=read('src/data/learningAreas.ts');
-const lesson=read('src/pages/LearningPage.tsx');
 const rls=read('supabase/migrations/20261116072000_stage_q40_catalogue_rls_cycle_fix.sql');
 const onboard=read('supabase/migrations/20261116072005_stage_q40_guided_tour_progress.sql');
 const manifest=JSON.parse(read('scripts/migration-integrity-manifest.json'));
 assert.ok(!shell.includes('GuidedTour')&&!app.includes('Replay tour'),
  'The removed guided tour/replay surface must not return');
-assert.ok(app.includes('path="/study"')&&app.includes("to=\"/study?tab=quizzes\""),
- 'Existing learning and quiz bookmarks must remain routed');
-assert.ok(hub.includes('learningAreas.map')&&areas.includes("id:'quizzes'")&&
- areas.includes("id:'attendance'")&&lesson.includes('study?tab=assignments'),
- 'Lessons, assignments, quizzes and attendance remain discoverable');
+assert.ok(app.includes('path="/study"')&&app.includes('to="/study?tab=quizzes"')&&
+ app.includes('to="/study?tab=attendance"')&&
+ app.includes('<Route path="/assignments" element={<Navigate to="/study" replace/>}/>'),
+ 'Drive resources, quizzes and attendance remain routed; legacy assignment URLs land on resources');
+assert.ok(hub.includes("from('dli_class_drive_folders')")&&hub.includes('Open Google Drive folder'),
+ 'Class learning resources must use authorised external Drive folders');
+assert.doesNotMatch(hub,/learningAreas|dli_assignments|assignment_submissions|gradebook|lesson_files/i,
+ 'Deprecated upload, submission, and gradebook UI must stay out of the learning workspace');
+assert.ok(!existsSync(new URL('../src/data/learningAreas.ts',import.meta.url))&&
+ !existsSync(new URL('../src/pages/LearningPage.tsx',import.meta.url)),
+ 'Retired LMS navigation data and page source should be removed');
 for(const t of ['CREATE FUNCTION private.dli_q40_catalogue_visible','SECURITY DEFINER',
  'private.can_read_dli_offering(o.id)','DROP POLICY IF EXISTS cohorts_staff_read',
  'DROP POLICY IF EXISTS courses_staff_select',"private.dli_q40_catalogue_visible('cohort',id)",
@@ -33,4 +37,4 @@ for(const name of ['20261116072000_stage_q40_catalogue_rls_cycle_fix.sql',
  '20261116072005_stage_q40_guided_tour_progress.sql'])
  assert.ok(manifest.entries.some(x=>x.file===name&&/^[a-f0-9]{40}$/.test(x.gitBlobSha1)),
  'Q40 migration integrity missing '+name);
-console.log('Q40 retired tour, preserved learning routes and secure catalogue policies verified.');
+console.log('Q40 retired tour and LMS panels, Drive routing, retained quiz/attendance routes and secure catalogue policies verified.');

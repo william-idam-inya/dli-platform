@@ -28,9 +28,11 @@ for(const t of ['admin-create-user','allowedRoles','options.includes(role)',
 for(const t of ['UserActionDialog','availableLifecycleActions','canManage(user)',
  'roles.includes(user.role)',"['owner','admin'].includes(account.role)"])
  assert.ok(users.includes(t),'Registry role/action check missing: '+t);
-assert.ok(shell.includes('GlobalSearch')&&shell.includes('WorkspaceNotificationBell')&&
- shell.includes('DliMessageBadge')&&!shell.includes('GuidedTour'),
- 'Keep unified navigation controls and remove the replay tour');
+assert.ok(!shell.includes('GlobalSearch')&&!shell.includes('DliMessageBadge')&&
+ shell.includes('WorkspaceNotificationBell')&&shell.includes('redesign-page-title')&&
+ shell.includes('redesign-account-dropdown')&&shell.includes('AnnouncementTicker')&&
+ !shell.includes('GuidedTour'),
+ 'Keep the compact title/profile/alerts shell and remove redundant shortcuts and the replay tour');
 assert.ok(chat.includes('dli_direct_messages')&&policies.includes('assistant_admin'),
  'Keep chat and role permissions');
 assert.ok(finance.includes('<PaidPlanSettings/>')&&finance.includes('<TutorPayrollPage/>')&&

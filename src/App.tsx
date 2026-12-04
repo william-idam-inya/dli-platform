@@ -118,7 +118,7 @@ function Workspace(){return <RequireWorkspace><AppShell><ProfileSetupGate><Suspe
  <Route path="/my-classes" element={<AllowedArea path="/my-classes"><ClassesRedirect/></AllowedArea>}/>
  <Route path="/private-classes" element={<AllowedArea path="/private-classes"><Navigate to="/timetable?tab=weekly&view=classes&classTab=payments" replace/></AllowedArea>}/>
  <Route path="/study" element={<AllowedArea path="/study"><LearningHubPage/></AllowedArea>}/>
- <Route path="/learning" element={<AllowedArea path="/learning"><Navigate to="/study?tab=lessons" replace/></AllowedArea>}/>
+ <Route path="/learning" element={<AllowedArea path="/learning"><Navigate to="/study" replace/></AllowedArea>}/>
  <Route path="/assessments" element={<AllowedArea path="/assessments"><Navigate to="/study" replace/></AllowedArea>}/>
  <Route path="/quizzes" element={<AllowedArea path="/quizzes"><Navigate to="/study?tab=quizzes" replace/></AllowedArea>}/>
  <Route path="/schedule" element={<AllowedArea path="/schedule"><Navigate to="/timetable?tab=weekly" replace/></AllowedArea>}/>

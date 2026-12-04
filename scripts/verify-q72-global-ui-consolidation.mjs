@@ -9,10 +9,12 @@ const shell=read('src/components/AppShell.tsx');
 const nav=read('src/data/navigation.ts');
 const home=read('src/pages/DashboardPage.tsx');
 const workspace=read('src/components/WorkspacePage.tsx');
-const css=read('src/redesign.css');
+const css=read('src/editorial-platform.css');
+const baseCss=read('src/redesign.css');
 const design=read('src/design-system.css');
 const classes=read('src/pages/ClassesWorkspacePage.tsx');
 const academics=read('src/pages/CohortCurriculumPage.tsx');
+const resources=read('src/pages/LearningHubPage.tsx');
 const direct=read('src/pages/DirectMessagesPage.tsx');
 const media=read('src/components/ChatPrivateMedia.tsx');
 const modal=read('src/components/ModalDialog.tsx');
@@ -27,20 +29,22 @@ assert.ok(app.includes('canAccessPath(account.role,path,account.studentTier)')&&
  app.includes('<Route path="/academics"')&&app.includes('<Route path="/timetable"'),
  'Routes must remain protected and include approved workspaces');
 assert.equal((nav.match(/path:'\//g)||[]).length,7,'Use seven primary workspaces');
-for(const token of ['GlobalSearch','DliMessageBadge','WorkspaceNotificationBell',
- 'ProfileAvatar','disableDliDevicePush','WorkspaceFocus','updatePreferredTheme'])
+for(const token of ['Sidebar','redesign-page-title','AnnouncementTicker','ClassReminderBanner',
+ 'WorkspaceNotificationBell','ProfileAvatar','disableDliDevicePush','WorkspaceFocus','updatePreferredTheme'])
  assert.ok(shell.includes(token),'Unified shell feature/auth handling missing '+token);
+assert.ok(!shell.includes('GlobalSearch')&&!shell.includes('DliMessageBadge'),
+ 'Keep the compact header free of duplicate search/message shortcuts');
 assert.ok(!shell.includes('DliNoticeCenter')&&!shell.includes('GuidedTour')&&
  !shell.includes('FloatingMessenger')&&!shell.includes('QuickMenu'),
  'Retired in-app announcements, Replay tour and overlays must not return');
 assert.ok(workspace.includes('canAccessPath(account.role,view.sourcePath,account.studentTier)'),
  'Workspace tabs retain their specific role restrictions');
-assert.equal((home.match(/className="redesign-dashboard-card"/g)||[]).length,2,
- 'Keep the dashboard focused on at most two action cards');
-assert.ok(home.includes('metrics.map(item=>')&&home.includes('refresh()'),
- 'Dashboard shows live summary metrics with an explicit refresh action');
-assert.ok(academics.includes('CourseOutlinePanel')&&academics.includes('course_offerings'),
- 'Classes, approved subjects and course outlines remain connected');
+assert.ok(home.includes('dli-dashboard-grid')&&home.includes('Study resources')&&
+ home.includes('communications?tab=broadcasts')&&!home.includes('metrics.map(item=>'),
+ 'Dashboard provides concise real destinations without redundant count widgets');
+assert.ok(!academics.includes('CourseOutlinePanel')&&academics.includes('course_offerings')&&
+ academics.includes('teaching sequence')&&resources.includes("from('dli_class_drive_folders')"),
+ 'Classes retain subject sequencing and learning materials route to secured Drive folders');
 assert.ok(classes.includes('topicsById')&&classes.includes('pacingByClass')&&
  classes.includes('coTutorByClass')&&classes.includes('<ConfirmDialog')&&
  !classes.includes('window.confirm('),'Preserve accessible class timetable and edits');
@@ -57,7 +61,8 @@ assert.ok(alerts.includes("from('dli_enrollment_requests')")&&
 assert.ok(policies.includes('Free and Paid Students use the same academic routes'),
  'Keep student tier permission parity');
 for(const token of ['--rd-canvas:','--rd-surface:','--rd-text:','--rd-muted:',
- '[data-theme="dark"]','attr(data-label)'])
+ '[data-theme="dark"]','@media(max-width:767px)'])
  assert.ok(css.includes(token),'Unified responsive theme token missing '+token);
+assert.ok(baseCss.includes('attr(data-label)'),'Keep responsive table labels');
 assert.ok(design.includes('prefers-reduced-motion'),'Honor reduced-motion preferences');
 console.log('Q72 unified UI, authentication, permissions, class resources, private media and accessible dialog checks passed.');

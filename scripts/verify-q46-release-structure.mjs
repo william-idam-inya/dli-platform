@@ -8,7 +8,8 @@ const permissions=read('src/auth/permissions.ts');
 const app=read('src/App.tsx');
 const shell=read('src/components/AppShell.tsx');
 const workspace=read('src/components/WorkspacePage.tsx');
-const css=read('src/redesign.css');
+const css=read('src/editorial-platform.css');
+const baseCss=read('src/redesign.css');
 const calls=read('supabase/migrations/20261116101500_stage_q45_call_role_masking.sql');
 const paths=[...nav.matchAll(/path:'([^']+)'/g)].map(m=>m[1]);
 assert.equal(paths.length,7,'Primary navigation must have exactly seven destinations');
@@ -23,14 +24,19 @@ for(const path of ['/study','/classes','/communications'])
  assert.ok(permissions.includes(`'${path}'`),'Preserve student access to '+path);
 for(const legacy of ['/announcements','/communications/reminders','/cohorts','/quizzes'])
  assert.ok(app.includes(`path="${legacy}"`),'Legacy bookmark needs a safe redirect: '+legacy);
-for(const item of ['GlobalSearch','DliMessageBadge','WorkspaceNotificationBell','WorkspaceFocus'])
+for(const item of ['Sidebar','WorkspaceNotificationBell','WorkspaceFocus','AnnouncementTicker',
+ 'ClassReminderBanner','redesign-page-title','ProfileAvatar'])
  assert.ok(shell.includes(item),'Required shared-shell feature missing '+item);
+assert.ok(!shell.includes('GlobalSearch')&&!shell.includes('DliMessageBadge'),
+ 'Do not put duplicate search/message controls in the compact header');
 assert.ok(!shell.includes('DliNoticeCenter')&&!shell.includes('GuidedTour')&&
  !shell.includes('FloatingMessenger')&&!shell.includes('QuickMenu'),
  'Retired duplicate navigation and announcement/overlay surfaces must stay removed');
-for(const token of ['--rd-sidebar-width:220px','--rd-header-height:56px',
- '[data-theme="dark"]','@media(max-width:900px)','@media(max-width:767px)','attr(data-label)'])
+for(const token of ['--rd-sidebar-width: 232px','--rd-header-height: 62px',
+ '[data-theme="dark"]','[data-dli-theme="free-student"]',
+ '@media(max-width:767px)','@media(max-width:390px)'])
  assert.ok(css.includes(token),'Responsive design contract missing '+token);
+assert.ok(baseCss.includes('attr(data-label)'), 'Retain mobile data labels on responsive tables');
 assert.ok(calls.includes('v_sender_name:=v_sender_role_label')&&
  calls.includes("v_recipient_role IN ('tutor','student')"),
  'Server-side role masking on call-related records must remain in place');
