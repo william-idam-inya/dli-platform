@@ -13,8 +13,9 @@ const styles=read('src/design-system.css');
 for(const phrase of ['navigationItems.filter','aria-label="Main navigation"','aria-modal="true"',"event.key==='Escape'",'OfficialDliLogo','WorkspaceFocus']){
   assert.ok(shell.includes(phrase),'Q15 missing responsive role-based shell: '+phrase);
 }
-for(const phrase of ['metrics.map(item=>','redesign-kpis','Your classes, study resources and messages',
- 'Your teaching schedule, learning resources',"canAccessPath(account.role,'/study',account.studentTier)"])
+for(const phrase of ['dli-dashboard-grid','Your workspace','Study resources',
+ 'Google Drive folder for each assigned subject','communications?tab=messages',
+ 'communications?tab=broadcasts',"canAccessPath(account.role,'/study',account.studentTier)"])
   assert.ok(dash.includes(phrase),'Q15 dashboard missing: '+phrase);
 for(const phrase of ['id="login-email" name="username"','id="login-password" name="password"',"new FormData(event.currentTarget)",'PasswordInput'])
   assert.ok(auth.includes(phrase),'Q15 login/autofill regression: '+phrase);
