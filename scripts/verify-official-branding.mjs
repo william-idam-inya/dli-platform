@@ -25,8 +25,8 @@ const auth = read('src/auth/AuthPages.tsx');
 for (const page of [shell, auth]) {
   assert.match(page, /OfficialDliLogo/, 'Brand image missing from a major app surface.');
 }
-assert.equal((shell.match(/<OfficialDliLogo decorative/g) || []).length, 3,
-  'Keep the official logo in the desktop sidebar, compact header and mobile drawer.');
+assert.equal((shell.match(/<OfficialDliLogo decorative/g) || []).length, 2,
+  'Keep the official logo in the desktop sidebar and mobile drawer; the compact header is reserved for page title, profile and notifications.');
 assert.doesNotMatch(shell, /className="workspace-switcher"/,
   'Do not reintroduce a duplicate DLI brand/role selector beneath the official header.');
 assert.match(auth, /<div className="auth-mark"><OfficialDliLogo/);
@@ -48,4 +48,4 @@ assert.equal(manifest.icons[0].src, '/dli-mark.svg?v=20261113');
 assert.equal(manifest.icons[0].type, 'image/svg+xml');
 assert.equal(manifest.scope, '/');
 assert.equal(manifest.start_url, '/');
-console.log('Q14 official DLI-ONLINE branding checks passed: original emblem retained in brand, mobile header, login, dashboard, favicon and metadata without duplicate role tile.');
+console.log('Q14 official DLI-ONLINE branding checks passed: original emblem retained in desktop/mobile navigation, login, favicon and metadata without duplicating it in the compact title header.');
