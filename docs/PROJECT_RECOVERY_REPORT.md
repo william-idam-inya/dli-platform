@@ -1,0 +1,87 @@
+# DLI-ONLINE project recovery report
+
+Prepared 2026-12-04 (Africa/Lagos) from the repository, GitHub, Supabase, Cloudflare and a read-only production browser check. See the linked register files for detail and acceptance criteria.
+
+## 1. Current repository state
+
+- Repository: `william-idam-inya/dli-platform`; 1,875 reachable commits; 155 remote branches (156 remote refs including `origin/HEAD`); 124 pull requests examined across two pages.
+- Active continuation branch: `codex/q82-class-course-outlines`, fast-forwarded to `2b96356788a6b087c05e7f2d573ab767ce3052b4`, matching open PR #130. It was clean before this report was added. Separate Q75 worktree at `40786cf` was not altered.
+- Q82 is a large existing React/TypeScript/Vite application with Supabase and Cloudflare; no replatforming is warranted. See [architecture](ARCHITECTURE.md).
+
+## 2. Recovered development history
+
+- Q72 UI/auth and Q73 metadata cleanup merged through PRs #120 and #121; commits `31bfd3e` and `7798d45` verified as historical leads.
+- Q74 consolidation remains open as PR #122. Q75 captures the latest product tutorial rules; Q82/PR #130 stages workspace changes, external quiz links, call retirement and Q83 meeting distribution.
+- `30d746d` is Q50 RealtimeKit readiness, not current direction for calling. Full timeline and all open PRs: [development history](DEVELOPMENT_HISTORY.md).
+
+## 3. Most recent unfinished instruction
+
+The prior recovered Codex task was to audit the current production candidate and release only after safe recovery gates. PR #130 remains open; Q83 is staged only. The required complete database/Auth/schema/migration-history backup and independent isolated restore were not completed, so deployment did not proceed. Q75’s exact tutor-pay unit/timing and actual class/content setup also remain unresolved by the owner’s recorded instructions.
+
+## 4. Completed and verified features
+
+- Q75 source and safeguards represent the ₦7,000 comprehensive monthly plan, manual student evidence review and manual tutor compensation reference without automating payment or payout.
+- Q64 role-scoped media index and search infrastructure exists in source.
+- Q72/Q73 UI/metadata work is merged; the current metadata verification script covers 36 pages.
+- Q82 PR #130 latest head has passing GitHub QA Pages and TypeScript/source-guard/browser-bundle checks.
+- Live production `/academics` rendered during a read-only browser check. This verifies delivery of that page only.
+
+## 5. Partially implemented features
+
+- Global media search, responsive role workspaces, academic class/offering connection, native-dialog consolidation, private meeting workflow and mobile acceptance need further verification. Static guards do not test actual RLS, private files or user-specific workflows.
+- Q82 still imports multiple CSS layers and contains native confirm/prompt calls; Q74’s cleaner branch is not merge-ready against Q82.
+- Q82/Q83 meeting direction is staged; production still has historical call/meeting schema and active functions pending a gated rollout.
+
+## 6. Missing features or operations
+
+- No real teaching classes, memberships, tutor assignments, student entitlements, external meetings, quizzes/submissions, sessions/attendance, assignments/submissions or lesson resources were found in the production aggregate snapshot.
+- Final class schedules, staffing, separate Math/Biology meeting links, approved videos/quizzes and assessments are not seeded.
+- Offline push after app closure, moderated group chat and permanent account erasure remain future work (issues #58 and #56).
+- Issue #36’s class/offering membership mapping remains open.
+
+## 7. Broken or regressed functionality
+
+- No production outage was established. A read-only page render succeeded.
+- Issue #31 documents a likely uncorrelated attachment-deletion RLS predicate. Trigger/FK safeguards are present; actual cross-user data exposure or evidence loss was not established. Fix through a new development migration and negative tests.
+- Issue #44 documents a development password recovery email redirecting to localhost. The relevant Supabase Auth URL/template settings were inaccessible through the connected management tools; it is not marked fixed.
+
+## 8. Outstanding pull requests
+
+Open PRs: #130 active Q82; #122 CSS/dialog consolidation; #108 and #107 overlapping older mobile/PWA work; #95 Paystack automation conflicting with manual-payment requirements; #93 RealtimeKit calls conflicting with the latest call-retirement direction. PRs #120 and #121 are merged. Details: [development history](DEVELOPMENT_HISTORY.md).
+
+## 9. Database and migration status
+
+- Supabase development and production both reported `ACTIVE_HEALTHY`.
+- Development: 134 applied migrations; production: 133; production-only Q81 dispatch API key and environment-specific tables require explicit drift comparison.
+- Production has 97 public tables and dev 99; listed public tables had RLS enabled. Production latest is Q82; Q83 is not applied.
+- See [schema](DATABASE_SCHEMA.md) and [security findings](SECURITY_POLICIES.md).
+
+## 10. Production deployment status
+
+- Cloudflare Pages production served main commit `3516fbd42bbe27f8b2b3c2fd682e757dab7e24f8` on 2026-11-26 14:08 UTC.
+- PR #130 is not deployed; its QA and source CI checks passed on 2026-12-01.
+- Existing approved private R2 backup copy: 13 objects, 2,511,338 bytes. Full backup coverage and isolated restore remain missing; no deployment/migration/Edge Function change was performed.
+
+## 11. Security concerns
+
+- Production Supabase Advisor reports leaked-password protection disabled and two authenticated SECURITY DEFINER functions; development reports seven such candidates. Review actual function checks before changing grants.
+- Issue #31 deletion-policy correlation; issue #36 academic membership scope; issue #44 dev Auth recovery; incomplete backup/restore; and absent five-role live acceptance are open concerns.
+- No secrets or user-level records were read into this report. Production figures above are aggregates only.
+
+## 12. Prioritized roadmap
+
+1. Complete full backup and prove isolated restore.
+2. Resolve the academic identity/access gap and attachment-deletion policy in development with regression tests.
+3. Fix development Auth recovery settings and verify with an authorized test identity.
+4. Complete independent five-role API/RLS/Storage and device acceptance.
+5. Review/advance PR #130; separately resolve Q74 integration conflicts and authenticated dialog tests.
+6. Configure final academic timetable, staff, meeting links and content without inventing pay rules.
+7. Revisit future offline push, group messaging and erasure only under their separate privacy/safeguarding requirements.
+
+## 13. Unavailable resources or permissions
+
+- No authorized development recovery test identity/password was supplied for private sign-in/reset flows, and authentication prompts cannot be bypassed.
+- The Supabase connector does not expose hosted Auth URL Configuration/template controls or complete Auth+Storage snapshot/restore validation.
+- Full isolated backup restore and five-role real-device acceptance were not available in this run.
+- GitHub CLI is not installed. Connected GitHub read APIs and local Git were used instead.
+- Production access was read-only during this task. No database, Auth, Edge Function, Pages deployment, payment or user-account mutation was made.
