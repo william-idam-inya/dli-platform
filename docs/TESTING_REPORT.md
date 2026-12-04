@@ -21,11 +21,12 @@ Branch: `codex/q82-class-course-outlines`, continuing PR #130 at `ab3bc2b`. QA i
 
 ## QA visual review
 
-The deployed preview rendered the branded sign-in page. The role-based workspaces are behind QA authentication; no QA credentials were available, and none were entered. This confirms the QA build and login surface only, not authenticated dashboard, broadcast, Drive or Meet workflows. Production remains unchanged.
+The deployed preview rendered the branded sign-in page. An aggregate-only check of development/QA found one active linked Owner, Admin, Tutor and Student account; no Assistant Admin account or paid entitlement; and zero teaching classes, memberships, Drive links, broadcasts or external Meet records. No QA credentials were available, and none were entered. This confirms the QA build and login surface only, not authenticated role dashboards or populated workflows. No personal account details were added to this report. Production remains unchanged.
 
 ## Not verified
 
 - Authenticated Founder, Admin, Assistant Admin, Tutor, Free Student and Paid Student acceptance.
+- Seeded QA fixtures or authorized test identities for all six role views; current development data has no class or communication records.
 - Live positive/negative RLS checks for class Drive links, broadcasts and cross-class access using authorized accounts.
 - Full desktop/tablet/mobile browser review of authenticated workspaces and real-device accessibility.
 - Full backup restoration of schema, rows, Auth identities and private Storage.
