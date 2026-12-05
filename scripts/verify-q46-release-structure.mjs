@@ -24,9 +24,11 @@ for(const path of ['/study','/classes','/communications'])
  assert.ok(permissions.includes(`'${path}'`),'Preserve student access to '+path);
 for(const legacy of ['/announcements','/communications/reminders','/cohorts','/quizzes'])
  assert.ok(app.includes(`path="${legacy}"`),'Legacy bookmark needs a safe redirect: '+legacy);
-for(const item of ['Sidebar','WorkspaceNotificationBell','WorkspaceFocus','AnnouncementTicker',
- 'ClassReminderBanner','redesign-page-title','ProfileAvatar'])
+for(const item of ['Sidebar','WorkspaceNotificationBell','AnnouncementTicker',
+ 'ClassReminderBanner','redesign-page-title','ProfileAvatar','{children}'])
  assert.ok(shell.includes(item),'Required shared-shell feature missing '+item);
+assert.ok(!shell.includes('WorkspaceFocus')&&!shell.includes('dli-workspace-trigger-row'),
+ 'Do not render global panel shortcuts or hide page content behind them');
 assert.ok(shell.includes('<GlobalSearch/>')&&
  !shell.slice(shell.indexOf('<header className="redesign-topbar">'),shell.indexOf('<AnnouncementTicker/>')).includes('GlobalSearch')&&
  !shell.includes('DliMessageBadge'),

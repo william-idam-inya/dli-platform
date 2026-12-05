@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Q35 source checks: authenticated role boundaries, Free Student Drive routing,
-// global compact focus, private Realtime, and externally authored quiz links.
+// single-source navigation, private Realtime, and externally authored quiz links.
 // Read-only; never contacts production or needs auth credentials.
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
@@ -10,8 +10,6 @@ const hub=read('src/pages/LearningHubPage.tsx');
 const auth=read('src/auth/AuthProvider.tsx');
 const pwd=read('src/auth/PasswordInput.tsx');
 const styles=read('src/styles.css');
-const focus=read('src/components/WorkspaceFocus.tsx');
-const focusCss=read('src/components/WorkspaceFocus.css');
 const shell=read('src/components/AppShell.tsx');
 const people=read('src/pages/PeopleDirectoryPage.tsx');
 const peopleSQL=read('supabase/migrations/20261115214500_stage_q35_role_people_private_realtime.sql');
@@ -54,13 +52,11 @@ assert.ok(pwd.includes('auth-password-toggle')&&pwd.includes('<Eye'),
  'All reusable password fields must have reveal button');
 assert.ok(styles.includes('.auth-password-field>.auth-password-toggle')&&styles.includes('right:4px'),
  'Password visibility control must be inside input right edge');
-for(const t of ['dli-workspace-trigger-row','data-dli-focus-panel','MutationObserver',
- "event.key==='Escape'",'dli-workspace-backdrop','dli-workspace-focus-close'])
- assert.ok(focus.includes(t),'Missing compact focus interaction '+t);
-assert.ok(shell.includes('<WorkspaceFocus>{children}</WorkspaceFocus>'),
- 'Global module focus controller must be mounted in shell');
-assert.ok(focusCss.includes('position:fixed!important')&&focusCss.includes('data-dli-focus-active'),
- 'Focus workspace must be full-view and preserve mounted forms');
+assert.ok(!existsSync(new URL('../src/components/WorkspaceFocus.tsx',import.meta.url))&&
+ !existsSync(new URL('../src/components/WorkspaceFocus.css',import.meta.url))&&
+ !shell.includes('WorkspaceFocus')&&!shell.includes('dli-workspace-trigger-row')&&
+ shell.includes('{children}'),
+ 'Keep page sections inline and remove the duplicate global panel-navigation layer');
 for(const t of ['Free Students','Paid Students','Assistant Admin','People directory',
  "rpc('dli_people_directory')",'/communications?compose='])
  assert.ok(people.includes(t),'Missing role-grouped People directory '+t);
@@ -123,4 +119,4 @@ assert.ok(manifest.entries.some(x=>x.file==='20261115223000_stage_q35d_retire_ro
 const userEdge=read('supabase/functions/admin-manage-users/index.ts');
 assert.ok(!userEdge.includes("  'owner', 'admin', 'assistant_admin', 'academic_coordinator'"),
  'Edge Function must not accept retired role assignments');
-console.log('Q35 checks passed: role and learning safeguards remain; quiz navigation routes to Drive and retired conferences use Google Meet.');
+console.log('Q35 checks passed: role and learning safeguards remain; page sections stay inline, quiz routes use Drive, and retired conferences use Google Meet.');

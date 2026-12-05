@@ -10,7 +10,7 @@ const profile=read('src/pages/MemberProfilePage.tsx');
 const enrollment=read('src/pages/PaidEnrollmentPage.tsx');
 const nav=read('src/data/navigation.ts');
 const styles=read('src/design-system.css');
-for(const phrase of ['navigationItems.filter','aria-label="Main navigation"','aria-modal="true"',"event.key==='Escape'",'OfficialDliLogo','WorkspaceFocus']){
+for(const phrase of ['navigationItems.filter','aria-label="Main navigation"','aria-modal="true"',"event.key==='Escape'",'OfficialDliLogo','{children}']){
   assert.ok(shell.includes(phrase),'Q15 missing responsive role-based shell: '+phrase);
 }
 for(const phrase of ['dli-dashboard-grid','Your workspace','Study resources',

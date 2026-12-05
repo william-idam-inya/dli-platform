@@ -30,8 +30,10 @@ assert.ok(app.includes('canAccessPath(account.role,path,account.studentTier)')&&
  'Routes must remain protected and include approved workspaces');
 assert.equal((nav.match(/path:'\//g)||[]).length,7,'Use seven primary workspaces');
 for(const token of ['Sidebar','redesign-page-title','AnnouncementTicker','ClassReminderBanner',
- 'WorkspaceNotificationBell','ProfileAvatar','disableDliDevicePush','WorkspaceFocus','updatePreferredTheme'])
+ 'WorkspaceNotificationBell','ProfileAvatar','disableDliDevicePush','updatePreferredTheme','{children}'])
  assert.ok(shell.includes(token),'Unified shell feature/auth handling missing '+token);
+assert.ok(!shell.includes('WorkspaceFocus')&&!shell.includes('dli-workspace-trigger-row'),
+ 'Page content stays inline without duplicate global section navigation');
 assert.ok(shell.includes('<GlobalSearch/>')&&
  !shell.slice(shell.indexOf('<header className="redesign-topbar">'),shell.indexOf('<AnnouncementTicker/>')).includes('GlobalSearch')&&
  !shell.includes('DliMessageBadge'),

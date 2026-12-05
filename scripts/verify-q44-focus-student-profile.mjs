@@ -4,9 +4,8 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-const focus=read('src/components/WorkspaceFocus.tsx');
-const focusStyle=read('src/components/WorkspaceFocus.css');
 const theme=read('src/q36-workspace-theme.css');
+const overlayStyle=read('src/mobile-overlay-resilience.css');
 const classes=read('src/pages/ClassesWorkspacePage.tsx');
 const classesStyle=read('src/pages/ClassesWorkspacePage.css');
 const member=read('src/components/ChatMemberProfileOverlay.tsx');
@@ -14,27 +13,10 @@ const memberStyle=read('src/components/ChatMemberProfileOverlay.css');
 const avatar=read('src/components/ChatMemberAvatar.tsx');
 const shell=read('src/components/AppShell.tsx');
 
-for(const part of [
- 'panel.scrollTop=0','panel.scrollLeft=0',
- "panel.focus({preventScroll:true})",
- "document.querySelector('.dli-chat-profile-backdrop')",
- "event.key==='Escape'","requestAnimationFrame",
- 'data-dli-focus-active','aria-modal',
-])assert.ok(focus.includes(part),'Focus scroll/focus restoration missing: '+part);
-for(const part of [
- 'max-height:calc(100dvh - 84px)!important',
- 'max-height:calc(100dvh - 62px)!important',
- 'overflow-y:auto!important',
- 'overflow-x:hidden!important',
- 'overscroll-behavior-y:contain!important',
- 'scrollbar-gutter:stable',
- 'touch-action:pan-y',
- 'padding-bottom:calc(28px + env(safe-area-inset-bottom))!important',
-])assert.ok(focusStyle.includes(part),'Focus viewport geometry missing: '+part);
-assert.ok(theme.includes(".app-layout:has(.dli-workspace-backdrop) .page-content")
- &&theme.includes('-webkit-backdrop-filter:none!important;backdrop-filter:none!important')
- &&theme.includes('overflow:visible!important'),
- 'Frosted page must not establish a containing block for a fixed focus panel');
+assert.ok(!shell.includes('WorkspaceFocus')&&!theme.includes('dli-workspace-backdrop')&&
+ !overlayStyle.includes('dli-workspace-backdrop')&&!overlayStyle.includes('dli-workspace-compressed')&&
+ shell.includes('{children}'),
+ 'Page content stays inline; only purpose-built dialogs use overlay behavior');
 for(const part of [
  'import ChatMemberAvatar',
  'import ChatMemberProfileOverlay',
@@ -74,6 +56,6 @@ assert.ok(avatar.includes("rpc('dli_chat_avatar_path'")
  &&avatar.includes('URL.revokeObjectURL(')
  &&!avatar.includes('getPublicUrl('),
  'Student photos must use existing private storage and revocable in-memory URLs');
-assert.ok(shell.includes('<WorkspaceFocus>{children}</WorkspaceFocus>'),
- 'The fix must apply globally across role dashboards, not only the class builder');
-console.log('Q44 focus overflow, private avatar, student classes and verified profile actions passed.');
+assert.ok(shell.includes('{children}'),
+ 'All role workspaces must render page content directly in the shared shell');
+console.log('Q44 inline page flow, private avatar, student classes and verified profile actions passed.');

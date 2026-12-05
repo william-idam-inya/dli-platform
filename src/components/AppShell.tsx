@@ -9,7 +9,6 @@ import OfficialDliLogo from './OfficialDliLogo';
 import ProfileAvatar from './ProfileAvatar';
 import {disableDliDevicePush} from '../lib/pushNotifications';
 import WorkspaceNotificationBell from './WorkspaceNotificationBell';
-import WorkspaceFocus from './WorkspaceFocus';
 import AnnouncementTicker from './AnnouncementTicker';
 import ClassReminderBanner from './ClassReminderBanner';
 import GlobalSearch from './GlobalSearch';
@@ -137,7 +136,7 @@ export default function AppShell({children}:{children:ReactNode}){
    <ClassReminderBanner/>
    <section className="page-content redesign-content">
     {logoutError&&<p role="alert" className="auth-feedback error">{logoutError}</p>}{themeWarning&&<p role="status" className="auth-feedback">{themeWarning}</p>}
-    <WorkspaceFocus>{children}</WorkspaceFocus>
+    {children}
    </section>
   </main>
   <ConfirmationDialogHost/>
