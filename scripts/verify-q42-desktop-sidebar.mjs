@@ -9,6 +9,7 @@ const focus=read('src/components/WorkspaceFocus.tsx');
 for(const part of ['PanelLeftOpen','PanelLeftClose',"localStorage.getItem('dli-redesign-sidebar')",
  'id="dli-desktop-sidebar"','title={collapsed?item.label:undefined}','aria-label={item.label}',
  'aria-expanded={!collapsed}','redesign-mobile-drawer',
+ 'input:not([disabled])',
  'aria-modal="true"',"event.key==='Escape'",'<WorkspaceFocus>{children}</WorkspaceFocus>'])
  assert.ok(shell.includes(part),'Unified shell navigation/focus behavior missing '+part);
 for(const part of ['--rd-sidebar-width: 232px','--rd-header-height: 62px',

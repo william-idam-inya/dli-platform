@@ -13,7 +13,9 @@ for(const label of ['Overview','People','Academics','Timetable','Finance','Messa
 assert.equal((nav.match(/path:'\//g)||[]).length,7,'Sidebar has exactly seven consolidated items');
 for(const item of ['desktop-sidebar','redesign-topbar','redesign-nav-link','redesign-page-title','AnnouncementTicker','ClassReminderBanner','WorkspaceNotificationBell'])
  assert.ok(shell.includes(item),'Unified shell is missing '+item);
-assert.ok(!shell.includes('GlobalSearch')&&!shell.includes('DliMessageBadge')&&
+assert.ok(shell.includes('<GlobalSearch/>')&&
+ !shell.slice(shell.indexOf('<header className="redesign-topbar">'),shell.indexOf('<AnnouncementTicker/>')).includes('GlobalSearch')&&
+ !shell.includes('DliMessageBadge')&&
  !shell.includes('dli-primary-tabs')&&!shell.includes('GuidedTour'),
  'Duplicate navigation, header search shortcut and replay tour are retired');
 assert.ok(!nav.includes("path:'/profile'")&&!nav.includes("path:'/settings'"),
@@ -32,5 +34,5 @@ for(const token of ['--rd-canvas:#F8FAFC','--rd-canvas:#0B0F19','--rd-sidebar-wi
  'grid-template-columns:repeat(2,minmax(0,1fr))','table tbody tr','flex-wrap:wrap'])
  assert.ok(css.includes(token),'Visual system requirement missing: '+token);
 assert.ok(main.includes("import './redesign.css'")&&main.includes("import './editorial-platform.css'"),'The shared visual system is not loaded');
-assert.ok(!shell.includes('All Media'),'The global search scope selector is removed from the shell');
+assert.ok(shell.includes('redesign-sidebar-search'),'The global search is housed with sidebar navigation');
 console.log('Unified workspace navigation, safe legacy routes, compact dashboards, light/dark tokens and responsive cards verified.');

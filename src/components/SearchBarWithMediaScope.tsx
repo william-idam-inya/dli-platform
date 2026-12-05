@@ -1,4 +1,4 @@
-import {useEffect,useMemo,useRef,useState,type KeyboardEvent} from 'react';
+import {useEffect,useId,useMemo,useRef,useState,type KeyboardEvent} from 'react';
 import {
   BookOpen,CalendarDays,ChevronDown,Download,ExternalLink,FileText,
   Film,Headphones,Image as ImageIcon,Link2,ListFilter,LoaderCircle,
@@ -75,6 +75,10 @@ export default function SearchBarWithMediaScope({
 }:{loadNavigationMatches?:NavigationLoader}){
   const {account}=useAuth();
   const location=useLocation();
+  const instanceId=useId().replace(/:/g,'');
+  const queryId='dli-global-query-'+instanceId;
+  const scopeMenuId='dli-media-scope-menu-'+instanceId;
+  const resultsId='dli-global-search-results-'+instanceId;
   const [term,setTerm]=useState('');
   const [scope,setScope]=useState<string|null>(null);
   const [menuOpen,setMenuOpen]=useState(false);
@@ -272,11 +276,11 @@ export default function SearchBarWithMediaScope({
   const iconForItem=(record:MediaRecord)=>iconFor(record.media_type);
 
   return <div className="dli-global-search dli-media-search" ref={root} role="search"
-    aria-label="Search students, tutors, classes and DLI workspaces">
+    aria-label="Search DLI media, people, classes and workspaces">
     <div className={'dli-media-scope-trigger'+(scoped?' is-active':'')}>
       <button type="button" className="dli-media-scope-button"
         aria-label={'Media type: '+(scope??'All Media')+'. Choose media type'}
-        aria-haspopup="menu" aria-expanded={menuOpen} aria-controls="dli-media-scope-menu"
+        aria-haspopup="menu" aria-expanded={menuOpen} aria-controls={scopeMenuId}
         onClick={()=>{setMenuOpen(!menuOpen);setResultsOpen(false);}}>
         <SelectedIcon size={15} aria-hidden="true"/>
         <span className="dli-media-scope-name">{scope??'All Media'}</span>
@@ -287,8 +291,8 @@ export default function SearchBarWithMediaScope({
         onClick={()=>selectScope(null)}><X size={14}/></button>}
     </div>
     <span className="dli-media-query-icon"><Search size={15} aria-hidden="true"/></span>
-    <label htmlFor="dli-global-query" className="sr-only">Search media and DLI workspaces</label>
-    <input id="dli-global-query" className="dli-media-query"
+    <label htmlFor={queryId} className="sr-only">Search media and DLI workspaces</label>
+    <input id={queryId} className="dli-media-query"
       ref={input} type="search" autoComplete="off"
       placeholder={scope?'Search '+scope+'…':'Search students, tutors, classes…'}
       value={term} onChange={event=>{setTerm(event.target.value);setResultsOpen(true);}}
@@ -303,11 +307,11 @@ export default function SearchBarWithMediaScope({
           )?.focus();
         }
       }}
-      aria-expanded={showResults} aria-controls="dli-global-search-results"/>
+      aria-expanded={showResults} aria-controls={resultsId}/>
     {term&&<button type="button" className="dli-media-query-clear" aria-label="Clear search keywords"
       onClick={()=>{setTerm('');input.current?.focus();}}><X size={14}/></button>}
 
-    {menuOpen&&<div className="dli-media-scope-menu" id="dli-media-scope-menu"
+    {menuOpen&&<div className="dli-media-scope-menu" id={scopeMenuId}
       ref={menu} role="menu" aria-label="Filter by media type" onKeyDown={menuKeys}>
       <button type="button" role="menuitemradio" aria-checked={!scope}
         onClick={()=>selectScope(null)}>
@@ -325,7 +329,7 @@ export default function SearchBarWithMediaScope({
     </div>}
 
     {showResults&&<div className="dli-global-search-results dli-media-search-results"
-      id="dli-global-search-results" role="region" aria-label="Media search results">
+      id={resultsId} role="region" aria-label="Media search results">
       <div className="dli-media-results-heading">
         <strong>{scope??'All Media'} {scope?'('+Number(facets.find(f=>f.media_type===scope)?.item_count??0)+')':''}</strong>
         <button type="button" onClick={()=>setResultsOpen(false)} aria-label="Close search results"><X size={15}/></button>

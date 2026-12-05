@@ -27,7 +27,9 @@ for(const legacy of ['/announcements','/communications/reminders','/cohorts','/q
 for(const item of ['Sidebar','WorkspaceNotificationBell','WorkspaceFocus','AnnouncementTicker',
  'ClassReminderBanner','redesign-page-title','ProfileAvatar'])
  assert.ok(shell.includes(item),'Required shared-shell feature missing '+item);
-assert.ok(!shell.includes('GlobalSearch')&&!shell.includes('DliMessageBadge'),
+assert.ok(shell.includes('<GlobalSearch/>')&&
+ !shell.slice(shell.indexOf('<header className="redesign-topbar">'),shell.indexOf('<AnnouncementTicker/>')).includes('GlobalSearch')&&
+ !shell.includes('DliMessageBadge'),
  'Do not put duplicate search/message controls in the compact header');
 assert.ok(!shell.includes('DliNoticeCenter')&&!shell.includes('GuidedTour')&&
  !shell.includes('FloatingMessenger')&&!shell.includes('QuickMenu'),

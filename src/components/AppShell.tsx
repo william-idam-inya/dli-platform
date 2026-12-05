@@ -12,11 +12,13 @@ import WorkspaceNotificationBell from './WorkspaceNotificationBell';
 import WorkspaceFocus from './WorkspaceFocus';
 import AnnouncementTicker from './AnnouncementTicker';
 import ClassReminderBanner from './ClassReminderBanner';
+import GlobalSearch from './GlobalSearch';
 
 function Sidebar({onNavigate,collapsed,onToggle}:{onNavigate?:()=>void;collapsed:boolean;onToggle?:()=>void}){
  const {account}=useAuth();
  const allowed=navigationItems.filter(item=>account&&canAccessPath(account.role,item.path,account.studentTier));
  return <div className="redesign-sidebar-content">
+  {!onNavigate&&<div className={'redesign-sidebar-search-spacer'+(collapsed?' is-collapsed':'')} aria-hidden="true"/>}
   <nav className="redesign-nav" aria-label="Main navigation">
    {allowed.map(item=><NavLink key={item.path} to={item.path} end={item.path==='/'}
     title={collapsed?item.label:undefined} aria-label={item.label} onClick={onNavigate} className={({isActive})=>'redesign-nav-link'+(isActive?' active':'')}>
@@ -65,7 +67,24 @@ export default function AppShell({children}:{children:ReactNode}){
   return()=>observer.disconnect();
  },[location.pathname,location.search]);
  useEffect(()=>{if(!menuOpen)return;const close=(event:PointerEvent)=>{if(!menuRef.current?.contains(event.target as Node))setMenuOpen(false);};const esc=(event:KeyboardEvent)=>{if(event.key==='Escape')setMenuOpen(false);};document.addEventListener('pointerdown',close);document.addEventListener('keydown',esc);return()=>{document.removeEventListener('pointerdown',close);document.removeEventListener('keydown',esc);};},[menuOpen]);
- useEffect(()=>{if(!mobileOpen)return;const previous=document.body.style.overflow;document.body.style.overflow='hidden';closeRef.current?.focus();const key=(event:KeyboardEvent)=>{if(event.key==='Escape'){setMobileOpen(false);triggerRef.current?.focus();return;}if(event.key!=='Tab')return;const nodes=Array.from(drawerRef.current?.querySelectorAll<HTMLElement>('a[href],button:not([disabled])')??[]).filter(node=>node.getClientRects().length);if(!nodes.length)return;const first=nodes[0],last=nodes.at(-1)!;if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}};window.addEventListener('keydown',key);return()=>{document.body.style.overflow=previous;window.removeEventListener('keydown',key);};},[mobileOpen]);
+ useEffect(()=>{
+  if(!mobileOpen)return;
+  const previous=document.body.style.overflow;
+  document.body.style.overflow='hidden';closeRef.current?.focus();
+  const key=(event:KeyboardEvent)=>{
+   if(event.key==='Escape'){setMobileOpen(false);triggerRef.current?.focus();return;}
+   if(event.key!=='Tab')return;
+   const nodes=Array.from(drawerRef.current?.querySelectorAll<HTMLElement>(
+    'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
+   )??[]).filter(node=>node.getClientRects().length);
+   if(!nodes.length)return;
+   const first=nodes[0],last=nodes.at(-1)!;
+   if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+   else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+  };
+  window.addEventListener('keydown',key);
+  return()=>{document.body.style.overflow=previous;window.removeEventListener('keydown',key);};
+ },[mobileOpen]);
  async function signOut(){if(!supabase)return;setLogoutError(null);clearNotice();try{await disableDliDevicePush();}catch(error){setLogoutError(error instanceof Error?error.message:'Could not disable device alerts. Please retry before signing out.');return;}const {error}=await supabase.auth.signOut();if(error)setLogoutError('Could not sign out. Please retry.');}
  async function toggleTheme(){if(themeBusy)return;const next=!dark;setDark(next);setThemeBusy(true);setThemeWarning(null);const result=await updatePreferredTheme(next?'dark':'light');if(!result.ok)setThemeWarning(result.warning??'Theme changed on this device but could not be saved.');setThemeBusy(false);}
  const activeItem=navigationItems.find(item=>item.path===location.pathname)||navigationItems.find(item=>item.path!=='/'&&location.pathname.startsWith(item.path));
@@ -79,12 +98,16 @@ export default function AppShell({children}:{children:ReactNode}){
  const closeDrawer=()=>{setMobileOpen(false);triggerRef.current?.focus();};
  return <div className={'app-layout dli-redesign'+(collapsed?' dli-sidebar-collapsed':'')}
    data-dli-role={account?.role??'guest'} data-dli-theme={theme}>
+  <div className={'redesign-sidebar-search'+(collapsed?' is-collapsed':'')}>
+   <GlobalSearch/>
+  </div>
   <aside id="dli-desktop-sidebar" className="desktop-sidebar">
    <div className="redesign-sidebar-brand"><Link to="/" aria-label="DLI Platform home"><OfficialDliLogo decorative/><span>DLI Platform</span></Link></div>
    <Sidebar collapsed={collapsed} onToggle={()=>setCollapsed(value=>!value)}/>
   </aside>
   {mobileOpen&&<div className="mobile-backdrop" role="presentation" onClick={closeDrawer}><aside className="mobile-sidebar redesign-mobile-drawer" ref={drawerRef} role="dialog" aria-modal="true" aria-label="DLI navigation" onClick={event=>event.stopPropagation()}>
-   <div className="redesign-mobile-heading"><Link to="/"><OfficialDliLogo decorative/><strong>DLI Platform</strong></Link><button ref={closeRef} type="button" className="icon-button" aria-label="Close navigation" onClick={closeDrawer}><X size={20}/></button></div><Sidebar collapsed={false} onNavigate={closeDrawer}/>
+   <div className="redesign-mobile-heading"><Link to="/"><OfficialDliLogo decorative/><strong>DLI Platform</strong></Link><button ref={closeRef} type="button" className="icon-button" aria-label="Close navigation" onClick={closeDrawer}><X size={20}/></button></div>
+   <div className="redesign-mobile-search"><GlobalSearch/></div><Sidebar collapsed={false} onNavigate={closeDrawer}/>
    </aside></div>}
   <main className="main-area">
    <header className="redesign-topbar">

@@ -8,10 +8,12 @@ const meeting=read('src/pages/MeetingsPage.tsx');
 const app=read('src/App.tsx');
 const shell=read('src/components/AppShell.tsx');
 const push=read('src/lib/pushNotifications.ts');
-const ui=read('src/components/PushNotificationOptIn.tsx');
+const ui=read('src/components/BrowserAlertPermission.tsx');
 const sw=read('public/sw.js');
 assert.match(push,/pushConfigured=pushAvailable && pushKeyProvided/);
-assert.match(ui,/if\(!account\|\|!pushKeyProvided\)return null/);
+assert.ok(ui.includes('pushKeyProvided')&&ui.includes('pushConfigured')&&
+ ui.includes('enableDliDevicePush')&&ui.includes('disableDliDevicePush'),
+ 'The unified profile preference must gate background push by configured environment and support explicit revocation');
 assert.ok(message.includes("functions.invoke('send-message-push'")||
  message.includes("functions.invoke('send-call-push'"),
  'Existing private-message push delivery remains gated');

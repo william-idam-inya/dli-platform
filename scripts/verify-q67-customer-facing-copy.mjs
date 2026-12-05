@@ -28,7 +28,9 @@ for(const t of ['admin-create-user','allowedRoles','options.includes(role)',
 for(const t of ['UserActionDialog','availableLifecycleActions','canManage(user)',
  'roles.includes(user.role)',"['owner','admin'].includes(account.role)"])
  assert.ok(users.includes(t),'Registry role/action check missing: '+t);
-assert.ok(!shell.includes('GlobalSearch')&&!shell.includes('DliMessageBadge')&&
+assert.ok(shell.includes('<GlobalSearch/>')&&
+ !shell.slice(shell.indexOf('<header className="redesign-topbar">'),shell.indexOf('<AnnouncementTicker/>')).includes('GlobalSearch')&&
+ !shell.includes('DliMessageBadge')&&
  shell.includes('WorkspaceNotificationBell')&&shell.includes('redesign-page-title')&&
  shell.includes('redesign-account-dropdown')&&shell.includes('AnnouncementTicker')&&
  !shell.includes('GuidedTour'),

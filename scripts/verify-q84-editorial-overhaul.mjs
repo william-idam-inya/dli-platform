@@ -19,7 +19,9 @@ const manifest=JSON.parse(read('scripts/migration-integrity-manifest.json'));
 assert.equal((shell.match(/<header className="redesign-topbar">/g)||[]).length,1,'App has one compact title/profile/notification header');
 assert.ok(shell.includes('<AnnouncementTicker/>')&&shell.includes('<ClassReminderBanner/>'),'Shared announcements and class reminder banners are mounted');
 assert.ok(shell.includes('redesign-page-title')&&shell.includes('redesign-profile-label')&&shell.includes('WorkspaceNotificationBell'),'Header contains title, profile and bell');
-assert.ok(!shell.includes('GlobalSearch')&&!shell.includes('DliMessageBadge'),'Search and message shortcut are not duplicated in the header');
+assert.ok(shell.includes('<GlobalSearch/>')&&
+ !shell.slice(shell.indexOf('<header className="redesign-topbar">'),shell.indexOf('<AnnouncementTicker/>')).includes('GlobalSearch')&&
+ !shell.includes('DliMessageBadge'),'Global search lives in the sidebar, not the compact header');
 for(const role of ['free-student','paid-student','tutor','admin','assistant-admin','founder'])
  assert.ok(styles.includes(`data-dli-theme="${role}"`),'Missing full-canvas role palette '+role);
 assert.ok(styles.includes('@media(max-width:767px)')&&styles.includes('.dli-broadcast-workspace')&&styles.includes('.dli-resource-grid'),'Editorial layouts include mobile breakpoints');

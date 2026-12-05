@@ -10,7 +10,9 @@ const app=read('src/App.tsx');
 for(const marker of ['Overview','People','Academics','Timetable','Finance','Messages & Support','Activity Log'])
  assert.ok(nav.includes("label:'"+marker+"'"),'Primary workspace missing '+marker);
 assert.equal((nav.match(/path:'\//g)||[]).length,7,'Keep exactly seven primary workspaces');
-assert.ok(!shell.includes('GlobalSearch')&&!shell.includes('DliMessageBadge')&&
+assert.ok(shell.includes('<GlobalSearch/>')&&
+ !shell.slice(shell.indexOf('<header className="redesign-topbar">'),shell.indexOf('<AnnouncementTicker/>')).includes('GlobalSearch')&&
+ !shell.includes('DliMessageBadge')&&
  shell.includes('WorkspaceNotificationBell')&&shell.includes('redesign-page-title')&&
  shell.includes('redesign-account-dropdown')&&app.includes('to="/communications?tab=messages"'),
  'The compact title/profile/alerts header should keep communications reachable without duplicate shortcuts');

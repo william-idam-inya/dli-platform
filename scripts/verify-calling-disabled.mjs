@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {existsSync,readFileSync} from 'node:fs';
 
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const shell=read('src/components/AppShell.tsx');
@@ -36,4 +36,9 @@ assert.ok(app.includes('path="/classes"')&&app.includes("'/timetable?tab=weekly&
  'Scheduled meetings must continue through their Google Meet links.');
 assert.ok(realtime.includes("event:'dli_activity'")&&realtime.includes('presence:{key:uid}'),
  'Private messaging activity and presence must remain available.');
+for(const file of ['src/lib/callRingtone.ts','src/components/CallMessageAlertsBanner.tsx',
+ 'src/components/CallMessageAlertsBanner.css','src/components/PushNotificationOptIn.tsx',
+ 'src/components/PushNotificationOptIn.css'])
+ assert.ok(!existsSync(new URL('../'+file,import.meta.url)),
+  'Retired or unmounted calling/notification component remains: '+file);
 console.log('Calling-disabled regression checks passed: app, push, Edge Functions, database migration, and Google Meet path.');

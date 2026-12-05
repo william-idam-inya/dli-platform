@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { BellRing, Check, CheckCheck, ChevronLeft, Copy, Download, Flag, Forward, LockKeyhole, MessageCircle, Pencil, Pin, Plus, RefreshCw, Reply, Search, ShieldCheck, Trash2, X } from 'lucide-react';
+import { Check, CheckCheck, ChevronLeft, Copy, Download, Flag, Forward, LockKeyhole, MessageCircle, Pencil, Pin, Plus, RefreshCw, Reply, Search, ShieldCheck, Trash2, X } from 'lucide-react';
 import { useAuth } from '../auth/AuthProvider';
 import { supabase } from '../lib/supabase';
 import DirectMessageComposer from '../components/DirectMessageComposer';
 import {useDirectRealtime} from '../lib/useDirectRealtime';
-import {enableDliDevicePush,pushConfigured} from '../lib/pushNotifications';
+import {pushConfigured} from '../lib/pushNotifications';
 import ChatPrivateMedia from '../components/ChatPrivateMedia';
 import ChatMemberAvatar from '../components/ChatMemberAvatar';
 import ChatMemberProfileOverlay from '../components/ChatMemberProfileOverlay';
 import {ConfirmDialog,type ConfirmChoice} from '../components/ModalDialog';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import './DirectMessagesPage.css';
 
 type Contact={user_id:string;full_name:string;member_role:string};
@@ -122,15 +122,6 @@ export default function DirectMessagesPage({initialCompose=false}:{initialCompos
     setPins(next);
     try{localStorage.setItem('dli-chat-pins:'+uid,JSON.stringify(next));}catch{/* Optional local pins. */}
   };
-  async function enableAlerts(){
-    if(!pushConfigured){
-      setNotice('Background Web Push is not configured for this device. In-app alerts remain available.');return;
-    }
-    try{
-      await enableDliDevicePush();
-      setNotice('Device notifications registered for calls and messages.');
-    }catch(e){setNotice(e instanceof Error?e.message:'Could not enable device notifications.');}
-  }
   const moderator=isOversight(account?.role);
   const canStartWithAnyone=STAFF_CONTACT_ROLES.has(account?.role??'');
   const permittedContacts=useMemo(()=>contacts.filter(c=>canStartWithAnyone||STAFF_CONTACT_ROLES.has(c.member_role)),[contacts,canStartWithAnyone]);
@@ -614,16 +605,6 @@ export default function DirectMessagesPage({initialCompose=false}:{initialCompos
   }
 
   return <div className="module-page dli-direct-page">
-    <div className="module-page-hero dli-direct-hero">
-      <span className="module-page-icon" aria-hidden="true"><MessageCircle size={25}/></span>
-      <div className="module-page-copy">
-        <h1>Messages</h1>
-        
-      </div>
-      <button type="button" className="user-outline-button dli-direct-alerts-button" onClick={()=>void enableAlerts()}>
-        <BellRing size={16} aria-hidden="true"/> Enable browser alerts
-      </button>
-    </div>
     <details className="dli-direct-safety">
       <summary>
         <ShieldCheck size={18} aria-hidden="true"/>
@@ -634,11 +615,6 @@ export default function DirectMessagesPage({initialCompose=false}:{initialCompos
         <p>Students, tutors and other staff may message DLI Founder, Admin and Assistant Admin. Those three staff roles can contact any active member. Direct student-to-student and student-to-tutor messages are restricted. Founder/Admin oversight is separately audited for safeguarding and abuse prevention. Subject-group chats are paused. Always report unsafe messages.</p>
       </div>
     </details>
-    {['owner','admin','assistant_admin','tutor'].includes(account?.role??'')&&
-      <p className="dli-direct-drafts-link">
-        Role based updates are available in
-        <Link to="/communications?tab=broadcasts"> Broadcasts</Link>.
-      </p>}
     <div className="dli-direct-controls">
       <div className="dli-direct-modes">
         <button type="button" className={mode==='inbox'?'selected':''} onClick={()=>{setMode('inbox');setActiveId('');setComposeOpen(false);}}>My chats</button>

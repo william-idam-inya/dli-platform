@@ -15,7 +15,9 @@ for(const token of ['WorkspaceNotificationBell','AnnouncementTicker','ClassRemin
  assert.ok(shell.includes(token),'Compact topbar control missing '+token);
 assert.ok(css.includes('--rd-header-height:56px')&&css.includes('redesign-topbar')&&
  css.includes('redesign-page-title')&&css.includes('redesign-profile-label'),'Compact topbar geometry missing');
-assert.ok(!shell.includes('GlobalSearch')&&!shell.includes('DliMessageBadge'),'Search and message shortcuts must stay out of the title/profile/bell header');
+assert.ok(shell.includes('<GlobalSearch/>')&&
+ !shell.slice(shell.indexOf('<header className="redesign-topbar">'),shell.indexOf('<AnnouncementTicker/>')).includes('GlobalSearch')&&
+ !shell.includes('DliMessageBadge'),'Search stays in the sidebar; no search/message shortcut is in the title/profile/bell header');
 assert.ok(bell.includes('dli_enrollment_requests')&&bell.includes('dli_tutor_payout_proofs'),
  'Only scoped payment and tutor operational alerts should remain in the bell');
 assert.ok(!shell.includes('DliNoticeCenter')&&shell.includes('AnnouncementTicker')&&

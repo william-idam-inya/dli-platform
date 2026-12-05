@@ -32,8 +32,10 @@ assert.equal((nav.match(/path:'\//g)||[]).length,7,'Use seven primary workspaces
 for(const token of ['Sidebar','redesign-page-title','AnnouncementTicker','ClassReminderBanner',
  'WorkspaceNotificationBell','ProfileAvatar','disableDliDevicePush','WorkspaceFocus','updatePreferredTheme'])
  assert.ok(shell.includes(token),'Unified shell feature/auth handling missing '+token);
-assert.ok(!shell.includes('GlobalSearch')&&!shell.includes('DliMessageBadge'),
- 'Keep the compact header free of duplicate search/message shortcuts');
+assert.ok(shell.includes('<GlobalSearch/>')&&
+ !shell.slice(shell.indexOf('<header className="redesign-topbar">'),shell.indexOf('<AnnouncementTicker/>')).includes('GlobalSearch')&&
+ !shell.includes('DliMessageBadge'),
+ 'Keep global search in the sidebar and the compact header free of duplicate shortcuts');
 assert.ok(!shell.includes('DliNoticeCenter')&&!shell.includes('GuidedTour')&&
  !shell.includes('FloatingMessenger')&&!shell.includes('QuickMenu'),
  'Retired in-app announcements, Replay tour and overlays must not return');

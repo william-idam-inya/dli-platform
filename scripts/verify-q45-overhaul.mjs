@@ -14,7 +14,9 @@ for(const token of ['<WorkspaceNotificationBell/>','function Sidebar','<Sidebar 
  'redesign-account-dropdown','desktop-sidebar','redesign-mobile-menu',
  'redesign-page-title','<AnnouncementTicker/>','<ClassReminderBanner/>'])
  assert.ok(shell.includes(token),'Unified app shell missing '+token);
-assert.ok(!shell.includes('GlobalSearch')&&!shell.includes('DliMessageBadge'),
+assert.ok(shell.includes('<GlobalSearch/>')&&
+ !shell.slice(shell.indexOf('<header className="redesign-topbar">'),shell.indexOf('<AnnouncementTicker/>')).includes('GlobalSearch')&&
+ !shell.includes('DliMessageBadge'),
  'The compact title header must not grow duplicate search or message shortcuts');
 assert.ok(!shell.includes('QuickMenu')&&!shell.includes('FloatingMessenger')&&
  !shell.includes('DliAnnouncementTicker')&&!shell.includes('dli-primary-tabs'),

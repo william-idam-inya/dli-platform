@@ -43,6 +43,29 @@
 .dli-redesign .redesign-sidebar-brand a { color:var(--rd-text); letter-spacing:-.01em; }
 .dli-redesign .redesign-sidebar-brand img { width:28px; height:28px; }
 .dli-redesign .redesign-sidebar-content { padding:18px 12px 13px; }
+.dli-redesign .redesign-sidebar-search-spacer { flex:0 0 50px; min-height:50px; }
+.dli-redesign .redesign-sidebar-search-spacer.is-collapsed { display:none; }
+.dli-redesign .redesign-sidebar-search {
+ position:fixed; z-index:36; top:79px; left:10px; width:calc(var(--rd-sidebar-width) - 20px);
+ --surface:var(--rd-surface); --surface-soft:var(--rd-canvas); --text:var(--rd-text);
+ --muted:var(--rd-muted); --border:var(--rd-border); --purple:var(--rd-brand); --purple-dark:var(--rd-text);
+}
+.dli-redesign .redesign-sidebar-search.is-collapsed { display:none; }
+.dli-redesign .redesign-sidebar-search .dli-media-search {
+ box-sizing:border-box; width:100%; height:38px; padding:0 7px;
+ border:1px solid var(--rd-border); border-radius:8px; background:var(--rd-surface); color:var(--rd-text);
+}
+.dli-redesign .redesign-sidebar-search .dli-media-scope-trigger { max-width:47%; }
+.dli-redesign .redesign-sidebar-search .dli-media-scope-name { max-width:74px; }
+.dli-redesign .redesign-sidebar-search .dli-media-scope-menu { width:min(248px,calc(100vw - 32px)); }
+.dli-redesign .redesign-sidebar-search .dli-media-search-results { width:min(450px,calc(100vw - 32px)); max-width:min(450px,calc(100vw - 32px)); }
+.dli-redesign .redesign-mobile-search { padding:10px 12px 0; }
+.dli-redesign .redesign-mobile-search .dli-media-search {
+ box-sizing:border-box; width:100%; height:38px; padding:0 7px;
+ border:1px solid var(--rd-border); border-radius:8px; background:var(--rd-surface); color:var(--rd-text);
+}
+.dli-redesign .redesign-mobile-search .dli-media-scope-menu { width:min(248px,100%); }
+.dli-redesign .redesign-mobile-search .dli-media-search-results { left:0; right:0; width:100%; max-width:100%; }
 .dli-redesign .redesign-nav { gap:4px; }
 .dli-redesign .redesign-nav-link { min-height:42px; padding:0 12px; border-radius:8px; color:var(--rd-muted); font-size:13px; }
 .dli-redesign .redesign-nav-link.active { color:var(--rd-brand); background:var(--role-tint); }
@@ -217,6 +240,7 @@
  .dli-redesign .redesign-topbar { height:56px; padding:0 12px; gap:7px; }
  .dli-redesign .redesign-topbar-left { gap:7px; }
  .dli-redesign .redesign-mobile-menu { width:34px; height:34px; display:inline-flex; flex:0 0 34px; align-items:center; justify-content:center; border-radius:8px; }
+ .dli-redesign .redesign-sidebar-search { display:none; }
  .dli-redesign .redesign-page-title { font-size:19px; }
  .dli-redesign .redesign-topbar-actions { gap:4px; }
  .dli-redesign .redesign-profile-label,.dli-redesign .redesign-avatar-trigger>svg { display:none; }
