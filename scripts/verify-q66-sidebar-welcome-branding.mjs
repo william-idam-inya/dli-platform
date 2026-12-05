@@ -8,7 +8,7 @@ const loading=read('src/auth/AuthPages.tsx');
 const auth=read('src/auth/AuthProvider.tsx');
 const environment=read('src/lib/environmentPolicy.ts');
 const nav=read('src/data/navigation.ts');
-const css=read('src/redesign.css');
+const css=read('src/editorial-platform.css');
 const main=read('src/main.tsx');
 const manifest=JSON.parse(read('public/manifest.json'));
 assert.ok(shell.includes('navigationItems.filter(item=>account&&canAccessPath(account.role,item.path,account.studentTier)'),
@@ -28,8 +28,8 @@ for(const token of ['auth.getUser()','authorised_users','status === \'active\'',
  'isDliRole(record.role)','dli_student_entitlements'])
  assert.ok(auth.includes(token),'Critical authentication check missing '+token);
 assert.ok(environment.includes("? 'Detailed Learning Institute'")&&!environment.includes('Production · Restricted'));
-assert.ok(css.includes('--rd-sidebar-width:220px')&&css.includes('redesign-nav-link')&&
+assert.ok(css.includes('--rd-sidebar-width: 232px')&&css.includes('redesign-nav-link')&&
  css.includes('redesign-mobile-drawer'));
-assert.ok(main.includes("import './redesign.css'"));
+assert.ok(main.includes("import './redesign.css'")&&main.includes("import './editorial-platform.css'"));
 assert.equal(manifest.scope,'/');
 console.log('Q66 branded unified sidebar, role filters, login and authorization preserved.');
