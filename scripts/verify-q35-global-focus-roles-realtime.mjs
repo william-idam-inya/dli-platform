@@ -3,7 +3,7 @@
 // global compact focus, private Realtime, and externally authored quiz links.
 // Read-only; never contacts production or needs auth credentials.
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {existsSync,readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const permissions=read('src/auth/permissions.ts');
 const hub=read('src/pages/LearningHubPage.tsx');
@@ -20,7 +20,6 @@ const dm=read('src/pages/DirectMessagesPage.tsx');
 const composer=read('src/components/DirectMessageComposer.tsx');
 const rec=read('src/components/ChatMediaRecorder.tsx');
 const live=read('src/lib/useDirectRealtime.ts');
-const quiz=read('src/pages/QuizPage.tsx');
 const nav=read('src/data/navigation.ts');
 const app=read('src/App.tsx');
 const manifest=JSON.parse(read('scripts/migration-integrity-manifest.json'));
@@ -29,19 +28,17 @@ for(const r of ['owner','admin','assistant_admin','tutor','student'])
  assert.ok(paths.includes("'"+r+"'"),'Missing active role '+r);
 assert.ok(!paths.includes('academic_coordinator')&&!paths.includes('finance_officer'),
  'Retired organisational roles must not be active UI roles');
-for(const p of ['/study','/learning','/assessments','/quizzes','/attendance'])
+for(const p of ['/study','/learning','/assessments','/attendance'])
  assert.ok(permissions.includes("'"+p+"'"),'Free Student learning path not declared '+p);
 assert.ok(!hub.includes('freeStudent?')&&!hub.includes('private lessons, assignments, quizzes,'),
  'Free Students cannot be blocked by a preview-only learning hub');
 assert.ok(hub.includes('dli_class_drive_folders')&&hub.includes('assistant_admin')&&hub.includes("account?.role==='tutor'"),
  'Drive resources are available to Assistant Admins and assigned Tutors under class RLS');
-for(const t of ['Add a Gemini-created quiz','dli_external_quizzes',
- 'dli_external_quiz_submissions','dli-quiz-results','Screenshot of result',
- 'Send result for review','markReviewed','reviewed_by'])
- assert.ok(quiz.includes(t),'Gemini quiz submission and review flow is missing '+t);
-assert.ok(!quiz.includes('correct_answer')&&!quiz.includes('quiz_questions')&&
- !quiz.includes('dli_quiz_questions'),
- 'Quiz questions and answer keys must stay in the external quiz provider');
+assert.ok(!existsSync(new URL('../src/pages/QuizPage.tsx',import.meta.url))&&
+ !existsSync(new URL('../src/pages/QuizPage.css',import.meta.url))&&
+ !hub.includes("import('./QuizPage')")&&
+ app.includes('<Route path="/quizzes" element={<Navigate to="/study" replace/>}/>'),
+ 'Internal quiz submission UI must be retired and legacy quiz links must route to Drive resources');
 for(const t of ["p.code='dli-scholars-club'",'private.dli_is_paid(auth.uid())',
  'm.student_id=auth.uid()','m.is_active','m.class_is_published',
  "tc.class_type='free_demo'","tc.state='published'",
@@ -126,4 +123,4 @@ assert.ok(manifest.entries.some(x=>x.file==='20261115223000_stage_q35d_retire_ro
 const userEdge=read('supabase/functions/admin-manage-users/index.ts');
 assert.ok(!userEdge.includes("  'owner', 'admin', 'assistant_admin', 'academic_coordinator'"),
  'Edge Function must not accept retired role assignments');
-console.log('Q35 checks passed: role, learning and finance safeguards remain; retired conferences now forward to external Google Meet.');
+console.log('Q35 checks passed: role and learning safeguards remain; quiz navigation routes to Drive and retired conferences use Google Meet.');

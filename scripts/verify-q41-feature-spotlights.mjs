@@ -7,6 +7,8 @@ const shell=read('src/components/AppShell.tsx');
 const nav=read('src/data/navigation.ts');
 const workspace=read('src/components/WorkspacePage.tsx');
 const app=read('src/App.tsx');
+const classes=read('src/pages/ClassesWorkspacePage.tsx');
+const hub=read('src/pages/LearningHubPage.tsx');
 for(const marker of ['Overview','People','Academics','Timetable','Finance','Messages & Support','Activity Log'])
  assert.ok(nav.includes("label:'"+marker+"'"),'Primary workspace missing '+marker);
 assert.equal((nav.match(/path:'\//g)||[]).length,7,'Keep exactly seven primary workspaces');
@@ -18,8 +20,12 @@ assert.ok(shell.includes('<GlobalSearch/>')&&
  'The compact title/profile/alerts header should keep communications reachable without duplicate shortcuts');
 assert.ok(workspace.includes('canAccessPath(account.role,view.sourcePath,account.studentTier)'),
  'Workspace tabs must preserve their source role permissions');
-assert.ok(app.includes('to="/study?tab=quizzes"')&&app.includes('to="/academics?tab=classes"'),
- 'Quizzes and the connected class catalog remain reachable');
+assert.ok(app.includes('path="/quizzes" element={<Navigate to="/study" replace/>}')&&
+ classes.includes("'/study?class='+encodeURIComponent(group.id)")&&
+ classes.includes('Drive resources')&&!classes.includes('Study resources')&&
+ hub.includes("params.get('tab')==='quizzes'")&&
+ app.includes('to="/academics?tab=classes"'),
+ 'Legacy quiz destinations must resolve to subject Drive resources while the class catalog remains reachable');
 assert.ok(!shell.includes('GuidedTour')&&!shell.includes('dli-tour-replay')&&
  !shell.includes('Replay tour'),'Retired tour and replay UI must remain absent');
-console.log('Q41 removed spotlight tour and preserved all seven role-gated workspaces and core destinations.');
+console.log('Q41 removed spotlight tour and mapped legacy quiz links to the subject resource workflow.');

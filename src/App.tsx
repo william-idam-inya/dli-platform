@@ -90,7 +90,7 @@ const IMPLEMENTED_PATHS:ReadonlySet<string>=new Set([
  '/','/enrolment','/payroll','/profile','/feedback','/users','/people','/members/:userId',
  '/conferences','/meetings','/academics','/cohorts','/assignments','/classes','/my-classes','/private-classes',
  '/conference-rooms',
- '/study','/learning','/assessments','/quizzes','/schedule','/attendance','/finance','/finance/reviews',
+ '/study','/learning','/assessments','/schedule','/attendance','/finance','/finance/reviews',
  '/communications','/communications/reminders','/announcements','/reports/audit','/reports','/settings','/timetable','/activity','/tutors','/audit-trail',
 ]);
 function Workspace(){return <RequireWorkspace><AppShell><ProfileSetupGate><Suspense fallback={<WorkspaceSkeleton/>}><Routes>
@@ -120,7 +120,7 @@ function Workspace(){return <RequireWorkspace><AppShell><ProfileSetupGate><Suspe
  <Route path="/study" element={<AllowedArea path="/study"><LearningHubPage/></AllowedArea>}/>
  <Route path="/learning" element={<AllowedArea path="/learning"><Navigate to="/study" replace/></AllowedArea>}/>
  <Route path="/assessments" element={<AllowedArea path="/assessments"><Navigate to="/study" replace/></AllowedArea>}/>
- <Route path="/quizzes" element={<AllowedArea path="/quizzes"><Navigate to="/study?tab=quizzes" replace/></AllowedArea>}/>
+ <Route path="/quizzes" element={<Navigate to="/study" replace/>}/>
  <Route path="/schedule" element={<AllowedArea path="/schedule"><Navigate to="/timetable?tab=weekly" replace/></AllowedArea>}/>
  <Route path="/attendance" element={<AllowedArea path="/attendance"><Navigate to="/study?tab=attendance" replace/></AllowedArea>}/>
  <Route path="/finance/reviews" element={<AllowedArea path="/finance/reviews"><Navigate to="/finance?tab=approvals" replace/></AllowedArea>}/>

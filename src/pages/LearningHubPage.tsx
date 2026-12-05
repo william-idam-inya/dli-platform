@@ -6,7 +6,6 @@ import {supabase} from '../lib/supabase';
 
 type ClassRow={id:string;class_group_id:string;subject_name:string;tutor_name:string;weekday:number;starts_at:string;ends_at:string;state:'draft'|'published'|'archived';class_group_name:string;class_type:string};
 type FolderRow={class_id:string;folder_url:string};
-const QuizPage=lazy(()=>import('./QuizPage'));
 const AttendancePage=lazy(()=>import('./AttendancePage'));
 const weekdays=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const validFolderUrl=(value:string)=>/^https:\/\/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/[A-Za-z0-9_-]+(?:[/?#][A-Za-z0-9_=&%-]*)?$/i.test(value);
@@ -50,8 +49,11 @@ export default function LearningHubPage(){
   setSaving('');
  }
  const roleTitle=account?.role==='student'?(account.studentTier==='paid'?'Paid student resources':'Free student resources'):account?.role==='tutor'?'Tutor resources':'Class resources';
- if(account?.role==='assistant_admin'&&['quizzes','attendance'].includes(params.get('tab')??''))return <Navigate to="/study" replace/>;
- if(params.get('tab')==='quizzes')return <Suspense fallback={<p role="status">Loading quizzes…</p>}><QuizPage/></Suspense>;
+ if(account?.role==='assistant_admin'&&params.get('tab')==='attendance')return <Navigate to="/study" replace/>;
+ if(params.get('tab')==='quizzes'){
+  const classId=params.get('class');
+  return <Navigate to={classId?`/study?class=${encodeURIComponent(classId)}`:'/study'} replace/>;
+ }
  if(params.get('tab')==='attendance')return <Suspense fallback={<p role="status">Loading attendance…</p>}><AttendancePage/></Suspense>;
  return <main className="dli-study-page">
   <header className="dli-study-intro"><div><p className="dli-eyebrow">Learning resources</p><h2>{roleTitle}</h2><p>Each subject opens its authorised Google Drive folder. DLI does not copy files or change Drive sharing permissions.</p></div>

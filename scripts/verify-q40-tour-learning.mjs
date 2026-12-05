@@ -11,10 +11,12 @@ const onboard=read('supabase/migrations/20261116072005_stage_q40_guided_tour_pro
 const manifest=JSON.parse(read('scripts/migration-integrity-manifest.json'));
 assert.ok(!shell.includes('GuidedTour')&&!app.includes('Replay tour'),
  'The removed guided tour/replay surface must not return');
-assert.ok(app.includes('path="/study"')&&app.includes('to="/study?tab=quizzes"')&&
+assert.ok(app.includes('path="/study"')&&app.includes('path="/quizzes" element={<Navigate to="/study" replace/>}')&&
  app.includes('to="/study?tab=attendance"')&&
  app.includes('<Route path="/assignments" element={<Navigate to="/study" replace/>}/>'),
- 'Drive resources, quizzes and attendance remain routed; legacy assignment URLs land on resources');
+ 'Drive resources and attendance remain routed; legacy quiz and assignment URLs land on resources');
+assert.ok(hub.includes("params.get('tab')==='quizzes'")&&hub.includes('/study?class='),
+ 'Legacy in-workspace quiz links should preserve the class context on Drive resources');
 assert.ok(hub.includes("from('dli_class_drive_folders')")&&hub.includes('Open Google Drive folder'),
  'Class learning resources must use authorised external Drive folders');
 assert.doesNotMatch(hub,/learningAreas|dli_assignments|assignment_submissions|gradebook|lesson_files/i,
@@ -37,4 +39,4 @@ for(const name of ['20261116072000_stage_q40_catalogue_rls_cycle_fix.sql',
  '20261116072005_stage_q40_guided_tour_progress.sql'])
  assert.ok(manifest.entries.some(x=>x.file===name&&/^[a-f0-9]{40}$/.test(x.gitBlobSha1)),
  'Q40 migration integrity missing '+name);
-console.log('Q40 retired tour and LMS panels, Drive routing, retained quiz/attendance routes and secure catalogue policies verified.');
+console.log('Q40 retired tour and LMS panels, Drive routing, retired quiz UI, attendance routes and secure catalogue policies verified.');

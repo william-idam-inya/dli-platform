@@ -704,8 +704,6 @@ export default function ClassesWorkspacePage(){
             <div className="ref-course-tabs" aria-label="Related class learning areas">
               {account?.role!=='assistant_admin'&&
                <Link to={'/study?class='+encodeURIComponent(group.id)}>Drive resources</Link>}
-              {account?.role!=='assistant_admin'&&
-               <Link to={'/study?tab=quizzes&class='+encodeURIComponent(group.id)}>Quizzes</Link>}
             </div>
             <div className="classes-group-sessions">
               {group.rows.map(c=><div className="classes-group-session" key={c.id}>
