@@ -23,4 +23,4 @@
 
 ## Testing boundary
 
-The static role matrix checks 26 cases and 28 guarded routes. It does not verify live RLS, storage access, cross-student isolation, revocation, or actual Tutor/Student workflows. A release acceptance plan must use authorized synthetic accounts and test both allowed and denied behavior at API/database and browser layers.
+The static role matrix checks 26 cases and 27 guarded routes. It does not verify live RLS, storage access, cross-student isolation, revocation, or actual Tutor/Student workflows. A release acceptance plan must use authorized synthetic accounts and test both allowed and denied behavior at API/database and browser layers.
