@@ -1,6 +1,6 @@
 # DLI-ONLINE deployment and recovery status
 
-Last checked: 2026-12-05 (Africa/Lagos).
+Last checked: 2026-12-06 (Africa/Lagos).
 
 ## Production
 
@@ -11,8 +11,8 @@ Last checked: 2026-12-05 (Africa/Lagos).
 
 ## Current release candidate
 
-- PR #130 remains open at application commit `c6316898a99df7e74af10498b40f81d3940ddabd`; the full source validation workflow and Cloudflare QA deployment succeeded.
-- QA preview for `c631689`: `https://7a8281c6.dli-platform-qa.pages.dev`; branch alias: `https://codex-q82-class-course-outli.dli-platform-qa.pages.dev`. The browser rendered the branded sign-in page on desktop and at a 390 × 844 viewport with no horizontal overflow. Authenticated role flows remain unverified because separate QA accounts were unavailable. Production Pages and production Supabase remain unchanged.
+- PR #130 remains open at application commit `84c8321038ffe974d95903e0b7a581a507ba3143`; the full source validation workflow and Cloudflare QA deployment succeeded.
+- QA preview for `84c8321`: `https://c5107600.dli-platform-qa.pages.dev`; branch alias: `https://codex-q82-class-course-outli.dli-platform-qa.pages.dev`. The previous app preview rendered the branded sign-in page on desktop and at a 390 × 844 viewport with no horizontal overflow. Authenticated role flows remain unverified because separate QA accounts were unavailable. Production Pages and production Supabase remain unchanged.
 - PR #130 stages Q83 and updated functions/UI only. Merging the PR is configured to trigger production Pages; its database migration is a separate production release risk.
 
 ## Backup and recovery

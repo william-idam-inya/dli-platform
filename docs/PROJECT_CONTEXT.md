@@ -1,6 +1,6 @@
 # DLI-ONLINE project context
 
-Last recovered: 2026-12-05 (Africa/Lagos). The repository is the technical source of truth; this register records verified state and keeps product decisions separate from implementation assumptions.
+Last recovered: 2026-12-06 (Africa/Lagos). The repository is the technical source of truth; this register records verified state and keeps product decisions separate from implementation assumptions.
 
 ## Identity and environments
 
@@ -15,9 +15,9 @@ Last recovered: 2026-12-05 (Africa/Lagos). The repository is the technical sourc
 
 ## Active source state
 
-- The continuation worktree is `codex/q82-class-course-outlines` with latest application code at `c6316898a99df7e74af10498b40f81d3940ddabd` on open [PR #130](https://github.com/william-idam-inya/dli-platform/pull/130).
+- The continuation worktree is `codex/q82-class-course-outlines` with latest application code at `84c8321038ffe974d95903e0b7a581a507ba3143` on open [PR #130](https://github.com/william-idam-inya/dli-platform/pull/130).
 - A separate `feature/stage-q75-dli-online-comprehensive-tutorial` worktree remains at `40786cf`; it was not modified.
-- PR #130 is open. GitHub validation and Cloudflare QA preview passed for `c631689` on 2026-12-05; the preview rendered the branded sign-in page on desktop and at 390 × 844 with no horizontal overflow. Authenticated role workspaces remain unverified. It is not deployed to production.
+- PR #130 is open. GitHub validation and Cloudflare QA preview passed for `84c8321` on 2026-12-06; QA preview is `https://c5107600.dli-platform-qa.pages.dev`. The previous code build rendered the branded sign-in page on desktop and at 390 × 844 with no horizontal overflow. Authenticated role workspaces remain unverified. It is not deployed to production.
 - Production Pages last served commit `3516fbd42bbe27f8b2b3c2fd682e757dab7e24f8` on 2026-11-26. Production Supabase has Q82 schema, not Q83.
 
 ## Product decisions that must remain configurable or unresolved

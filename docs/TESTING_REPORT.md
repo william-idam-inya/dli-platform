@@ -2,14 +2,14 @@
 
 ## Q82 / Q85 QA candidate
 
-Branch: `codex/q82-class-course-outlines`, continuing PR #130. The verified app code is at `c6316898a99df7e74af10498b40f81d3940ddabd`. QA is deployed at [the immutable build preview](https://7a8281c6.dli-platform-qa.pages.dev) and [the branch preview](https://codex-q82-class-course-outli.dli-platform-qa.pages.dev). The source and schema are development/QA only; production has not been deployed or migrated.
+Branch: `codex/q82-class-course-outlines`, continuing PR #130. The verified app code is at `84c8321038ffe974d95903e0b7a581a507ba3143`. QA is deployed at [the immutable build preview](https://c5107600.dli-platform-qa.pages.dev) and [the branch preview](https://codex-q82-class-course-outli.dli-platform-qa.pages.dev). The source and schema are development/QA only; production has not been deployed or migrated.
 
 | Check | Result | Evidence and limit |
 |---|---|---|
-| `npm run build` | Passed | Latest local build completed after retiring the duplicate global focus overlay, rendering workspace content inline, and removing 567 lines of obsolete focus UI/CSS. TypeScript and Vite transformed 2,218 modules. Prebuild source guards passed; postbuild scanned 80 browser artifacts with no detected secret or direct model API signatures. |
+| `npm run build` | Passed | Latest local build completed after retiring 674 lines of obsolete topbar/quick-action styles and an unused message badge; auth-loading and search-popover styles now live with their owning components. TypeScript and Vite transformed 2,216 modules. Prebuild source guards passed; postbuild scanned 80 browser artifacts with no detected secret or direct model API signatures. |
 | Q82 dialog guard and UI regression checks | Passed | `check:q82-confirmation-dialogs`, `check:q84-editorial-overhaul`, `check:q33-unified-classes`, `check:q39-messages-mobile`, `check:q48-header-overlap`, `check:q49-mobile-overlays`, `check:calling-disabled` and `check:q25-operational-hardening` passed. |
-| GitHub `TypeScript, source guards and browser bundle` | Passed | Hosted validation completed for `c631689`, including the Q82 shared-dialog guard, Q33 retired-page guard, Q76 data-integrity guard, TypeScript, Vite build, artifact checks and production-release blocking gate. |
-| Cloudflare Pages `dli-platform-qa` | Passed | QA deployment completed for `c631689`; immutable preview is `7a8281c6.dli-platform-qa.pages.dev`. |
+| GitHub `TypeScript, source guards and browser bundle` | Passed | Hosted validation completed for `84c8321`, including the Q82 shared-dialog guard, Q33 retired-page guard, Q76 data-integrity guard, Q84/Q85 editorial guard, TypeScript, Vite build, artifact checks and production-release blocking gate. |
+| Cloudflare Pages `dli-platform-qa` | Passed | QA deployment completed for `84c8321`; immutable preview is `c5107600.dli-platform-qa.pages.dev`. |
 | Q25 operational hardening guard | Passed | Updated the stale assertion to verify the current direct-click browser permission handler and the explicit no-offline-background-service disclosure. The guard and the complete hosted workflow now pass. |
 | `npm run check:role-matrix` | Passed | 26 role cases and 27 guarded routes. This is a source-level matrix, not live RLS impersonation. |
 | `npm run check:q31-sidebar-navigation` | Passed | One canonical sidebar; no duplicate header search/message shortcuts; old route redirects retained. |
@@ -24,7 +24,7 @@ Branch: `codex/q82-class-course-outlines`, continuing PR #130. The verified app 
 
 ## QA visual review
 
-The `c631689` preview rendered the branded sign-in page at desktop size and at a 390 × 844 mobile viewport; the mobile document and body widths both measured 390px, with no horizontal overflow. The sign-in surface has no displayed login error. An aggregate-only check of development/QA found one active linked Owner, Admin, Tutor and Student account; no Assistant Admin account or paid entitlement; and zero teaching classes, memberships, Drive links, broadcasts or external Meet records. No QA credentials were available, and none were entered. This confirms the QA build and sign-in surface only, not authenticated role dashboards or populated workflows. No personal account details were added to this report. Production remains unchanged.
+The `c631689` preview rendered the branded sign-in page at desktop size and at a 390 × 844 mobile viewport; the mobile document and body widths both measured 390px, with no horizontal overflow. The `84c8321` CSS cleanup build passed GitHub and Cloudflare delivery checks. An aggregate-only check of development/QA found one active linked Owner, Admin, Tutor and Student account; no Assistant Admin account or paid entitlement; and zero teaching classes, memberships, Drive links, broadcasts or external Meet records. No QA credentials were available, and none were entered. This confirms QA builds and the previously reviewed public sign-in surface only, not authenticated role dashboards or populated workflows. No personal account details were added to this report. Production remains unchanged.
 
 ## Not verified
 
