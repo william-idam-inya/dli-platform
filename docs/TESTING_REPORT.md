@@ -2,14 +2,14 @@
 
 ## Q82 / Q85 QA candidate
 
-Branch: `codex/q82-class-course-outlines`, continuing PR #130. The verified app code is at `c3e49d388429222b85bdff7ff4bfe50b2ca87b6c`. QA is deployed at [the immutable build preview](https://bad208c4.dli-platform-qa.pages.dev) and [the branch preview](https://codex-q82-class-course-outli.dli-platform-qa.pages.dev). The source and schema are development/QA only; production has not been deployed or migrated.
+Branch: `codex/q82-class-course-outlines`, continuing PR #130. The verified app code is at `767c7e0ca7cd5793432ec8fdd1abe7535ec6d20c`. QA is deployed at [the immutable build preview](https://df76285e.dli-platform-qa.pages.dev) and [the branch preview](https://codex-q82-class-course-outli.dli-platform-qa.pages.dev). The source and schema are development/QA only; production has not been deployed or migrated.
 
 | Check | Result | Evidence and limit |
 |---|---|---|
-| `npm run typecheck` / `npm run build` | Passed | TypeScript and Vite completed; 2,222 modules transformed. Prebuild ran AI, migration-integrity, pricing, Q75, Q76, Q50, calling-retirement, Q78 and Q84/Q85 source guards. Postbuild scanned 79 browser artifacts with no detected secret or direct model API signatures. |
+| `npm run build` | Passed | Latest local build completed after removing the unmounted workspace; TypeScript and Vite transformed 2,222 modules. Prebuild ran AI, migration-integrity, pricing, Q75, Q76, Q50, calling-retirement, Q78 and Q84/Q85 source guards. Postbuild scanned 79 browser artifacts with no detected secret or direct model API signatures. |
 | Q82 dialog guard and UI regression checks | Passed | `check:q82-confirmation-dialogs`, `check:q84-editorial-overhaul`, `check:q33-unified-classes`, `check:q39-messages-mobile`, `check:q48-header-overlap`, `check:q49-mobile-overlays`, `check:calling-disabled` and `check:q25-operational-hardening` passed. |
-| GitHub `TypeScript, source guards and browser bundle` | Passed | Hosted validation completed for `c3e49d3`, including the Q82 shared-dialog guard, TypeScript, Vite build, artifact checks and production-release blocking gate. |
-| Cloudflare Pages `dli-platform-qa` | Passed | QA deployment completed for `c3e49d3`; immutable preview is `bad208c4.dli-platform-qa.pages.dev`. |
+| GitHub `TypeScript, source guards and browser bundle` | Passed | Hosted validation completed for `767c7e0`, including the Q82 shared-dialog guard, Q33 retired-page guard, TypeScript, Vite build, artifact checks and production-release blocking gate. |
+| Cloudflare Pages `dli-platform-qa` | Passed | QA deployment completed for `767c7e0`; immutable preview is `df76285e.dli-platform-qa.pages.dev`. |
 | Q25 operational hardening guard | Passed | Updated the stale assertion to verify the current direct-click browser permission handler and the explicit no-offline-background-service disclosure. The guard and the complete hosted workflow now pass. |
 | `npm run check:role-matrix` | Passed | 26 role cases and 28 guarded routes. This is a source-level matrix, not live RLS impersonation. |
 | `npm run check:q31-sidebar-navigation` | Passed | One canonical sidebar; no duplicate header search/message shortcuts; old route redirects retained. |
