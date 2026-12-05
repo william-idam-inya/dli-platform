@@ -11,6 +11,9 @@ const broadcasts=read('src/pages/BroadcastChannelsPage.tsx');
 const ticker=read('src/components/AnnouncementTicker.tsx');
 const reminder=read('src/components/ClassReminderBanner.tsx');
 const app=read('src/App.tsx');
+const main=read('src/main.tsx');
+const authPages=read('src/auth/AuthPages.tsx');
+const searchStyles=read('src/components/SearchBarWithMediaScope.css');
 const q83=read('supabase/migrations/20261204152915_stage_q83_external_meeting_manual_distribution.sql');
 const q84=read('supabase/migrations/20261204152929_q84_editorial_drive_resources_and_urgent_broadcasts.sql');
 const q85=read('supabase/migrations/20261204153300_q85_drive_visibility_paid_class_guard.sql');
@@ -22,6 +25,14 @@ assert.ok(shell.includes('redesign-page-title')&&shell.includes('redesign-profil
 assert.ok(shell.includes('<GlobalSearch/>')&&
  !shell.slice(shell.indexOf('<header className="redesign-topbar">'),shell.indexOf('<AnnouncementTicker/>')).includes('GlobalSearch')&&
  !shell.includes('DliMessageBadge'),'Global search lives in the sidebar, not the compact header');
+assert.ok(!main.includes('q45-shell.css')&&!main.includes('TopbarUtilityDropdown.css')&&!main.includes('compact-sidebar-welcome.css'),
+ 'The retired duplicate topbar and quick-action styles are no longer globally loaded');
+assert.ok(authPages.includes("import './AuthPages.css'")&&existsSync(new URL('../src/auth/AuthPages.css',import.meta.url)),
+ 'Authentication loading presentation is scoped to the auth component');
+assert.ok(searchStyles.includes('.dli-media-search .dli-global-search-results')&&searchStyles.includes('position:absolute'),
+ 'Search results retain their popover presentation in the search component stylesheet');
+assert.equal(existsSync(new URL('../src/components/DliMessageBadge.tsx',import.meta.url)),false,
+ 'The retired standalone message badge component is removed');
 for(const role of ['free-student','paid-student','tutor','admin','assistant-admin','founder'])
  assert.ok(styles.includes(`data-dli-theme="${role}"`),'Missing full-canvas role palette '+role);
 assert.ok(styles.includes('@media(max-width:767px)')&&styles.includes('.dli-broadcast-workspace')&&styles.includes('.dli-resource-grid'),'Editorial layouts include mobile breakpoints');
