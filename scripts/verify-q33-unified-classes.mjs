@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Q33 consolidated class management: source guards only (no production writes).
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {existsSync,readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const cls=read('src/pages/ClassesWorkspacePage.tsx');
 const nav=read('src/data/navigation.ts');
@@ -29,8 +29,10 @@ assert.ok(app.includes("to:'/academics?tab=classes',sourcePath:'/cohorts',conten
  'Class catalog must remain available as the Classes & Subjects workspace tab');
 assert.ok(app.includes('<Route path="/assignments" element={<Navigate to="/study" replace/>}/>'),
  'Legacy learner assignment bookmarks should redirect to external Drive resources');
-assert.ok(!app.includes("import('./pages/AcademicAssignmentsPage')"),
- 'Retire the redundant academic assignment screen but retain its source history');
+assert.ok(!app.includes("import('./pages/AcademicAssignmentsPage')")&&
+ !existsSync(new URL('../src/pages/AcademicAssignmentsPage.tsx',import.meta.url))&&
+ !existsSync(new URL('../src/pages/AcademicAssignmentsPage.css',import.meta.url)),
+ 'Retire the unmounted academic assignment screen and its unused styles; preserve underlying database records');
 assert.ok(acad.includes("toggle('courses'"),'Existing programme subject mappings must remain manageable');
 assert.ok(acad.includes('These links are created automatically when you add a subject to a class')
   &&!acad.includes('function submitCourse'),
