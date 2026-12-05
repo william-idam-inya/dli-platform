@@ -33,5 +33,6 @@ The `c631689` preview rendered the branded sign-in page at desktop size and at a
 - Live positive/negative RLS checks for class Drive links, broadcasts and cross-class access using authorized accounts.
 - Full desktop/tablet/mobile browser review of authenticated workspaces and real-device accessibility.
 - Full backup restoration of schema, rows, Auth identities and private Storage.
+- Production export/restore access through the current local session; the Supabase CLI is not authenticated and `pg_dump` is unavailable here.
 - Production schema/Auth/Edge Function parity or any production migration/deployment.
 - Final tutoring schedule, class rosters, approved Drive folders, course content and attendance operation.

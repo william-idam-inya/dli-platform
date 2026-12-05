@@ -19,6 +19,7 @@ Last checked: 2026-12-06 (Africa/Lagos).
 
 - The prior task’s approved copy to private Cloudflare R2 contains 13 objects totaling 2,511,338 bytes at `production-backups/2026-12-01` in bucket `dli-platform-storage-and-backups`; prior inventory/hash verification found the objects present. The managed `r2.dev` public domain is disabled.
 - That copy does not complete the recovery gate: an independently verified database schema/data and migration-history export, Auth recovery coverage, and isolated restore of database/Auth/private Storage are not evidenced.
+- The local Supabase CLI has no access token in this workspace, and `pg_dump` is not installed. No production database export or restore was attempted from this environment.
 - The open PR description still says the production backup files have not been uploaded. That sentence is stale relative to the verified 13-object copy; the full backup/restore gate remains open regardless.
 - No password or one-time authentication material was available for an isolated restore. Do not bypass a hidden credential prompt or claim restoration was tested.
 
