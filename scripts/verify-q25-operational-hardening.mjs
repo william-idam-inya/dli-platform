@@ -19,8 +19,10 @@ assert.ok((sql.match(/SECURITY INVOKER/g)||[]).length>=2,'Public wrappers must n
 assert.ok((sql.match(/TO authenticated/g)||[]).length>=2,'Authenticated API role only');
 assert.ok(profile.includes('<BrowserAlertPermission/>'),'Real permission control must be present');
 assert.ok(notices.includes('Notification.requestPermission()'),'Browser notification prompt needed');
-assert.ok(notices.includes('onClick={()=>void enable()}'),'Request permission only on direct click');
-assert.ok(notices.includes('This does not enable push delivery after the browser is completely closed'),'Do not advertise offline delivery');
+assert.ok(notices.includes('onClick={()=>void enableBrowserAlerts()}'),
+ 'Request permission only on direct click');
+assert.ok(notices.includes('Not an offline Web Push subscription')&&
+ notices.includes('never a background-service claim'),'Do not advertise offline delivery');
 assert.ok(settings.includes("account?.role==='assistant_admin')&&<p><Link to=\"/enrolment\""),'Assistant Admin finance route missing');
 assert.ok(settings.includes('Pause new applications')&&settings.includes('Manage bank details and review uploaded receipts'),
  'Do not remove real paid-enrolment controls or payment-review navigation');
