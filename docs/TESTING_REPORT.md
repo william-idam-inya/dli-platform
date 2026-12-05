@@ -2,18 +2,19 @@
 
 ## Q82 / Q85 QA candidate
 
-Branch: `codex/q82-class-course-outlines`, continuing PR #130. The verified app code is at `dfc5130584b3e3ee4e6f125b5a7c5d3978cf4c89`. QA is deployed at [the immutable build preview](https://5fe44d07.dli-platform-qa.pages.dev) and [the branch preview](https://codex-q82-class-course-outli.dli-platform-qa.pages.dev). The source and schema are development/QA only; production has not been deployed or migrated.
+Branch: `codex/q82-class-course-outlines`, continuing PR #130. The verified app code is at `c6316898a99df7e74af10498b40f81d3940ddabd`. QA is deployed at [the immutable build preview](https://7a8281c6.dli-platform-qa.pages.dev) and [the branch preview](https://codex-q82-class-course-outli.dli-platform-qa.pages.dev). The source and schema are development/QA only; production has not been deployed or migrated.
 
 | Check | Result | Evidence and limit |
 |---|---|---|
-| `npm run build` | Passed | Latest local build completed after retiring the in-app quiz submission screen, removing the unmounted assignment workspace, and updating programme copy to route lesson/assignment guidance through Drive; TypeScript and Vite transformed 2,220 modules. Prebuild source guards passed. Postbuild scanned 77 browser artifacts with no detected secret or direct model API signatures. |
+| `npm run build` | Passed | Latest local build completed after retiring the duplicate global focus overlay, rendering workspace content inline, and removing 567 lines of obsolete focus UI/CSS. TypeScript and Vite transformed 2,218 modules. Prebuild source guards passed; postbuild scanned 80 browser artifacts with no detected secret or direct model API signatures. |
 | Q82 dialog guard and UI regression checks | Passed | `check:q82-confirmation-dialogs`, `check:q84-editorial-overhaul`, `check:q33-unified-classes`, `check:q39-messages-mobile`, `check:q48-header-overlap`, `check:q49-mobile-overlays`, `check:calling-disabled` and `check:q25-operational-hardening` passed. |
-| GitHub `TypeScript, source guards and browser bundle` | Passed | Hosted validation completed for `dfc5130`, including the Q82 shared-dialog guard, Q33 retired-page guard, Q76 data-integrity guard, TypeScript, Vite build, artifact checks and production-release blocking gate. |
-| Cloudflare Pages `dli-platform-qa` | Passed | QA deployment completed for `dfc5130`; immutable preview is `5fe44d07.dli-platform-qa.pages.dev`. |
+| GitHub `TypeScript, source guards and browser bundle` | Passed | Hosted validation completed for `c631689`, including the Q82 shared-dialog guard, Q33 retired-page guard, Q76 data-integrity guard, TypeScript, Vite build, artifact checks and production-release blocking gate. |
+| Cloudflare Pages `dli-platform-qa` | Passed | QA deployment completed for `c631689`; immutable preview is `7a8281c6.dli-platform-qa.pages.dev`. |
 | Q25 operational hardening guard | Passed | Updated the stale assertion to verify the current direct-click browser permission handler and the explicit no-offline-background-service disclosure. The guard and the complete hosted workflow now pass. |
 | `npm run check:role-matrix` | Passed | 26 role cases and 27 guarded routes. This is a source-level matrix, not live RLS impersonation. |
 | `npm run check:q31-sidebar-navigation` | Passed | One canonical sidebar; no duplicate header search/message shortcuts; old route redirects retained. |
 | `node scripts/verify-q35-global-focus-roles-realtime.mjs` | Passed | Role, learning/finance safeguards, and retired conferencing route checks. |
+| Workspace-flow regression guards | Passed | `verify-q15-production-ui`, Q35, Q36, Q37, Q42, Q44, Q46, Q71 and Q72 now assert one shared shell, inline page sections, responsive sidebar behavior, preserved dialogs and Google Meet routing. Q54 archive guard confirms historical call migrations remain pinned while retired calling UI stays absent. |
 | `npm run check:q38-classes-mobile` / `check:q39-messages-mobile` | Passed | Existing class and direct-message mobile source contracts remain satisfied. |
 | `npm run check:q48-header-overlap` / `check:q49-mobile-overlays` | Passed | Compact title/profile/notification header, persistent ticker, responsive geometry, drawer focus and private-evidence overlays verified at source level. |
 | `npm run check:q50-prod-realtimekit` / `npm run check:q78-external-meetings` | Passed | No in-app media surface or outbound meeting-notification path; local attendee-visible Meet reminder remains read-only UI. |
@@ -23,7 +24,7 @@ Branch: `codex/q82-class-course-outlines`, continuing PR #130. The verified app 
 
 ## QA visual review
 
-The latest deployed preview rendered the branded sign-in page at desktop size; the earlier candidate was also checked at a 390 × 844 mobile viewport, where the card and controls fit without horizontal overflow. The current sign-in screen was visually reviewed and has no displayed login error. An aggregate-only check of development/QA found one active linked Owner, Admin, Tutor and Student account; no Assistant Admin account or paid entitlement; and zero teaching classes, memberships, Drive links, broadcasts or external Meet records. No QA credentials were available, and none were entered. This confirms the QA build and sign-in surface only, not authenticated role dashboards or populated workflows. No personal account details were added to this report. Production remains unchanged.
+The `c631689` preview rendered the branded sign-in page at desktop size and at a 390 × 844 mobile viewport; the mobile document and body widths both measured 390px, with no horizontal overflow. The sign-in surface has no displayed login error. An aggregate-only check of development/QA found one active linked Owner, Admin, Tutor and Student account; no Assistant Admin account or paid entitlement; and zero teaching classes, memberships, Drive links, broadcasts or external Meet records. No QA credentials were available, and none were entered. This confirms the QA build and sign-in surface only, not authenticated role dashboards or populated workflows. No personal account details were added to this report. Production remains unchanged.
 
 ## Not verified
 
