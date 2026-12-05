@@ -13,7 +13,7 @@ for(const phrase of ['1 December 2026','Tuesday, Wednesday and Friday, 7–10 PM
  'Friday includes a one-hour assessment','Saturday classes are free',
  'English Language, Physics and Chemistry','Mathematics and Biology',
  'two hours weekly','five-question quiz','practical LIVEBOARD assessment',
- 'Class attendance, submissions and academic progress']) assert.ok(enrol.includes(phrase),'Student programme details missing: '+phrase);
+ "assignment instructions are provided through each class's authorised Google Drive folder"]) assert.ok(enrol.includes(phrase),'Student programme details missing: '+phrase);
 for(const phrase of ['₦7,000 monthly','₦5,000 per class taught','₦2,000 monthly data allowance',
  'payout timing are not defined','no automatic payout is enabled','distinct links',
  'only when schedules do not conflict']) assert.ok(finance.includes(phrase),'Finance directive missing: '+phrase);

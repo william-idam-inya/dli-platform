@@ -333,7 +333,7 @@ export default function PaidEnrollmentPage(){
      <h3>Programme timetable</h3>
      <p>Classes begin 1 December 2026. The programme window is Tuesday, Wednesday and Friday, 7–10 PM WAT. Friday includes a one-hour assessment. Saturday classes are free.</p>
      <p>English Language, Physics and Chemistry use shared classes. Mathematics and Biology are proposed simultaneous breakout tracks with separate class links. The working timetable gives each subject two hours weekly; administrators can configure it after timetable review.</p>
-     <p>Daily learning is planned around one past-question video and a five-question quiz, with subject rotation. Tutor selection includes theory and practical LIVEBOARD assessment. Class attendance, submissions and academic progress use the existing learning workspaces.</p>
+     <p>Daily learning is planned around one past-question video and a five-question quiz, with subject rotation. Tutor selection includes theory and practical LIVEBOARD assessment. Subject lessons, quizzes and assignment instructions are provided through each class's authorised Google Drive folder.</p>
      <p className="academic-code-hint">The 2-hour subject allocation is a proposed, configurable timetable and remains subject to DLI administration review.</p>
     </div>
     <label htmlFor="upgrade-programme">Programme</label>
