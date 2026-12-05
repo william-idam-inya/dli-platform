@@ -1,4 +1,5 @@
 import {useCallback,useEffect,useMemo,useState,type FormEvent} from 'react';
+import {confirmAction} from '../components/ConfirmationDialogService';
 import {CalendarClock,ExternalLink,Plus,RefreshCw,XCircle} from 'lucide-react';
 import {useAuth} from '../auth/AuthProvider';
 import {supabase} from '../lib/supabase';
@@ -40,7 +41,7 @@ export default function MeetingsPage(){
   if(clean.length<3||!validMeet(url)||!start||!end||end<=start||start<=new Date()||selected.length===0){
    setError('Check the meeting title, Google Meet URL, future start and end times, and at least one attendee.');return;
   }
-  if(!window.confirm(`Schedule “${clean}” for ${selected.length} selected member(s)? Share the Google Meet link with them through WhatsApp.`))return;
+  if(!await confirmAction(`Schedule “${clean}” for ${selected.length} selected member(s)? Share the Google Meet link with them through WhatsApp.`))return;
   setSaving(true);setError('');setMessage('');
   const result=await supabase.rpc('dli_create_external_meeting',{p_title:clean,p_description:description.trim(),p_meet_url:url.trim(),p_starts_at:start.toISOString(),p_ends_at:end.toISOString(),p_attendee_ids:selected});
   if(result.error){setError('The meeting was not scheduled. Confirm active recipients and retry.');}
@@ -48,7 +49,7 @@ export default function MeetingsPage(){
   setSaving(false);
  }
  async function cancel(m:Meeting){
-  if(!supabase||!canManage||saving||!window.confirm('Cancel this meeting? It will no longer be listed as upcoming.'))return;
+  if(!supabase||!canManage||saving||!await confirmAction('Cancel this meeting? It will no longer be listed as upcoming.'))return;
   setSaving(true);const r=await supabase.from('dli_external_meetings').update({status:'cancelled'}).eq('id',m.id).select('id').maybeSingle();
   if(r.error||!r.data)setError('The meeting could not be cancelled.');else{setMessage('Meeting cancelled.');await refresh();}setSaving(false);
  }

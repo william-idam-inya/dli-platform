@@ -1,4 +1,5 @@
 import {useCallback,useEffect,useMemo,useState,type FormEvent} from 'react';
+import {confirmAction} from '../components/ConfirmationDialogService';
 import {BellRing,Check,ChevronRight,Megaphone,Plus,Radio,Send} from 'lucide-react';
 import {useAuth} from '../auth/AuthProvider';
 import {supabase} from '../lib/supabase';
@@ -47,7 +48,7 @@ export default function BroadcastChannelsPage(){
  }
  async function publish(item:Announcement){
   if(!supabase||!canReview||item.status!=='draft'||item.author_id===account?.id||saving)return;
-  if(!window.confirm(`Publish “${item.title}” to ${roleNames[item.audience_role]}? Published broadcasts cannot be edited.`))return;
+  if(!await confirmAction(`Publish “${item.title}” to ${roleNames[item.audience_role]}? Published broadcasts cannot be edited.`))return;
   setSaving(true);setError('');setNotice('');
   const result=await supabase.from('in_app_announcements').update({status:'published'}).eq('id',item.id).select('id').maybeSingle();
   if(result.error||!result.data)setError('The Founder approval could not be recorded. The draft is unchanged.');

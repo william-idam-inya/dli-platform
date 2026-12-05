@@ -13,6 +13,7 @@ import WorkspaceFocus from './WorkspaceFocus';
 import AnnouncementTicker from './AnnouncementTicker';
 import ClassReminderBanner from './ClassReminderBanner';
 import GlobalSearch from './GlobalSearch';
+import {ConfirmationDialogHost} from './ConfirmationDialogService';
 
 function Sidebar({onNavigate,collapsed,onToggle}:{onNavigate?:()=>void;collapsed:boolean;onToggle?:()=>void}){
  const {account}=useAuth();
@@ -139,5 +140,6 @@ export default function AppShell({children}:{children:ReactNode}){
     <WorkspaceFocus>{children}</WorkspaceFocus>
    </section>
   </main>
+  <ConfirmationDialogHost/>
  </div>;
 }

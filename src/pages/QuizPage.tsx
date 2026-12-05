@@ -1,4 +1,5 @@
 import {useCallback,useEffect,useMemo,useState,type ChangeEvent,type FormEvent} from 'react';
+import {confirmAction} from '../components/ConfirmationDialogService';
 import {BookOpen,CheckCircle2,ExternalLink,Eye,FileImage,Plus,RefreshCw,Send} from 'lucide-react';
 import {useAuth} from '../auth/AuthProvider';
 import {supabase} from '../lib/supabase';
@@ -82,7 +83,7 @@ export default function QuizPage(){
 
  async function publish(q:Quiz){
   if(!supabase||saving||!canEdit)return;
-  if(!window.confirm(q.is_published?'Unpublish this quiz? Students will no longer be able to open it.':'Publish this external quiz link to enrolled students?'))return;
+  if(!await confirmAction(q.is_published?'Unpublish this quiz? Students will no longer be able to open it.':'Publish this external quiz link to enrolled students?'))return;
   setSaving(q.id);setError(null);setNotice(null);
   const {data,error:writeError}=await supabase.from('dli_external_quizzes').update({is_published:!q.is_published}).eq('id',q.id).select('id').maybeSingle();
   if(writeError||!data)setError('Could not update the quiz link.');else{setNotice(q.is_published?'Quiz link unpublished.':'Quiz link published to enrolled students.');await refresh();}
