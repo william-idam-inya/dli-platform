@@ -13,10 +13,13 @@ const DEV_PROJECT = 'pbepbcdkrdqnepvcwtyw';
 const PROD_PROJECT = 'thoinmwqxmqxrnywjuxq';
 const APPROVED_PROJECTS = new Set([DEV_PROJECT, PROD_PROJECT]);
 const REQUIRED_SQL = ['roles.sql', 'schema.sql', 'data.sql'];
-const PRIVATE_BUCKETS = [
-  'dli-chat-files', 'dli-enrolment-proofs', 'dli-lesson-files',
-  'dli-member-avatars', 'dli-payment-proofs',
-];
+const PRIVATE_BUCKETS_BY_PROJECT = {
+  [DEV_PROJECT]:['dli-chat-files','dli-enrolment-proofs','dli-lesson-files',
+    'dli-member-avatars','dli-payment-proofs'],
+  [PROD_PROJECT]:['dli-chat-files','dli-enrolment-proofs','dli-lesson-files',
+    'dli-member-avatars','dli-payment-proofs','dli-course-outlines',
+    'dli-quiz-results','dli-tutor-payout-proofs'],
+};
 const repoRoot = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const hashPattern = /^[a-f0-9]{64}$/;
 
@@ -64,6 +67,7 @@ function objectList(manifest, bucket) {
 }
 async function verifyBundle(dir, expectedProjectRef) {
   if (!APPROVED_PROJECTS.has(expectedProjectRef)) throw Error('Specify an approved DLI project reference explicitly');
+  const privateBuckets=PRIVATE_BUCKETS_BY_PROJECT[expectedProjectRef];
   if (!isAbsolute(dir)) throw Error('DLI_RECOVERY_BUNDLE_DIRECTORY must be absolute');
   const root = await realpath(dir);
   if (inside(repoRoot, root)) throw Error('Never store recovery bundles inside the source repository');
@@ -77,16 +81,16 @@ async function verifyBundle(dir, expectedProjectRef) {
   if (Object.keys(manifest.sql).sort().join() !== [...REQUIRED_SQL].sort().join()) {
     throw Error('Recovery manifest must contain exactly the required database dump components');
   }
-  if (Object.keys(manifest.storage || {}).sort().join() !== [...PRIVATE_BUCKETS].sort().join()) {
-    throw Error('Recovery manifest must account for all five private DLI Storage buckets');
+  if (Object.keys(manifest.storage || {}).sort().join() !== [...privateBuckets].sort().join()) {
+    throw Error('Recovery manifest must account for every private DLI Storage bucket in this project');
   }
-  if (Object.keys(manifest.storageObjectCounts || {}).sort().join() !== [...PRIVATE_BUCKETS].sort().join()) {
+  if (Object.keys(manifest.storageObjectCounts || {}).sort().join() !== [...privateBuckets].sort().join()) {
     throw Error('A separate database Storage-object inventory count is required per bucket');
   }
   for (const sql of REQUIRED_SQL) await verifyOne(root, sql, manifest.sql[sql]);
   let total = 0;
   const seen = new Set();
-  for (const bucket of PRIVATE_BUCKETS) {
+  for (const bucket of privateBuckets) {
     const objects = objectList(manifest,bucket);
     const expected = manifest.storageObjectCounts[bucket];
     if (!Number.isSafeInteger(expected) || expected < 0 || expected !== objects.length) {
@@ -101,15 +105,15 @@ async function verifyBundle(dir, expectedProjectRef) {
       total++;
     }
   }
-  return { sqlFiles:REQUIRED_SQL.length, bucketCount:PRIVATE_BUCKETS.length, objectCount:total };
+  return { sqlFiles:REQUIRED_SQL.length, bucketCount:privateBuckets.length, objectCount:total };
 }
 async function selfTest() {
   const root = await mkdtemp(join(tmpdir(),'dli-q4-recovery-'));
   try {
     const manifest = {
       schemaVersion:1, projectRef:DEV_PROJECT, capturedAt:'2026-11-12T12:00:00Z',
-      sql:{}, storage:Object.fromEntries(PRIVATE_BUCKETS.map(b=>[b,[]])),
-      storageObjectCounts:Object.fromEntries(PRIVATE_BUCKETS.map(b=>[b,0])),
+      sql:{}, storage:Object.fromEntries(PRIVATE_BUCKETS_BY_PROJECT[DEV_PROJECT].map(b=>[b,[]])),
+      storageObjectCounts:Object.fromEntries(PRIVATE_BUCKETS_BY_PROJECT[DEV_PROJECT].map(b=>[b,0])),
     };
     for (const file of REQUIRED_SQL) {
       const bytes = Buffer.from('-- synthetic Q4 fixture for '+file+'\\n');
@@ -123,7 +127,13 @@ async function selfTest() {
     manifest.storageObjectCounts['dli-chat-files']=1;
     const save=()=>writeFile(join(root,'recovery-manifest.json'),JSON.stringify(manifest));
     await save();
-    assert.deepEqual(await verifyBundle(root, DEV_PROJECT),{sqlFiles:3,bucketCount:5,objectCount:1});
+    assert.deepEqual(await verifyBundle(root, DEV_PROJECT),{sqlFiles:3,bucketCount:PRIVATE_BUCKETS_BY_PROJECT[DEV_PROJECT].length,objectCount:1});
+    const productionManifest={...manifest,projectRef:PROD_PROJECT,
+      storage:Object.fromEntries(PRIVATE_BUCKETS_BY_PROJECT[PROD_PROJECT].map(b=>[b,manifest.storage[b]??[]])),
+      storageObjectCounts:Object.fromEntries(PRIVATE_BUCKETS_BY_PROJECT[PROD_PROJECT].map(b=>[b,manifest.storageObjectCounts[b]??0]))};
+    await writeFile(join(root,'recovery-manifest.json'),JSON.stringify(productionManifest));
+    assert.deepEqual(await verifyBundle(root, PROD_PROJECT),{sqlFiles:3,bucketCount:8,objectCount:1});
+    await writeFile(join(root,'recovery-manifest.json'),JSON.stringify(manifest));
     await assert.rejects(verifyBundle(root, PROD_PROJECT),/project reference/);
     manifest.storageObjectCounts['dli-chat-files']=0;
     await save();

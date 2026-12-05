@@ -239,6 +239,9 @@ jobs:
       - name: Verify Q72 global UI performance, role access and private modal consolidation
         run: node scripts/verify-q72-global-ui-consolidation.mjs
 
+      - name: Verify Q82 shared accessible confirmation dialogs
+        run: npm run check:q82-confirmation-dialogs
+
       - name: Verify TypeScript
         run: npm run typecheck
 

@@ -76,7 +76,7 @@ export default function ClassesWorkspacePage(){
   const paying=account?.role==='owner'||account?.role==='admin'||account?.role==='assistant_admin'||(account?.role==='student'&&account.studentTier==='paid');
   const communicating=account?.role==='owner'||account?.role==='admin'||
     (account?.role==='student'&&account.studentTier==='paid')||account?.role==='tutor';
-  const tab=params.get('tab')==='payments'&&paying?'payments':
+  const tab=(params.get('tab')==='payments'||params.get('classTab')==='payments')&&paying?'payments':
     params.get('tab')==='messages'&&communicating?'messages':'classes';
 
   const [people,setPeople]=useState<Person[]>([]);
@@ -703,11 +703,7 @@ export default function ClassesWorkspacePage(){
             </div>
             <div className="ref-course-tabs" aria-label="Related class learning areas">
               {account?.role!=='assistant_admin'&&
-               <Link to={'/study?tab=lessons&class='+encodeURIComponent(group.id)}>Learning resources</Link>}
-              {account?.role!=='assistant_admin'&&
-               <Link to={'/study?tab=assignments&class='+encodeURIComponent(group.id)}>Assignments</Link>}
-              {account?.role!=='assistant_admin'&&
-               <Link to={'/study?tab=quizzes&class='+encodeURIComponent(group.id)}>Quizzes</Link>}
+               <Link to={'/study?class='+encodeURIComponent(group.id)}>Drive resources</Link>}
             </div>
             <div className="classes-group-sessions">
               {group.rows.map(c=><div className="classes-group-session" key={c.id}>

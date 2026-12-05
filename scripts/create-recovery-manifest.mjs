@@ -12,8 +12,13 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const PROJECTS = new Set(['pbepbcdkrdqnepvcwtyw','thoinmwqxmqxrnywjuxq']);
 const SQL = ['roles.sql','schema.sql','data.sql'];
-const BUCKETS = ['dli-chat-files','dli-enrolment-proofs','dli-lesson-files',
-  'dli-member-avatars','dli-payment-proofs'];
+const BUCKETS_BY_PROJECT = {
+ 'pbepbcdkrdqnepvcwtyw':['dli-chat-files','dli-enrolment-proofs','dli-lesson-files',
+  'dli-member-avatars','dli-payment-proofs'],
+ 'thoinmwqxmqxrnywjuxq':['dli-chat-files','dli-enrolment-proofs','dli-lesson-files',
+  'dli-member-avatars','dli-payment-proofs','dli-course-outlines',
+  'dli-quiz-results','dli-tutor-payout-proofs'],
+};
 
 function inside(parent,child) {
  const r=relative(parent,child);
@@ -56,6 +61,7 @@ async function storageFiles(root,bucket) {
 }
 async function prepare(root,ref,countsFile) {
  if(!PROJECTS.has(ref))throw Error('Set a reviewed DLI project reference');
+ const buckets=BUCKETS_BY_PROJECT[ref];
  if(!isAbsolute(root) || !isAbsolute(countsFile))throw Error('Use absolute private file paths');
  root=await realpath(root);
  if(inside(ROOT,root))throw Error('Backup directory must be outside Git repository');
@@ -64,21 +70,21 @@ async function prepare(root,ref,countsFile) {
  const inventoryFile=await realpath(countsFile);
  if(inside(ROOT,inventoryFile))throw Error('Do not store private inventory in source repository');
  const counts=JSON.parse(await readFile(inventoryFile,'utf8'));
- if(Object.keys(counts).sort().join()!==[...BUCKETS].sort().join())throw Error('Independent inventory must enumerate exactly five DLI buckets');
+ if(Object.keys(counts).sort().join()!==[...buckets].sort().join())throw Error('Independent inventory must enumerate the exact DLI buckets for this project');
  const sql={};
  for(const name of SQL) {
   const f=await safeRegular(root,name);
   sql[name]={bytes:f.bytes,sha256:await sha256(f.path)};
  }
  const storage={};
- for(const bucket of BUCKETS){
+ for(const bucket of buckets){
   if(!Number.isSafeInteger(counts[bucket]) || counts[bucket]<0)throw Error('Invalid Storage bucket count');
   storage[bucket]=await storageFiles(root,bucket);
   if(storage[bucket].length!==counts[bucket])throw Error('Separate Storage inventory count mismatch');
  }
  const manifest={schemaVersion:1,projectRef:ref,capturedAt:new Date().toISOString(),sql,storageObjectCounts:counts,storage};
  await writeFile(join(root,'recovery-manifest.json'),JSON.stringify(manifest,null,2)+'\n',{flag:'wx',mode:0o600});
- return {projectRef:ref,bucketCount:BUCKETS.length,storageFiles:Object.values(storage).reduce((n,x)=>n+x.length,0)};
+ return {projectRef:ref,bucketCount:buckets.length,storageFiles:Object.values(storage).reduce((n,x)=>n+x.length,0)};
 }
 async function test(){
  const root=await mkdtemp(join(tmpdir(),'dli-q5-receipt-'));
@@ -86,7 +92,8 @@ async function test(){
   for(const f of SQL)await writeFile(join(root,f),'-- synthetic '+f+'\n');
   await mkdir(join(root,'storage','dli-chat-files'),{recursive:true});
   await writeFile(join(root,'storage','dli-chat-files','example.txt'),'synthetic object');
-  const counts=Object.fromEntries(BUCKETS.map(b=>[b,b==='dli-chat-files'?1:0]));
+  const buckets=BUCKETS_BY_PROJECT['thoinmwqxmqxrnywjuxq'];
+  const counts=Object.fromEntries(buckets.map(b=>[b,b==='dli-chat-files'?1:0]));
   const inventory=join(root,'counts.json');
   await writeFile(inventory,JSON.stringify(counts));
   const ok=await prepare(root,'thoinmwqxmqxrnywjuxq',inventory);

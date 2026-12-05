@@ -2,7 +2,7 @@
 
 ## Design decision
 
-Classes & Timetable is the single *operational* workflow. Academic Setup continues to own the reusable course/subject/programme catalogue; Advanced curriculum remains available for approved legacy academic records, topics and cohorts. The old **Academic Assignments** navigation entry is retired and its bookmark redirects to the Classes workspace. Historical `tutor_assignments` and `student_enrolments` data are **not deleted**.
+Classes & Timetable is the single *operational* workflow. Academic Setup continues to own the reusable course/subject/programme catalogue; Advanced curriculum remains available for approved legacy academic records, topics and cohorts. The unmounted **Academic Assignments** page and unused stylesheet have been removed; the legacy `/assignments` bookmark redirects to Study resources. Historical `tutor_assignments` and `student_enrolments` data are **not deleted**.
 
 Each new class now saves an academic level, one or more approved courses, a **primary and second (distinct) tutor per subject**, the class start date, enrolled students and a weekly timetable with a single Meet link. The class is initially a draft.
 

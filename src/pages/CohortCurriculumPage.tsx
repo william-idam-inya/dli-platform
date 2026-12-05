@@ -3,7 +3,6 @@ import { ArrowDown, ArrowLeft, ArrowUp, BookOpen, CalendarClock, CheckCircle2, G
 import {Link} from 'react-router-dom';
 import {useAuth} from '../auth/AuthProvider';
 import {supabase} from '../lib/supabase';
-import CourseOutlinePanel from '../components/CourseOutlinePanel';
 import './AcademicSetupPage.css';
 import './CohortCurriculumPage.css';
 
@@ -131,7 +130,7 @@ export default function CohortCurriculumPage(){
    }).select('id').single();
    if(result.error){setError('Adding this subject failed or it is already part of the class. Refresh to check its status.');return;}
    setCourseId(course.id);await refresh();
-   setNotice('Subject added to this class. Attach its course outline PDF below.');
+   setNotice('Subject added to this class. Add its Google Drive folder from Study resources.');
   }catch{setError('The course assignment could not be confirmed.');}
   finally{setBusy(false);}
  }
@@ -184,7 +183,7 @@ export default function CohortCurriculumPage(){
   <div className="module-page-hero">
    <span className="module-page-icon"><Layers3 size={24}/></span>
    <div className="module-page-copy">
-    <h1>Classes, subjects &amp; course outlines</h1>
+    <h1>Classes, subjects &amp; teaching sequence</h1>
     
    </div>
   </div>
@@ -227,7 +226,7 @@ export default function CohortCurriculumPage(){
   </section>
   <section className="panel dli-cohort-step">
    <header><span className="dli-cohort-step-number">02</span><div><h2>Add subjects to this class</h2>
-    <p>Choose the subjects taught in this class. Each subject can have its own PDF course outline.</p></div>
+    <p>Choose the subjects taught in this class and set the topic order for each one. Learning materials open from Study resources in Google Drive.</p></div>
    {selected&&assigned.length>0&&<CheckCircle2 size={22}/>}</header>
    {!selected?<p className="academic-empty">Create or select a class in Step 1 to add subjects.</p>:<>
     <strong className="dli-cohort-context">{selected.name}</strong>
@@ -243,7 +242,6 @@ export default function CohortCurriculumPage(){
      <h3>Subjects in {selected.name}</h3>
      {assigned.map(offering=><article className="dli-cohort-assigned-subject" key={offering.id}>
       <h4>{memberTitle(offering.course_id)}</h4>
-      <CourseOutlinePanel offeringId={offering.id} canManage/>
      </article>)}
     </div>}
    </>}

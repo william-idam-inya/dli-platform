@@ -8,8 +8,6 @@ interface ModulePageProps {
 
 const moduleGuidance: Record<string, string[]> = {
   '/academics': ['Programme and academic-level catalogue', 'Subject, course and topic management', 'Cohorts and learner enrolment'],
-  '/learning': ['Structured lessons and learning resources', 'Assignments and learner submissions', 'Private resource storage and access'],
-  '/assessments': ['Question bank and reviewed assessment content', 'Quiz attempts and controlled grading', 'Tutor feedback and learner results'],
   '/schedule': ['Tutor availability and class timetable', 'Class sessions and meeting links', 'Attendance records and reports'],
   '/users': ['Invite-only authorised-user registry', 'Role assignment with server-side checks', 'Suspension, revocation and audit history'],
   '/tutors': ['Tutor profiles and applications', 'Subject expertise and availability', 'Class and cohort assignments'],

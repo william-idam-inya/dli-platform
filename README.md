@@ -2,6 +2,10 @@
 
 A secure, responsive learning and institutional operations platform for Detailed Learning Institute.
 
+## Project continuity
+
+For the current verified requirements, architecture, database and security status, open work, deployment gate and handover, start with [the project recovery register](docs/PROJECT_CONTEXT.md) and [the recovery report](docs/PROJECT_RECOVERY_REPORT.md). These records are maintained with the active development branch; older dated status notes below are historical snapshots.
+
 
 ## Cloudflare-hosted environments (12 November 2026)
 

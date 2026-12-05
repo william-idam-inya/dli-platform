@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import {confirmAction} from '../components/ConfirmationDialogService';
 import { ArrowLeft, BookOpen, CheckCircle2, CircleOff, GraduationCap, Layers3, Plus, RefreshCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
@@ -129,7 +130,7 @@ export default function AcademicRelationsPage() {
 
   async function toggle(table: AcademicTable, row: RecordStatus, name: string) {
     if (!supabase || busy) return;
-    if (row.is_active && !window.confirm(
+    if (row.is_active && !await confirmAction(
       `Deactivate "${name}"? The record will remain stored and can be reactivated.`,
     )) return;
     setBusy(row.id);

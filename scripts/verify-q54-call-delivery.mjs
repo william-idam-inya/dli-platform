@@ -1,30 +1,26 @@
 #!/usr/bin/env node
+// Q54's historical call-delivery implementation is superseded by the
+// calls-disabled release gate; Google Meet remains the supported route.
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-const get=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-const sql=get('supabase/migrations/20261117164000_stage_q54_durable_call_delivery.sql');
-const auth=get('src/components/CallProvider.tsx');
-const peer=get('src/lib/useDirectPeerCall.ts');
-const overlay=get('src/components/DirectCallOverlay.tsx');
-const signal=get('src/lib/useDirectRealtime.ts');
-for(const name of ['dli_call_inbox_events','ENABLE ROW LEVEL SECURITY',
-  'private.dli_direct_allowed(sender_id,recipient_id)',
-  'recipient_id=auth.uid()', 'CREATE POLICY dli_call_inbox_recipient_read',
-  'public.dli_call_signal_durable', 'public.dli_call_signal(',
-  'Receipt requires a recent eligible incoming offer',
-  "'dli:call:'||p_recipient::text,true", 'CREATE EXTENSION IF NOT EXISTS pg_cron',
-  'dli-q54-prune-call-events'])
- assert.ok(sql.includes(name),'Durable call safety gate missing '+name);
-assert.ok(!sql.includes('GRANT INSERT ON public.dli_call_inbox_events TO authenticated'));
-for(const s of ["rpc('dli_call_signal_durable'","from('dli_call_inbox_events')",
-  "lastEventId","gt('id',lastEventId)","1600",
-  "handleSignal","kind:'receipt'","readyRef.current=true",
-  "private:true","client.realtime.setAuth()"] )
- assert.ok(auth.includes(s),'Fallback call manager missing '+s);
-assert.match(peer,/state:'dialing'\|'ringing'/);
-assert.match(peer,/update\(\{\.\.\.active,state:'dialing'\}\)/);
-assert.match(peer,/event.kind==='receipt'/);
-assert.match(overlay,/Calling… waiting for their device to confirm/);
-assert.match(signal,/\|'receipt'/);
-assert.ok(auth.includes("return startCallRingtone(session.direction)"));
-console.log('Q54 private durable call receipt and delivery source contracts verified; live device acceptance still pending.');
+import {existsSync,readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const manifest=JSON.parse(read('scripts/migration-integrity-manifest.json'));
+const disabled=read('supabase/migrations/20261126093000_disable_unmonitored_calling.sql');
+const meetings=read('src/pages/MeetingsPage.tsx');
+const reminder=read('src/components/ClassReminderBanner.tsx');
+const messagePage=read('src/pages/DirectMessagesPage.tsx');
+for(const file of ['src/components/CallProvider.tsx','src/lib/useDirectPeerCall.ts',
+ 'src/components/DirectCallOverlay.tsx','src/lib/callRingtone.ts'])
+ assert.ok(!existsSync(new URL('../'+file,import.meta.url)),`Retired calling source remains: ${file}`);
+for(const text of ['REVOKE SELECT ON TABLE public.dli_call_inbox_events',
+ 'REVOKE SELECT ON TABLE public.dli_call_history','DROP POLICY IF EXISTS dli_q37_call_inbox_receive'])
+ assert.ok(disabled.includes(text),'Calls-disabled migration is missing '+text);
+assert.ok(!messagePage.includes('useDliCalls')&&!messagePage.includes('calling.start('),
+ 'Private messages must not mount the retired call UI');
+assert.ok(meetings.includes('href={m.meet_url}')&&reminder.includes('href={meeting.meet_url}'),
+ 'One-click Google Meet and class reminders remain available');
+for(const file of ['20261117164000_stage_q54_durable_call_delivery.sql',
+ '20261126093000_disable_unmonitored_calling.sql'])
+ assert.ok(manifest.entries.some(x=>x.file===file&&/^[a-f0-9]{40}$/.test(x.gitBlobSha1)),
+  'Historical and retirement migrations must stay hash-pinned: '+file);
+console.log('Q54 historical call delivery is safely superseded; call access is disabled and Google Meet is preserved.');

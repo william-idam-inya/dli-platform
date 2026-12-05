@@ -150,12 +150,6 @@
  }
  .app-layout.dli-sidebar-collapsed .main-area{margin-left:0;}
  .app-layout.dli-sidebar-collapsed .page-content{width:100%;max-width:none;}
- /* Focus views should never be obscured by a permanent desktop sidebar. */
- .app-layout:has(.dli-workspace-backdrop) .desktop-sidebar{
-  transform:translateX(-105%);visibility:hidden;pointer-events:none;
- }
- .app-layout:has(.dli-workspace-backdrop) .main-area{margin-left:0;}
- .app-layout:has(.dli-workspace-backdrop) .page-content{width:100%;max-width:none;}
 }
 @media(max-width:680px){
  .app-layout .dli-desktop-sidebar-toggle{display:none!important;}
