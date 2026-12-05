@@ -26,8 +26,6 @@ body,.dli-redesign button,.dli-redesign input,.dli-redesign select,.dli-redesign
 .dli-redesign .redesign-nav-link.active {background:color-mix(in srgb,var(--rd-brand) 10%,var(--rd-surface));color:var(--rd-brand);font-weight:600;}
 .dli-redesign .redesign-sidebar-foot {margin-top:auto;border-top:1px solid var(--rd-border);padding:12px 9px 0;color:var(--rd-muted);font-size:12px;}
 .dli-redesign .main-area {min-height:100vh;margin-left:var(--rd-sidebar-width);transition:margin-left .18s ease;}
-.dli-redesign.dli-sidebar-collapsed .desktop-sidebar {transform:translateX(-100%);}
-.dli-redesign.dli-sidebar-collapsed .main-area {margin-left:0;}
 .dli-redesign .redesign-topbar {position:sticky;top:0;z-index:25;height:var(--rd-header-height);padding:0 20px;display:grid;grid-template-columns:minmax(230px,1fr) minmax(220px,420px) minmax(180px,1fr);align-items:center;gap:16px;background:var(--rd-surface);border-bottom:1px solid var(--rd-border);}
 .dli-redesign .redesign-topbar-left,.dli-redesign .redesign-topbar-actions {min-width:0;display:flex;align-items:center;gap:12px;}
 .dli-redesign .redesign-topbar-actions {justify-content:flex-end;gap:8px;}
@@ -100,10 +98,6 @@ body,.dli-redesign button,.dli-redesign input,.dli-redesign select,.dli-redesign
 .dli-redesign .module-page table {width:100%;border-collapse:collapse;}
 .dli-redesign .module-page th {color:var(--rd-muted);font-size:12px;font-weight:550;}
 .dli-redesign .module-page td,.dli-redesign .module-page th {border-color:var(--rd-border);}
-.dli-redesign .mobile-backdrop {position:fixed;inset:0;z-index:80;background:rgb(15 23 42 / 45%);}
-.dli-redesign .redesign-mobile-drawer {position:fixed;inset:0 auto 0 0;width:min(300px,86vw);max-height:100dvh;overflow:auto;background:var(--rd-surface);box-shadow:0 10px 40px rgb(0 0 0 / 20%);}
-.dli-redesign .redesign-mobile-heading {height:56px;padding:0 15px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--rd-border);}
-.dli-redesign .redesign-mobile-heading .icon-button {width:34px;height:34px;border:0;background:transparent;color:var(--rd-muted);}
 @media(max-width:900px){.dli-redesign .redesign-topbar{grid-template-columns:minmax(180px,1fr) minmax(180px,320px) auto;padding:0 14px;gap:10px}.dli-redesign .redesign-breadcrumb{display:none}.dli-redesign .page-content{padding:22px 22px 40px}}
 @media(max-width:767px){
  .dli-redesign .desktop-sidebar,.dli-redesign .redesign-collapse{display:none!important;}

@@ -8,7 +8,6 @@ import './styles.css';
 import './design-system.css';
 import './academic-pro.css';
 import './reference-shell.css';
-import './sidebar-navigation-fix.css';
 import './q36-workspace-theme.css';
 import './mobile-overlay-resilience.css';
 import './global-page-header-cleanup.css';

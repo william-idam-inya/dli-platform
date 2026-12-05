@@ -13,6 +13,8 @@ for(const part of ['PanelLeftOpen','PanelLeftClose',"localStorage.getItem('dli-r
  assert.ok(shell.includes(part),'Unified shell navigation/focus behavior missing '+part);
 for(const part of ['--rd-sidebar-width: 232px','--rd-header-height: 62px',
  '.dli-redesign.dli-sidebar-collapsed { --rd-sidebar-width:72px; }',
+ '.dli-redesign.dli-sidebar-collapsed .desktop-sidebar { transform:none; visibility:visible; pointer-events:auto; }',
+ '.dli-redesign.dli-sidebar-collapsed .main-area { margin-left:var(--rd-sidebar-width); }',
  '.dli-redesign .main-area { margin-left:var(--rd-sidebar-width); }',
  '@media(max-width:767px)','@media(max-width:390px)', '.redesign-mobile-drawer'])
  assert.ok(css.includes(part),'Unified desktop/mobile layout rule missing '+part);

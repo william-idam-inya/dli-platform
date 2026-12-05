@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const app=read('src/App.tsx');
+const overlayCss=read('src/mobile-overlay-resilience.css');
+const modalCss=read('src/components/ModalDialog.css');
 const packageJson=JSON.parse(read('package.json'));
 const lock=JSON.parse(read('package-lock.json'));
 const manifest=JSON.parse(read('scripts/migration-integrity-manifest.json'));
@@ -19,6 +21,9 @@ for(const path of [
 ])assert.ok(!existsSync(new URL('../'+path,import.meta.url)),'Retired media UI file remains: '+path);
 assert.ok(!app.includes('ConferenceRoomsPage')&&!app.includes('ProductionRealtimeKitConference'),
  'The application must not mount an in-app conference surface');
+assert.ok(!overlayCss.includes('dli-call-')&&!overlayCss.includes('dli-conference-')&&
+ !modalCss.includes('dli-floating-chat-root'),
+ 'Retired call, conference and floating-inbox presentation rules are removed');
 for(const name of ['@cloudflare/realtimekit','@cloudflare/realtimekit-react','@cloudflare/realtimekit-react-ui'])
  assert.equal(packageJson.dependencies?.[name],undefined,'Remove unused conference SDK '+name);
 assert.ok(!Object.keys(lock.packages).some(path=>path.startsWith('node_modules/@cloudflare/realtimekit')),

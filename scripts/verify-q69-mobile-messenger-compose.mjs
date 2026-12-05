@@ -18,7 +18,7 @@ for(const t of ['overflow-y:auto','overflow-x:hidden','.dli-direct-page',
  'dli-telegram-contacts-count'])
  assert.ok(pageCss.includes(t),'Mobile inbox layout missing '+t);
 assert.ok(resilience.includes('safe-area-inset-bottom')&&
- resilience.includes('overflow:visible!important'),
+ resilience.includes('max-height:calc(100dvh - 16px)')&&resilience.includes('overflow-x:hidden'),
  'Preserve safe-area and accessible fixed-dialog positioning');
 assert.ok(main.includes("import './mobile-overlay-resilience.css'"));
 console.log('Q69 private inbox remains a single mobile surface with reachable compose controls and safe-area handling.');

@@ -25,8 +25,13 @@ assert.ok(shell.includes('redesign-page-title')&&shell.includes('redesign-profil
 assert.ok(shell.includes('<GlobalSearch/>')&&
  !shell.slice(shell.indexOf('<header className="redesign-topbar">'),shell.indexOf('<AnnouncementTicker/>')).includes('GlobalSearch')&&
  !shell.includes('DliMessageBadge'),'Global search lives in the sidebar, not the compact header');
-assert.ok(!main.includes('q45-shell.css')&&!main.includes('TopbarUtilityDropdown.css')&&!main.includes('compact-sidebar-welcome.css'),
- 'The retired duplicate topbar and quick-action styles are no longer globally loaded');
+assert.ok(styles.includes('.dli-redesign.dli-sidebar-collapsed .desktop-sidebar { transform:none; visibility:visible; pointer-events:auto; }')&&
+ styles.includes('.dli-redesign.dli-sidebar-collapsed .main-area { margin-left:var(--rd-sidebar-width); }'),
+ 'The collapsed desktop sidebar remains a visible icon rail and the canvas reserves its width');
+assert.ok(!main.includes('q45-shell.css')&&!main.includes('TopbarUtilityDropdown.css')&&
+ !main.includes('compact-sidebar-welcome.css')&&!main.includes('sidebar-navigation-fix.css')&&
+ !existsSync(new URL('../src/sidebar-navigation-fix.css',import.meta.url)),
+ 'Retired duplicate topbar, quick-action and legacy sidebar styles are not globally loaded');
 assert.ok(authPages.includes("import './AuthPages.css'")&&existsSync(new URL('../src/auth/AuthPages.css',import.meta.url)),
  'Authentication loading presentation is scoped to the auth component');
 assert.ok(searchStyles.includes('.dli-media-search .dli-global-search-results')&&searchStyles.includes('position:absolute'),

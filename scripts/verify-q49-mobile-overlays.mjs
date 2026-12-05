@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const shell=read('src/components/AppShell.tsx');
-const css=read('src/redesign.css');
+const css=read('src/redesign.css')+'\n'+read('src/editorial-platform.css');
 const main=read('src/main.tsx');
 const forward=read('src/pages/DirectMessagesPage.tsx');
 const profile=read('src/components/ChatMemberProfileOverlay.tsx');
