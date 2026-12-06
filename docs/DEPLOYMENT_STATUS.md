@@ -2,28 +2,52 @@
 
 Last checked: 2026-12-06 (Africa/Lagos).
 
-## Production
+## Production release
 
-- Cloudflare Pages project: `dli-platform-prod`; production branch `main`.
-- Latest production Pages deployment observed: 2026-11-26 14:08:11 UTC, commit `3516fbd42bbe27f8b2b3c2fd682e757dab7e24f8` (“Connect classes, subjects, and course outlines”). It is not Q82 PR #130.
-- Production Supabase `thoinmwqxmqxrnywjuxq` is `ACTIVE_HEALTHY` with 133 migrations through Q82. Q83–Q89 are not applied; production Edge Functions were not changed in this recovery stage.
-- The live `/academics` page rendered successfully in the read-only browser check. This confirms page delivery, not authenticated role flows or academic operations.
+- Cloudflare Pages project: `dli-platform-prod`; production branch: `main`.
+- Production URL: https://dli-platform-prod.pages.dev
+- Q82 release PR #130 was merged to `main` as commit `f9912426037df179b9535325f65684449988f902`.
+- Cloudflare Pages published deployment `ddc10ab9-3da8-4fb9-b3ed-78ae12f7a144` successfully from that commit. The production `/academics` route returned HTTP 200.
+- Production Supabase project `thoinmwqxmqxrnywjuxq` now records 140 migrations through Q89. Q83–Q89 were reviewed against the source migrations, applied, and checked after application.
+- The signed-in production Admin dashboard was reloaded and visually confirmed after the release. The single sidebar, compact top bar, announcement ticker, and redesigned overview cards rendered.
 
-## Current release candidate
+## Production database changes
 
-- PR #130 remains open. Q88 implementation commit `65999545d93259dafa0b93f4dcb549236fbd189e` passed hosted run #1970; Q89 passed #1973; and mobile drawer follow-up `5e5fdb0c2347664f3ffdc0e72e62de6641714f85` passed run #1981. Latest commit `3edb7b106175e191555e7a50f9a557581eed2b68` passed local and Cloudflare Pages builds and deployed successfully to QA preview `https://68cf297c.dli-platform-qa.pages.dev` and the stable Q82 branch alias. The authenticated Admin session verified the drawer and class form at 390 × 844 with no horizontal overflow and confirmed the updated Finance plan copy. Q88/Q89 change QA database functions only.
-- Q83–Q89 and the changed `send-call-push` Edge Function are applied only to the existing development/QA project. Q87's corrected deletion policy, Q88's class-group-scoped archive function, and Q89's complete timetable guards were read back from QA. Production still has the original uncorrelated policy. QA function version 10 is active and recent scheduled cron calls return HTTP 200. The deployed mobile drawer fix was rechecked in the authenticated QA Admin session and works across repeated open/close cycles. Cloudflare confirms production's active `main` deployment remains commit `3516fbd`; production Supabase is unchanged.
-- QA Finance remains unverified because the QA database lacks the two Q24 payout tables. Read-only checks found one revoked legacy `finance_officer` row in QA; Q24's intentional preflight blocks migration while any such row exists. No account identity was read, no role was changed, and the guard was not bypassed. Production contains the payout tables and has no such role row; production data and schema remain untouched.
-- Merging PR #130 triggers production Pages, while the database/Edge Function rollout remains a separate production release risk.
+Applied to production in order:
 
-## Backup and recovery
+1. `20261204152915_stage_q83_external_meeting_manual_distribution`
+2. `20261204152929_q84_editorial_drive_resources_and_urgent_broadcasts`
+3. `20261204153300_q85_drive_visibility_paid_class_guard`
+4. `20261206011824_q86_retire_legacy_realtimekit_rpc`
+5. `20261206015047_q87_correlate_message_attachment_cleanup_policy`
+6. `20261206144911_q88_scope_class_archive_to_group_offerings`
+7. `20261206152336_q89_enforce_complete_cohort_timetable`
 
-- The private Cloudflare R2 copy contains 13 objects totaling 2,511,338 bytes at `production-backups/2026-12-01` in bucket `dli-platform-storage-and-backups`: `roles.sql`, `schema.sql`, `data.sql`, and 10 private Storage objects. The inventory matches the live private-object counts. The managed `r2.dev` public domain is disabled.
-- The copy does not complete the recovery gate: no independent isolated restore of database rows, Auth identities/configuration, and private Storage bytes has been verified. Production remains on Q82; Q83–Q89, the corrected attachment policy and the changed Edge Function have not been applied to production.
-- The local Supabase CLI has no access token in this workspace, and `pg_dump` is not installed. No production database export or restore was attempted from this environment.
-- The open PR description records the R2 copy and the remaining restore gate.
-- No password or one-time authentication material was available for an isolated restore. Do not bypass a hidden credential prompt or claim restoration was tested.
+Post-application checks confirmed the Drive-folder table and urgent announcement field, removal of authenticated execution from the legacy conference RPC, authenticated access to the intended external-meeting RPC, the correlated attachment cleanup policy, and the protected timetable-save function. Supabase's critical issue count is zero.
 
-## Release gate
+## Backup and recovery evidence
 
-Production release remains held until the existing recovery copy is independently restored in an approved isolated target and the Q83–Q89 migration/security compatibility is reviewed against production. The QA build is available at `https://e1c21b7b.dli-platform-qa.pages.dev`; authenticated post-deploy role flows remain incomplete. No production deployment, migration, Auth change, Edge Function update, payment, or live enrollment was performed in this task.
+- The private R2 backup at `production-backups/2026-12-01/` contains 13 objects totaling 2,511,338 bytes: database SQL exports and 10 private Storage objects. SQL hashes matched the inventory.
+- A disposable local Supabase 17 stack restored the database schema, Auth identities, Storage metadata, and rows. All 135 SQL table row counts matched the backup in the isolated restore. The only compatibility adjustment was skipping COPY for the empty production `auth.custom_oauth_providers` table because the local Auth image has a different column set.
+- All 10 private Storage objects were retrieved and verified against R2 ETags by size and MD5; total bytes: 1,726,007.
+- Production counts matched the backup in 131 of 135 SQL tables. Differences were confined to ephemeral Auth session/refresh-token records and the push outbox: `auth.sessions` 4→3, `auth.mfa_amr_claims` 4→3, `auth.refresh_tokens` 90→12, and `public.dli_push_outbox` 33→0.
+- The database and object recovery was tested. Supabase Dashboard Auth settings were not part of the backup and were not independently exported/restored.
+- The temporary restored copy is being removed after this release closeout.
+
+## Remaining acceptance work
+
+- Production Admin overview was visually checked. Live acceptance for Founder, Assistant Admin, Tutor, Free Student, and Paid Student is still incomplete because approved identities for those roles were unavailable. Source-level role guards are not a substitute for live role and RLS checks.
+- Issue #36 remains open for authenticated class, offering, and cross-role acceptance. Do not report those workflows as passed until tested with authorized accounts.
+- Full desktop/tablet/mobile accessibility review across every authenticated route remains incomplete; prior QA evidence covered targeted Admin pages and the 390 × 844 mobile view.
+- Backup evidence covers database data and private Storage objects, but not Supabase Dashboard Auth configuration.
+
+## Current security warnings
+
+The production Supabase security advisor reports no critical findings and two warnings:
+
+- Leaked Password Protection is disabled. Supabase Auth does not currently check new passwords against known compromised-password lists. Remediation is in the [Supabase Auth password security guide](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection).
+- Authenticated users can execute `public.dli_register_push_subscription(...)`, a SECURITY DEFINER function. Its implementation scopes writes to `auth.uid()`, validates the payload, and prevents changing another user's subscription. Review the [database linter guidance](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable) before changing the grant or function mode.
+
+## Release decision
+
+The owner requested a production release, and the release was published. The live Admin view and database migration state were checked afterward. Remaining role acceptance and the two security warnings are documented above; they do not change the observed deployment status.
