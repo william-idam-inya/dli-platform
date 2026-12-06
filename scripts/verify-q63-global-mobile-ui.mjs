@@ -43,8 +43,9 @@ assert.ok(!existsSync(new URL('../src/components/ReferenceDashboard.tsx',import.
  !existsSync(new URL('../src/pages/LearningPage.tsx',import.meta.url))&&
  routes.includes('<Route path="/assignments" element={<Navigate to="/study" replace/>}/>'),
  'Retired dashboard and assignment-submission pages should be removed or safely redirected to Drive resources');
-assert.ok(read('src/pages/ModulePage.tsx').includes('This module is not available yet.'),
- 'Unavailable modules must remain clearly labelled');
+assert.ok(!existsSync(new URL('../src/pages/ModulePage.tsx',import.meta.url))&&
+ !routes.includes('ModulePage')&&routes.includes('<Route path="*" element={<NotFoundPage/>}/>'),
+ 'Generic placeholder modules must be removed in favor of explicit routes and the not-found page');
 assert.ok(read('src/pages/UserManagementPage.tsx').includes('UserActionDialog'),
  'Account role enforcement controls must remain intact');
 assert.ok(!shell.includes('CallProvider')&&!shell.includes('useDliCalls'),
