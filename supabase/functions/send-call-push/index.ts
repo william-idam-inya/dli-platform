@@ -157,12 +157,14 @@ Deno.serve(async(req:Request)=>{
  if(!internal&&!originPermitted(origin)&&!scheduledDispatch)
   return reply(403,{error:'Unrecognised DLI application origin'},origin);
  const webPushReady=!!publicVapid&&!!privateVapid&&contact!=='mailto:admin@dli.invalid';
- if(!internal&&!webPushReady)return reply(503,{error:'Production Web Push credentials are not configured'},origin);
+ if(!internal&&!scheduledDispatch&&!webPushReady)
+  return reply(503,{error:'Production Web Push credentials are not configured'},origin);
  if(webPushReady){try{webpush.setVapidDetails(contact,publicVapid,privateVapid);}
   catch{return reply(503,{error:'Invalid Web Push configuration'},origin);}}
  try{
  const admin=createClient(project,service,{auth:{persistSession:false,autoRefreshToken:false}});
  if((internal||scheduledDispatch)&&body?.dispatch===true){
+   if(!webPushReady)return reply(200,{ok:true,attempted:0,sent:0,failed:0,pushConfigured:false},origin);
 
   // Bounded retention and recovery of interrupted outbox claims.
   const house=await admin.rpc('dli_push_dispatch_housekeeping');

@@ -551,6 +551,10 @@
     {
       "file": "20261206011824_q86_retire_legacy_realtimekit_rpc.sql",
       "gitBlobSha1": "725262299a97a24513238e211eb694dac2176a36"
+    },
+    {
+      "file": "20261206015047_q87_correlate_message_attachment_cleanup_policy.sql",
+      "gitBlobSha1": "240eeaf912e9ec5546aa9ef46fa06433ab896681"
     }
   ]
 }
