@@ -11,8 +11,8 @@ Last checked: 2026-12-06 (Africa/Lagos).
 
 ## Current release candidate
 
-- PR #130 remains open at application commit `8510b7353b94c11b8a879b87ef72c5748d1b4159`; GitHub validation run `47588575787` completed successfully, and Cloudflare completed the QA build and deploy.
-- Latest QA preview: `https://d3ea472c.dli-platform-qa.pages.dev`; branch alias: `https://codex-q82-class-course-outli.dli-platform-qa.pages.dev`. The preview renders the branded sign-in page and clearly uses a separate QA account directory. No production credentials were entered. Authenticated role dashboards remain unverified because QA sign-in credentials are unavailable. Production Pages and production Supabase remain unchanged.
+- PR #130 remains open at application commit `201b2cffd9972bbe6dd17e1d7e28234f2101ac83`; GitHub validation run `47590246228` completed successfully, and Cloudflare completed the QA build and deploy.
+- QA preview for the latest application commit: `https://f1e3a752.dli-platform-qa.pages.dev`; branch alias: `https://codex-q82-class-course-outli.dli-platform-qa.pages.dev`. The preview renders the branded sign-in page and uses a separate QA account directory. No production credentials were entered. Authenticated role dashboards remain unverified because QA sign-in credentials are unavailable. Production Pages and production Supabase remain unchanged.
 - PR #130 stages Q83–Q85 and a changed Edge Function. Merging the PR triggers production Pages; its database/Edge Function rollout remains a separate production release risk.
 
 ## Backup and recovery
@@ -20,7 +20,7 @@ Last checked: 2026-12-06 (Africa/Lagos).
 - The private Cloudflare R2 copy contains 13 objects totaling 2,511,338 bytes at `production-backups/2026-12-01` in bucket `dli-platform-storage-and-backups`: `roles.sql`, `schema.sql`, `data.sql`, and 10 private Storage objects. The inventory matches the live private-object counts. The managed `r2.dev` public domain is disabled.
 - The copy does not complete the recovery gate: no independent isolated restore of database rows, Auth identities/configuration, and private Storage bytes has been verified. Production remains on Q82; Q83–Q85 and the changed Edge Function have not been applied to production.
 - The local Supabase CLI has no access token in this workspace, and `pg_dump` is not installed. No production database export or restore was attempted from this environment.
-- The open PR description still needs to be aligned with the verified R2 copy; the full backup/restore gate remains open regardless.
+- The open PR description records the R2 copy and the remaining restore gate.
 - No password or one-time authentication material was available for an isolated restore. Do not bypass a hidden credential prompt or claim restoration was tested.
 
 ## Release gate
