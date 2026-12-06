@@ -32,7 +32,7 @@ Post-application checks confirmed the Drive-folder table and urgent announcement
 - All 10 private Storage objects were retrieved and verified against R2 ETags by size and MD5; total bytes: 1,726,007.
 - Production counts matched the backup in 131 of 135 SQL tables. Differences were confined to ephemeral Auth session/refresh-token records and the push outbox: `auth.sessions` 4→3, `auth.mfa_amr_claims` 4→3, `auth.refresh_tokens` 90→12, and `public.dli_push_outbox` 33→0.
 - The database and object recovery was tested. Supabase Dashboard Auth settings were not part of the backup and were not independently exported/restored.
-- The temporary restored copy is being removed after this release closeout.
+- The disposable local Supabase restore stack and its data volumes were stopped and removed after verification. Generated SQL export and log files remain in the Windows Temp workspace because automatic review rejected deleting that directory; see the closeout note in the handover.
 
 ## Remaining acceptance work
 
