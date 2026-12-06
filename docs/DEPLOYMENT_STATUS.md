@@ -9,8 +9,8 @@ Last checked: 2026-12-06 (Africa/Lagos).
 - Q82 release PR #130 was merged to `main` as commit `f9912426037df179b9535325f65684449988f902`.
 - Cloudflare Pages published deployment `ddc10ab9-3da8-4fb9-b3ed-78ae12f7a144` successfully from that commit. The production `/academics` route returned HTTP 200.
 - A production copy correction changed Timetable and Attendance counts from “classes” to “course offerings.” Follow-up commit `d28353d1c10816c9a02b57f74a9cc650e9f96859` deployed successfully as `e915eb5a-04bc-42de-a303-3ff0300fb032`; Cloudflare build and deploy stages both succeeded.
-- The authenticated Admin workspace was opened on People, Academics, Timetable, Finance, Messages & Support, Activity Log, and Study resources. This was a desktop review of the Admin session, not full accessibility or cross-role acceptance.
-- Production Supabase project `thoinmwqxmqxrnywjuxq` now records 140 migrations through Q89. Q83–Q89 were reviewed against the source migrations, applied, and checked after application.
+- Production Supabase Edge Function `send-call-push` was redeployed as version 9 from committed `main` source after version 8 continued calling the conference-reminder RPC retired by Q83. Seven requests after redeployment returned HTTP 200, with no new failures from that retired RPC.\n- The authenticated Admin workspace was opened on People, Academics, Timetable, Finance, Messages & Support, Activity Log, and Study resources. This was a desktop review of the Admin session, not full accessibility or cross-role acceptance.
+- Production Supabase project `thoinmwqxmqxrnywjuxq` now records 141 migrations through Q90. Q83–Q90 were reviewed against the source migrations, applied, and checked after application.
 - The signed-in production Admin dashboard was reloaded and visually confirmed after the release. The single sidebar, compact top bar, announcement ticker, and redesigned overview cards rendered.
 
 ## Production database changes
@@ -23,9 +23,9 @@ Applied to production in order:
 4. `20261206011824_q86_retire_legacy_realtimekit_rpc`
 5. `20261206015047_q87_correlate_message_attachment_cleanup_policy`
 6. `20261206144911_q88_scope_class_archive_to_group_offerings`
-7. `20261206152336_q89_enforce_complete_cohort_timetable`
+7. `20261206152336_q89_enforce_complete_cohort_timetable`\n8. `20261206193529_20261206192000_q90_exclude_retired_media_sources`
 
-Post-application checks confirmed the Drive-folder table and urgent announcement field, removal of authenticated execution from the legacy conference RPC, authenticated access to the intended external-meeting RPC, the correlated attachment cleanup policy, and the protected timetable-save function. Supabase's critical issue count is zero.
+Post-application checks confirmed the Drive-folder table and urgent announcement field, removal of authenticated execution from the legacy conference RPC, authenticated access to the intended external-meeting RPC, the correlated attachment cleanup policy, the protected timetable-save function, and Q90's removal of retired conference and notice sources from the security-invoker media view. The facet RPC now succeeds, both retired-table revision triggers are removed, and no `dli_conference_rooms` permission errors were logged after Q90. The current Supabase advisor reports no critical findings; password protection and the scoped push-registration RPC remain security warnings, with performance lints also present.
 
 Production migration history also contains Q10/Q10A and Q33–Q35. The `teaching_classes.offering_id` foreign key to `course_offerings.id` is present, so the schema-level link exists. Current row counts are 0 teaching classes, 0 class members, 0 student enrolments, 0 tutor assignments, and 1 active course offering. Empty class data leaves the real class-to-offering and RLS flows unproven.
 
@@ -56,4 +56,4 @@ The production Supabase security advisor reports no critical findings and two wa
 
 ## Release decision
 
-The owner requested a production release, and the release was published. The live Admin view and database migration state were checked afterward. Remaining role acceptance and the two security warnings are documented above; they do not change the observed deployment status.
+The owner requested a production release, and the release was published. The follow-up notification-function and Q90 media-index fixes are now live and their production signals were checked. Remaining role acceptance and security warnings are documented above.
