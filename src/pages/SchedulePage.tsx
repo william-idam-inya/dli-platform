@@ -280,7 +280,7 @@ export default function SchedulePage() {
     {error&&<p role="alert" className="auth-feedback error">{error}</p>}
     {notice&&<p role="status" className="auth-feedback success">{notice}</p>}
     <div className="academic-summary">
-      <div><GraduationCap size={18}/><strong>{accessibleOfferings.length}</strong><span>Accessible classes</span></div>
+      <div><GraduationCap size={18}/><strong>{accessibleOfferings.length}</strong><span>Accessible course offerings</span></div>
       <div><CalendarClock size={18}/><strong>{sessions.length}</strong><span>Visible sessions</span></div>
       <div><CheckCircle2 size={18}/><strong>{sessions.filter(s=>s.is_published&&!s.is_cancelled).length}</strong><span>Published and scheduled</span></div>
       <div><XCircle size={18}/><strong>{sessions.filter(s=>s.is_cancelled).length}</strong><span>Cancelled sessions</span></div>
@@ -325,7 +325,7 @@ export default function SchedulePage() {
           :'Published sessions and cancellation notices appear here.'}</p>
       </div></div>
       {!loading&&currentOffering&&currentSessions.length===0&&
-        <p className="academic-empty">No accessible sessions have been recorded for this class.</p>}
+        <p className="academic-empty">No sessions have been recorded for this course offering yet.</p>}
       <div className="schedule-session-list">
         {currentSessions.map(session=><article className="schedule-session" key={session.id}>
           <div className="schedule-session-header">
