@@ -559,6 +559,10 @@
     {
       "file": "20261206144911_q88_scope_class_archive_to_group_offerings.sql",
       "gitBlobSha1": "9042e757eccf388e964fde6f4541647e317b6137"
+    },
+    {
+      "file": "20261206152336_q89_enforce_complete_cohort_timetable.sql",
+      "gitBlobSha1": "1e7660aaf03a7cc777303739407327773e3a6f47"
     }
   ]
 }
