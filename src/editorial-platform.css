@@ -1,5 +1,7 @@
 /* Shared editorial workspace: role colour is a canvas identity, not a permission boundary. */
 .dli-redesign {
+  position: relative;
+  isolation: isolate;
   --rd-sidebar-width: 232px;
   --rd-header-height: 62px;
   --rd-canvas: #f5f4ef;
@@ -38,7 +40,8 @@
 :root[data-theme="dark"] .dli-redesign[data-dli-theme="assistant-admin"] { --rd-canvas:#122023; --rd-brand:#8dcbd0; --role-tint:#1e3437; }
 :root[data-theme="dark"] .dli-redesign[data-dli-theme="founder"] { --rd-canvas:#201b12; --rd-brand:#e0bc73; --role-tint:#382d19; }
 .dli-redesign .main-area,.dli-redesign .page-content { background:var(--rd-canvas); }
-.dli-redesign .desktop-sidebar { width:var(--rd-sidebar-width); overflow-x:hidden; overscroll-behavior-y:contain; scrollbar-width:thin; background:var(--rd-surface); border-color:var(--rd-border); box-shadow:none; }
+.dli-redesign .page-content :is(.panel,.ref-surface,.module-card) { border-color:var(--rd-border); box-shadow:var(--rd-shadow); }
+.dli-redesign .desktop-sidebar { width:var(--rd-sidebar-width); overflow-x:hidden; overscroll-behavior-y:contain; scrollbar-width:thin; background:var(--rd-surface); border-color:var(--rd-border); color:var(--rd-text); box-shadow:none; }
 .dli-redesign .redesign-sidebar-brand { height:66px; min-height:66px; padding:0 19px; border-color:var(--rd-border); }
 .dli-redesign .redesign-sidebar-brand a { color:var(--rd-text); letter-spacing:-.01em; }
 .dli-redesign .redesign-sidebar-brand img { width:28px; height:28px; }

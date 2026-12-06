@@ -42,7 +42,6 @@ button { cursor: pointer; }
 a { color: inherit; text-decoration: none; }
 button:focus-visible, a:focus-visible { outline: 3px solid rgba(117, 91, 215, .35); outline-offset: 2px; }
 
-.app-layout { min-height: 100vh; }
 .desktop-sidebar { position: fixed; inset: 0 auto 0 0; z-index: 20; width: 258px; background: var(--surface); border-right: 1px solid var(--border); }
 .sidebar-inner { height: 100%; display: flex; flex-direction: column; padding: 27px 17px 18px; }
 .brand { display: flex; align-items: center; gap: 11px; padding: 0 8px 25px; }

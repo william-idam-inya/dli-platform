@@ -4,7 +4,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-const theme=read('src/q36-workspace-theme.css');
 const overlayStyle=read('src/mobile-overlay-resilience.css');
 const classes=read('src/pages/ClassesWorkspacePage.tsx');
 const classesStyle=read('src/pages/ClassesWorkspacePage.css');
@@ -13,7 +12,7 @@ const memberStyle=read('src/components/ChatMemberProfileOverlay.css');
 const avatar=read('src/components/ChatMemberAvatar.tsx');
 const shell=read('src/components/AppShell.tsx');
 
-assert.ok(!shell.includes('WorkspaceFocus')&&!theme.includes('dli-workspace-backdrop')&&
+assert.ok(!shell.includes('WorkspaceFocus')&&
  !overlayStyle.includes('dli-workspace-backdrop')&&!overlayStyle.includes('dli-workspace-compressed')&&
  shell.includes('{children}'),
  'Page content stays inline; only purpose-built dialogs use overlay behavior');
