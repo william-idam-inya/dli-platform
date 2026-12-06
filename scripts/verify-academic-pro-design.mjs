@@ -23,7 +23,7 @@ for(const token of [
   "data-dli-density='compact'", "data-dli-motion='reduced'",
   '(prefers-reduced-motion:reduce)',
   '.unified-overview .module-card', '.learning-hub-tabs',
-  '.mobile-bottom-nav', '.dli-user-safety',
+  '.mobile-sidebar', '.dli-user-safety',
 ]){
  assert.ok(css.includes(token),'Missing Academic Pro design contract: '+token);
 }
