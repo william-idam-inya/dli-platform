@@ -4,10 +4,10 @@
 
 | Environment | Project reference | Health | Applied migrations | Latest relevant migration |
 |---|---|---|---:|---|
-| Development / QA | `pbepbcdkrdqnepvcwtyw` | `ACTIVE_HEALTHY` | 139 | Q87 correlate message attachment cleanup (`20261206015047_q87_correlate_message_attachment_cleanup_policy`) |
+| Development / QA | `pbepbcdkrdqnepvcwtyw` | `ACTIVE_HEALTHY` | 140 | Q88 scope class archive to linked offerings (`20261206144911_q88_scope_class_archive_to_group_offerings`) |
 | Production | `thoinmwqxmqxrnywjuxq` | `ACTIVE_HEALTHY` | 133 | Q82 class/course-outline files (`20261126140741_stage_q82_class_course_outline_files`); production also has Q81 dispatch API key |
 
-Timestamp differences are environment-specific; compare migration identities and actual schemas. Q83–Q87 exist on PR #130 and are applied only to the existing development/QA project; production remains through Q82. The repository has 138 SQL migration source files, including Q87. Development and production migration inventories differ; verify names and schemas rather than relying on counts alone.
+Timestamp differences are environment-specific; compare migration identities and actual schemas. Q83–Q88 exist on PR #130 and are applied only to the existing development/QA project; production remains through Q82. The repository has 139 SQL migration source files, including Q88. Development and production migration inventories differ; verify names and schemas rather than relying on counts alone.
 
 ## Table and policy evidence
 
@@ -18,7 +18,7 @@ Timestamp differences are environment-specific; compare migration identities and
 ## Key model areas
 
 - **Identity and access:** profiles, authorized users, role records and entitlement checks.
-- **Academic:** cohorts/programs, `course_offerings`, `student_enrolments`, `teaching_classes`, `teaching_class_members`, and `tutor_assignments`. The class-to-offering relationship remains a release blocker in issue #36.
+- **Academic:** cohorts/programs, `course_offerings`, `student_enrolments`, `teaching_classes`, `teaching_class_members`, and `tutor_assignments`. Q10 provides the one-to-one `teaching_classes.offering_id`; Q34 synchronizes new paid class memberships at publication. Q88 scopes archive revocation to offerings linked to the affected class group. Issue #36 remains open for authenticated behavior and cross-role RLS acceptance; no legacy membership backfill was performed.
 - **Learning:** lessons/resources, assignments/submissions, quizzes/submissions, attendance and course-outline files.
 - **Payments:** paid applications/entitlements, manual renewal/evidence/review, tutor pay terms and production payout-proof records. Admission is closed by default; no automation should be introduced.
 - **Search:** `platform_media_index` security-invoker view and Q64 pagination RPCs. Sensitive finance and identity-proof sources are intentionally omitted.

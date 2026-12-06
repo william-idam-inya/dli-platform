@@ -555,6 +555,10 @@
     {
       "file": "20261206015047_q87_correlate_message_attachment_cleanup_policy.sql",
       "gitBlobSha1": "240eeaf912e9ec5546aa9ef46fa06433ab896681"
+    },
+    {
+      "file": "20261206144911_q88_scope_class_archive_to_group_offerings.sql",
+      "gitBlobSha1": "9042e757eccf388e964fde6f4541647e317b6137"
     }
   ]
 }

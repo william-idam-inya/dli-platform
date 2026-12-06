@@ -1,8 +1,8 @@
 # DLI-ONLINE testing report
 
-## Q82 / Q87 QA candidate
+## Q82 / Q88 QA candidate
 
-Branch: `codex/q82-class-course-outlines`, continuing PR #130. Implementation commit `c6c458494511eee03e6fb6ee861daae37fccd47e` passed existing GitHub validation run #1968 and deployed to [the QA preview](https://fb921f50.dli-platform-qa.pages.dev). The branded sign-in page rendered. Q87 and the notification Edge Function update are QA only; production has not been deployed or migrated.
+Branch: `codex/q82-class-course-outlines`, continuing PR #130. Frontend commit `c6c458494511eee03e6fb6ee861daae37fccd47e` passed existing GitHub validation run #1968 and deployed to [the QA preview](https://fb921f50.dli-platform-qa.pages.dev). Q88 is a follow-up database migration applied only to the existing QA project; its new branch commit is awaiting hosted validation. The branded sign-in page rendered. Production has not been deployed or migrated.
 
 | Check | Result | Evidence and limit |
 |---|---|---|
@@ -19,8 +19,8 @@ Branch: `codex/q82-class-course-outlines`, continuing PR #130. Implementation co
 | `npm run check:q48-header-overlap` / `check:q49-mobile-overlays` | Passed | Compact title/profile/notification header, persistent ticker, responsive geometry, drawer focus and private-evidence overlays verified at source level. |
 | `npm run check:q50-prod-realtimekit` / `npm run check:q78-external-meetings` | Passed | No in-app media surface or outbound meeting-notification path; local attendee-visible Meet reminder remains read-only UI. |
 | `node scripts/verify-q65-compact-topbar.mjs` / `npm run check:q84-editorial-overhaul` / `npm run check:q76-gemini-quizzes` | Passed | Role themes, minimal header, Drive routing, paid/free visibility, broadcasts, reminder, retired in-app quiz UI, retained Q76 tables/RLS migration and removal of deprecated LMS UI are guarded. |
-| `npm run check:migration-integrity` | Passed in hosted workflow | The Q87 source file matches the pinned manifest. Integrity evidence does not prove production parity or restore readiness. |
-| Development/QA Supabase migration state | Passed | Q83–Q87 recorded on `pbepbcdkrdqnepvcwtyw`; Q86's privilege check and Q87's read-only policy read-back confirm the respective QA database changes. This does not establish production parity. |
+| `npm run check:migration-integrity` | Passed locally for Q88 candidate; hosted run pending | The Q88 source file matches the pinned manifest. Integrity evidence does not prove production parity or restore readiness. |
+| Development/QA Supabase migration state | Passed | Q83–Q88 recorded on `pbepbcdkrdqnepvcwtyw`; read-only function inspection confirms Q88 scopes archive revocation to class-linked offerings and retains the archive branch. No class or student rows were changed. This does not establish production parity. |
 | Scheduled notification dispatch | Passed in QA | Edge Function version 10 is active. Recent scheduled calls returned HTTP 200 after the missing-credentials no-op path; the current critical health check reports no findings. No manual function invocation was used. |
 
 ## QA visual review
