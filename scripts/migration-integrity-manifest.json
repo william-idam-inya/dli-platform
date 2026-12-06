@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "purpose": "Reviewed Git migration file hashes for the Q85 QA candidate. Manifest verification does NOT mean migrations have been applied in production or backups are recoverable; production database changes and public deployment remain gated.",
-  "verifiedDate": "2026-12-04",
+  "purpose": "Reviewed Git migration file hashes for the Q86 QA candidate. Manifest verification does NOT mean migrations have been applied in production or backups are recoverable; production database changes and public deployment remain gated.",
+  "verifiedDate": "2026-12-06",
   "verifiedDevelopmentProject": "pbepbcdkrdqnepvcwtyw",
   "entries": [
     {
@@ -547,6 +547,10 @@
     {
       "file": "20261204153300_q85_drive_visibility_paid_class_guard.sql",
       "gitBlobSha1": "4f165b6db877ff23214ae3a8657ce6120ae71397"
+    },
+    {
+      "file": "20261206011824_q86_retire_legacy_realtimekit_rpc.sql",
+      "gitBlobSha1": "725262299a97a24513238e211eb694dac2176a36"
     }
   ]
 }
