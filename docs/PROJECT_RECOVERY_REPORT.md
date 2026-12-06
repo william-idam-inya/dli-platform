@@ -5,7 +5,7 @@ Updated 2026-12-06 (Africa/Lagos) from the repository, GitHub, Supabase, Cloudfl
 ## 1. Current repository state
 
 - Repository: `william-idam-inya/dli-platform`; 1,875 reachable commits; 155 remote branches (156 remote refs including `origin/HEAD`); 124 pull requests examined across two pages.
-- Active continuation branch: `codex/q82-class-course-outlines`, continuing PR #130 at Q88 commit `65999545d93259dafa0b93f4dcb549236fbd189e`; frontend foundation commit `c6c458494511eee03e6fb6ee861daae37fccd47e` remains the deployed QA app build. Separate Q75 worktree at `40786cf` was not altered.
+- Active continuation branch: `codex/q82-class-course-outlines`, continuing PR #130. Q88 commit `65999545d93259dafa0b93f4dcb549236fbd189e` passed hosted run #1970; its release-note follow-up passed #1971. Frontend foundation commit `c6c458494511eee03e6fb6ee861daae37fccd47e` remains the QA app build. Separate Q75 worktree at `40786cf` was not altered.
 - Q82 is a large existing React/TypeScript/Vite application with Supabase and Cloudflare; no replatforming is warranted. See [architecture](ARCHITECTURE.md).
 
 ## 2. Recovered development history
