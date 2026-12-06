@@ -1,62 +1,52 @@
 #!/usr/bin/env node
-// Q28: offline fidelity and safety checks for the user-approved UI reference.
-// Does not authenticate, mutate production records, or generate sample KPIs.
+// Q28: offline checks for the approved unified workspace dashboard.
+// No authentication, production writes or generated sample counts.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const home=read('src/pages/DashboardPage.tsx');
-const dashboard=read('src/components/ReferenceDashboard.tsx');
-const artwork=read('src/components/ReferenceHeroArtwork.tsx');
-const css=read('src/components/ReferenceDashboard.css');
 const shell=read('src/components/AppShell.tsx');
-const shellCss=read('src/reference-shell.css');
-const classes=read('src/pages/ClassesWorkspacePage.tsx');
-const roles=read('src/data/roleNavigation.ts');
+const nav=read('src/data/navigation.ts');
+const app=read('src/App.tsx');
+const workspace=read('src/components/WorkspacePage.tsx');
+const curriculum=read('src/pages/CohortCurriculumPage.tsx');
+const setup=read('src/pages/AcademicSetupPage.tsx');
 const profile=read('src/pages/MemberProfilePage.tsx');
-const main=read('src/main.tsx');
-for (const token of [
-  "<ReferenceDashboard account={account}",'<ReferenceHeroArtwork role={',
-  'learningAreas.map(item=>','<DliDashboardAnnouncements/>',
-  'secondaryName','canAccessPath(account.role,heroPath,account.studentTier)',
-]) assert.ok(home.includes(token),'Keep live role-aware home and existing modules: '+token);
-for (const token of [
-  'STUDENT_LINKS','TUTOR_LINKS','ADMIN_LINKS','ASSISTANT_LINKS',
-  "canAccessPath(account.role,item.permission,account.studentTier)",
-  "from('teaching_classes')","eq('state','published')",
-  "from('audit_logs')","countRecords('dli_enrollment_requests'",
-  "countRecords('private_student_fees'","countRecords('dli_tutor_payout_proofs'",
-  "countRecords('learning_quiz_attempts'","countRecords('learning_submissions'",
-  'countRecords','ref-progress-ring','ref-kpi-grid',
-  'ref-session-join','No published classes yet','Count unavailable',
-  'studentTier','LearningProgress',
-]) assert.ok(dashboard.includes(token),'Reference design must remain data-backed: '+token);
-assert.doesNotMatch(dashboard,/(?:68%|248 total users|18 active classes|7 payment proofs|3 tutor payouts)/i,
-  'Mockup counts must never appear as real records');
-assert.doesNotMatch(dashboard,/SUPABASE_SERVICE_ROLE_KEY|SUPABASE_SECRET_KEY/);
-for (const token of [
-  'ref-hero-art','ref-gold','ref-blue','ref-shine'
-]) assert.ok(artwork.includes(token),'Hero artwork should be actual original vector art: '+token);
-for(const token of [
-  '.ref-shortcuts','.ref-shortcut','.ref-session','.ref-kpi-card',
-  '.ref-chart','.ref-progress-ring','.ref-existing-tools',
-  'max-width:680px','max-width:390px','min-width:681px',
-]) assert.ok(css.includes(token),'Responsive reference detail absent: '+token);
-for(const token of [
-  'dli-topbar-status-icon','dli-account-pill-copy',
-  'dli-sidebar-quick-actions','onSignOut','OfficialDliLogo',
-  'mobilePriorityPaths(account, allowedPaths)','aria-label="Quick mobile navigation"',
-]) assert.ok(shell.includes(token),'Branding/navigation must not regress: '+token);
-for(const token of ['.desktop-sidebar','.ref-mobile-avatar','.ref-course-banner','.ref-course-tabs',
-  'max-width:365px']) assert.ok(shellCss.includes(token),'Global shell fidelity missing: '+token);
-assert.ok(main.includes("import './reference-shell.css'"),'Global shell design must apply to all routes');
-assert.ok(classes.includes('ref-course-banner')&&classes.includes('<SubjectArtwork subject={group.first.subject_name}/>'),
- 'Class header must use actual subject names and vector illustrations');
-assert.ok(classes.includes('ref-course-tabs')&&classes.includes('classes-group-sessions'),
- 'Illustrated class overview must retain real subject session UI');
-assert.ok(roles.includes("student: ['/', '/classes', '/communications', '/profile']"),
- 'Student mobile bottom navigation should match approved reference');
-assert.ok(roles.includes("tutor: ['/', '/classes', '/communications', '/profile']"),
- 'Tutor mobile bottom navigation should match approved reference');
-assert.ok(profile.includes('<AppearancePreferences/>'),
- 'Real interactive appearance customization must remain accessible');
-console.log('Q28 reference dashboard fidelity and RLS data safety checks passed offline.');
+const css=read('src/editorial-platform.css');
+const baseCss=read('src/redesign.css');
+
+assert.ok(home.includes('dli-dashboard-grid')&&home.includes('Your workspace')&&
+  home.includes('Study resources')&&home.includes('communications?tab=broadcasts'),
+  'Overview should offer a small set of real class, resource and communication destinations');
+assert.ok(home.includes("canAccessPath(account.role,'/study',account.studentTier)")&&
+  home.includes('classAccess'),
+  'Dashboard resource links must follow existing role and student-tier scope');
+assert.doesNotMatch(home,/metrics\.map|redesign-kpis|68%|248 total users|18 active classes|DliDashboardAnnouncements/,
+  'Overview must not show redundant or invented metrics');
+assert.ok(nav.includes("path:'/academics'")&&nav.includes("path:'/timetable'")&&
+  nav.includes("path:'/people'")&&nav.includes("path:'/finance'"),
+  'Primary destinations should be unified workspaces');
+assert.equal((nav.match(/path:'\//g)||[]).length,7,'Primary navigation should contain seven workspaces');
+assert.ok(shell.includes('<GlobalSearch/>')&&
+ !shell.slice(shell.indexOf('<header className="redesign-topbar">'),shell.indexOf('<AnnouncementTicker/>')).includes('GlobalSearch')&&
+ !shell.includes('DliMessageBadge')&&
+  shell.includes('WorkspaceNotificationBell')&&shell.includes('redesign-page-title')&&
+  shell.includes('redesign-mobile-drawer'),
+  'Compact shell should keep only the page title, account and alerts with responsive navigation');
+assert.doesNotMatch(shell,/DliNoticeCenter|GuidedTour|FloatingMessenger|QuickMenu/,
+  'Retired announcements, tours and floating widgets must not be mounted');
+assert.ok(workspace.includes('canAccessPath(account.role,view.sourcePath,account.studentTier)'),
+  'Workspace tabs must enforce their original source permissions');
+assert.ok(app.includes("id:'classes',label:'Classes & Subjects'")&&
+  app.includes('content:<CohortCurriculumPage/>')&&app.includes('<Route path="/academics"'),
+  'Class, subject and course-outline management must remain connected in Academics');
+assert.ok(curriculum.includes('teaching sequence')&&
+  !/course outline|course_outline|pdf/i.test(curriculum),
+  'Academic curriculum should keep topic sequencing without an internal course-file uploader');
+assert.ok(setup.includes('submitSubject')&&setup.includes('These links are created automatically'),
+  'Academic setup should keep class-created subject links interconnected');
+assert.ok(profile.includes('<AppearancePreferences/>'),'Keep appearance settings accessible in Profile');
+assert.ok(css.includes('--rd-sidebar-width: 232px')&&css.includes('--rd-header-height: 62px')&&
+  css.includes('[data-theme="dark"]')&&baseCss.includes('data-label'),
+  'Apply the shared editorial shell, dark theme and mobile table labels');
+console.log('Q28 editorial dashboard, role-aware workspaces, Drive-based learning, connected academics and responsive shell verified offline.');

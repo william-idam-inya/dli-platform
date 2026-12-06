@@ -24,7 +24,8 @@ where c.setting_key='paid_enrolment_open';
 select b.id as bucket, b.public as is_public, count(o.id) as stored_objects
 from storage.buckets b left join storage.objects o on o.bucket_id=b.id
 where b.id in ('dli-chat-files','dli-enrolment-proofs','dli-lesson-files',
-               'dli-member-avatars','dli-payment-proofs')
+               'dli-member-avatars','dli-payment-proofs','dli-course-outlines',
+               'dli-quiz-results','dli-tutor-payout-proofs')
 group by b.id,b.public order by b.id;
 
 -- Missing prefix indexes for foreign keys; suggestions only.

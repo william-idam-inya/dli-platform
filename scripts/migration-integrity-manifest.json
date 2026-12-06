@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "purpose": "Reviewed Git migration file hashes for the Q19 unified candidate. Contains production baseline plus staged additive Q10/Q12/Q13/Q17/Q18 SQL. Manifest verification does NOT mean these new migrations have been applied in production; production DB migration and permission tests must precede public deployment.",
-  "verifiedDate": "2026-11-26",
+  "purpose": "Reviewed Git migration file hashes for the Q86 QA candidate. Manifest verification does NOT mean migrations have been applied in production or backups are recoverable; production database changes and public deployment remain gated.",
+  "verifiedDate": "2026-12-06",
   "verifiedDevelopmentProject": "pbepbcdkrdqnepvcwtyw",
   "entries": [
     {
@@ -535,6 +535,34 @@
     {
       "gitBlobSha1": "8f9488de2ae3e3e6ef61ae05b317a18455a5a91b",
       "file": "20261126135631_stage_q82_class_course_outline_files.sql"
+    },
+    {
+      "file": "20261204152915_stage_q83_external_meeting_manual_distribution.sql",
+      "gitBlobSha1": "642df96a7a2d73dbb4d67d1a5cb3a57229494f7f"
+    },
+    {
+      "file": "20261204152929_q84_editorial_drive_resources_and_urgent_broadcasts.sql",
+      "gitBlobSha1": "ec5285cabc5d33149ebe7d7833cd07f42594c601"
+    },
+    {
+      "file": "20261204153300_q85_drive_visibility_paid_class_guard.sql",
+      "gitBlobSha1": "4f165b6db877ff23214ae3a8657ce6120ae71397"
+    },
+    {
+      "file": "20261206011824_q86_retire_legacy_realtimekit_rpc.sql",
+      "gitBlobSha1": "725262299a97a24513238e211eb694dac2176a36"
+    },
+    {
+      "file": "20261206015047_q87_correlate_message_attachment_cleanup_policy.sql",
+      "gitBlobSha1": "240eeaf912e9ec5546aa9ef46fa06433ab896681"
+    },
+    {
+      "file": "20261206144911_q88_scope_class_archive_to_group_offerings.sql",
+      "gitBlobSha1": "9042e757eccf388e964fde6f4541647e317b6137"
+    },
+    {
+      "file": "20261206152336_q89_enforce_complete_cohort_timetable.sql",
+      "gitBlobSha1": "1e7660aaf03a7cc777303739407327773e3a6f47"
     }
   ]
 }

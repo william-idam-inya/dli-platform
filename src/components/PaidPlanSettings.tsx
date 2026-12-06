@@ -149,6 +149,18 @@ function validate(draft:Draft):{
 function ngn(value:number|null):string {
   return value===null?'Not specified':MONEY.format(value);
 }
+function teachingModelCopy(row:PlanRow):string {
+  if(row.id==='private_one_to_one'&&/two selected subjects/i.test(row.teaching_model)&&/six subjects/i.test(row.teaching_model)){
+    return 'One tutor teaches two selected subjects. Confirm whether this plan should cover two subjects or the wider six-subject programme before use.';
+  }
+  return row.teaching_model;
+}
+function ambiguityCopy(row:PlanRow):string|null {
+  if(row.id==='private_one_to_one'&&row.ambiguity&&/two selected subjects/i.test(row.ambiguity)&&/six subjects/i.test(row.ambiguity)){
+    return 'The wider programme refers to six subjects, while this private plan specifies two. Confirm the intended subject scope before use.';
+  }
+  return row.ambiguity;
+}
 function PlanCard({row,editor,loading}:{
   row:PlanRow;editor?:()=>void;loading:boolean;
 }){
@@ -162,7 +174,7 @@ function PlanCard({row,editor,loading}:{
       aria-label={'Edit '+row.name+' plan details and rates'}>
       <Pencil size={16} aria-hidden="true"/> Edit plan &amp; rates
     </button>}
-    <p className="source-plan-description">{row.teaching_model}</p>
+    <p className="source-plan-description">{teachingModelCopy(row)}</p>
     <div className="source-plan-fee">
       <span>Student monthly fee (editable internal plan)</span>
       <strong>{ngn(row.student_fee_monthly_ngn)}</strong>
@@ -179,7 +191,7 @@ function PlanCard({row,editor,loading}:{
       <div><dt>Tutor data allowance</dt><dd>{row.tutor_data_allowance_monthly_ngn===null
         ?'Not specified':ngn(row.tutor_data_allowance_monthly_ngn)+' per tutor/month'}</dd></div>
     </dl>
-    {row.ambiguity&&<p className="source-plan-ambiguity"><strong>Clarification:</strong> {row.ambiguity}</p>}
+    {ambiguityCopy(row)&&<p className="source-plan-ambiguity"><strong>Clarification:</strong> {ambiguityCopy(row)}</p>}
     </details>
     {row.updated_at&&<small className="paid-plan-meta">
       Revision {row.revision} · Last edited {new Date(row.updated_at).toLocaleDateString('en-NG')}

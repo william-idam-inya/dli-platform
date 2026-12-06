@@ -29,27 +29,28 @@ const routeRoles: Record<string, readonly DliRole[]> = {
   '/profile': DLI_ROLES,
   '/enrolment': ['student','owner','admin','assistant_admin'],
   '/payroll': ['owner','admin','assistant_admin','tutor'],
-  '/academics': ['owner', 'admin'],
+  '/academics': DLI_ROLES, // Unified workspace; each academic tab retains its own source permission.
   '/cohorts': ['owner', 'admin', 'assistant_admin'],
-  '/assignments': ['owner', 'admin'], // legacy route redirects to unified classes.
+  '/assignments': ['owner', 'admin'], // legacy route redirects to external Drive resources.
   '/classes': ['owner', 'admin', 'assistant_admin', 'tutor', 'student'],
   '/my-classes': ['tutor', 'student'],
   '/private-classes': ['owner', 'admin', 'assistant_admin', 'student', 'tutor'],
-  '/study': ['owner', 'admin', 'tutor', 'student'],
+  '/study': ['owner', 'admin', 'assistant_admin', 'tutor', 'student'],
   '/learning': ['owner', 'admin', 'tutor', 'student'],
   '/assessments': ['owner', 'admin', 'tutor', 'student'],
-  '/quizzes': ['owner', 'admin', 'tutor', 'student'],
   '/schedule': ['owner', 'admin', 'tutor', 'student'],
   '/attendance': ['owner', 'admin', 'tutor', 'student'],
   '/users': ['owner', 'admin'],
   '/people': DLI_ROLES,
   '/tutors': ['owner', 'admin', 'assistant_admin', 'tutor'],
-  '/finance': ['owner', 'admin', 'assistant_admin'],
+  '/finance': DLI_ROLES, // Student plan view is shared; staff-only tabs keep their source permission.
   '/finance/reviews': ['owner', 'admin', 'assistant_admin'],
   '/communications': DLI_ROLES, // Per-contact RLS restricts non-admin roles to three administrators.
   '/communications/reminders': ['owner', 'admin', 'assistant_admin', 'tutor'],
   '/announcements': DLI_ROLES,
   '/meetings': DLI_ROLES,
+  '/timetable': DLI_ROLES,
+  '/activity': ['owner','admin','assistant_admin'],
   '/reports': ['owner', 'admin', 'assistant_admin'],
   '/reports/audit': ['owner', 'admin'],
   '/settings': ['owner', 'admin', 'assistant_admin'],

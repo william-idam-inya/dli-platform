@@ -7,6 +7,7 @@ import { PasswordInput } from './PasswordInput';
 import { deploymentIdentity } from '../lib/deploymentIdentity';
 import OfficialDliLogo from '../components/OfficialDliLogo';
 import { isRecoveryEmailRateLimited, recoveryRateLimitMessage } from './recoveryRateLimit';
+import './AuthPages.css';
 
 function AuthLayout({ title, intro, children }: {
   title: string; intro: string; children: ReactNode;

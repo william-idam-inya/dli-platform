@@ -52,8 +52,3 @@
 @media(prefers-reduced-motion:reduce){
  .dli-modal-backdrop,.dli-modal-panel{animation:none!important}
 }
-
-/* Keep the floating inbox behind confirmation and reporting dialogs. */
-body:has(.dli-modal-backdrop) .dli-floating-chat-root{
- visibility:hidden!important;pointer-events:none!important;
-}

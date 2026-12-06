@@ -312,7 +312,7 @@ body .unified-overview .status-banner {margin-bottom:26px;}
 :root[data-dli-text='large'] .panel,
 :root[data-dli-text='large'] .module-card,
 :root[data-dli-text='large'] .mobile-sidebar {line-height:1.65;}
-:root[data-dli-text='large'] :is(.user-outline-button,.auth-feedback,.status-chip,.nav-section-toggle,.mobile-bottom-link) {
+:root[data-dli-text='large'] :is(.user-outline-button,.auth-feedback,.status-chip,.nav-section-toggle) {
   font-size:14px;
 }
 :root[data-dli-density='compact'] .module-card {min-height:123px;}
@@ -332,7 +332,6 @@ body .unified-overview .status-banner {margin-bottom:26px;}
   *,*::before,*::after {animation-duration:.01ms !important;transition-duration:.01ms !important;scroll-behavior:auto !important;}
 }
 @media (max-width:680px) {
-  .page-content { padding:20px 15px calc(95px + env(safe-area-inset-bottom)); }
   .panel {padding:16px;}
   .module-card {padding:16px;min-height:139px;}
   .module-card h3 {font-size:calc(14px * var(--dli-text-scale));}
@@ -349,8 +348,6 @@ body .unified-overview .status-banner {margin-bottom:26px;}
   body .unified-overview .welcome-row::after {opacity:.5;}
   .dli-role-actions {margin-top:14px;}
   .dli-hero-action {min-height:44px;}
-  .mobile-bottom-link {font-size:11px;}
-  .mobile-bottom-nav {padding-bottom:calc(7px + env(safe-area-inset-bottom));}
   .section-heading h2,.panel-heading h2 {font-size:19px;}
   .section-kicker {font-size:11px;}
   .user-caption {font-size:12px;}

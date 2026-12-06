@@ -75,13 +75,6 @@
  .topbar-actions>button[aria-label="Sign out"]{display:none;}
  .topbar-actions>.account-mini{display:none;}
  .topbar-actions .icon-button,.topbar-actions a{min-width:38px;min-height:38px;}
- .mobile-bottom-nav{
-  border-top:1px solid #d8e5f5;box-shadow:0 -5px 22px rgba(13,44,83,.08);
-  background:var(--surface);
- }
- .mobile-bottom-link{color:var(--muted);font-size:10px;}
- .mobile-bottom-link.active{background:var(--purple-soft);color:var(--purple-dark);}
- .mobile-bottom-link.active svg{stroke-width:2.4;}
  .mobile-sidebar .ref-sidebar-actions>a,
  .mobile-sidebar .ref-sidebar-actions>button{color:var(--text);}
  .page-content{padding-top:18px;}

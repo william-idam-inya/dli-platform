@@ -1,39 +1,29 @@
 #!/usr/bin/env node
-// Q48: source structure regression for the screenshot's colliding header.
-// This is not an authenticated DOM geometry test.
+// Source-level shell geometry contract; authenticated browser measurements remain separate.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const shell=read('src/components/AppShell.tsx');
-const css=read('src/q45-shell.css');
+const css=read('src/redesign.css')+'\n'+read('src/editorial-platform.css');
 const nav=read('src/data/navigation.ts');
-const between=(s,a,b)=>s.slice(s.indexOf(a),s.indexOf(b));
-assert.equal((shell.match(/<GlobalSearch\/>/g)||[]).length,1,'Global search mounted more than once');
-assert.equal((shell.match(/<QuickMenu\/>/g)||[]).length,1,'Quick menu duplicated');
-assert.equal((shell.match(/className="dli-primary-tabs"/g)||[]).length,1,'Primary tabs duplicated');
-assert.ok(shell.includes('<header className="topbar dli-grid-topbar">'),'Responsive grid header absent');
-const left=between(shell,'<div className="topbar-left">','<nav className="dli-primary-tabs"');
-assert.ok(!left.slice(0,left.indexOf('</div>')).includes('<GlobalSearch/>'),
- 'Search must not be nested in the brand slot');
-assert.ok(shell.includes('<div className="dli-topbar-search"><GlobalSearch/></div>'),
- 'Search needs a dedicated grid track');
-for(const token of [
- 'grid-template-areas:"brand search tabs actions"',
- 'grid-template-areas:"brand search actions" "tabs tabs tabs"',
- 'grid-template-areas:"brand actions" "search search"',
- 'grid-template-areas:"brand search actions"',
- '@media(min-width:1251px) and (max-width:1900px)',
- '@media(min-width:681px) and (max-width:1250px)',
- '@media(max-width:680px)',
- 'grid-area:brand','grid-area:search','grid-area:tabs','grid-area:actions',
- 'minmax(0,1fr)','overflow:hidden','text-overflow:ellipsis',
- 'position:fixed;top:65px;left:8px;right:8px',
-]){
- assert.ok(css.includes(token),'Q48 header structural guard missing '+token);
-}
-for(const route of ['/','/academics','/classes','/people','/finance']){
- assert.ok(shell.includes("path:'"+route+"'"),'Primary module lost: '+route);
-}
-assert.equal((nav.match(/label:\s*'Messages'/g)||[]).length,1,'Messaging duplicated');
-console.log('Q48 responsive header: separate layout slots, primary-tab row, laptop-search row and phone-safe search popover verified at source level.');
-console.log('A successful build alone does not prove actual authenticated overlap metrics at each viewport.');
+const search=read('src/components/SearchBarWithMediaScope.tsx');
+assert.equal((shell.match(/<GlobalSearch\/>/g)||[]).length,2,'Global search has desktop and mobile placements');
+assert.ok(shell.includes("{!mobileOpen&&<GlobalSearch/>}")&&
+ shell.includes('<div className="redesign-mobile-search"><GlobalSearch/></div>'),
+ 'Only one global search placement mounts at a time to avoid duplicate realtime subscriptions');
+assert.equal((shell.match(/<header className="redesign-topbar">/g)||[]).length,1,'One compact app header required');
+assert.ok(!shell.slice(shell.indexOf('<header className="redesign-topbar">'),shell.indexOf('<AnnouncementTicker/>')).includes('GlobalSearch'),
+ 'Global search stays outside the compact title/profile/notification header');
+assert.ok(search.includes('useId()')&&search.includes('id={queryId}')&&search.includes('id={scopeMenuId}')&&
+ search.includes('id={resultsId}'),'Each global search mount requires unique accessible ids');
+for(const token of ['redesign-page-title','redesign-profile-label','WorkspaceNotificationBell','AnnouncementTicker','ClassReminderBanner'])
+ assert.ok(shell.includes(token),'Compact header or shell alert is missing '+token);
+assert.ok(!shell.includes('redesign-search')&&!shell.includes('DliMessageBadge'),'Search and message shortcuts are not duplicated in the header');
+assert.ok(!shell.includes('dli-primary-tabs')&&!shell.includes('mobile-bottom-nav'),'Duplicate navigation bars removed');
+for(const token of ['height:var(--rd-header-height)','--rd-header-height:56px','--rd-sidebar-width:220px',
+ '@media(max-width:767px)','display:flex; justify-content:space-between',
+ 'position:sticky;top:0','text-overflow:ellipsis'])
+ assert.ok(css.includes(token),'Header/sidebar layout contract missing '+token);
+assert.equal((nav.match(/label:'Overview'/g)||[]).length,1,'Only one overview navigation destination');
+assert.ok(shell.includes('redesign-sidebar-search'),'Media scope dropdown belongs to the sidebar utility area');
+console.log('Q48 compact title/profile/notification header, persistent ticker, single navigation, and mobile geometry verified at source level.');

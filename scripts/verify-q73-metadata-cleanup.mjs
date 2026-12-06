@@ -2,7 +2,7 @@
 // Q73: remove visible technical/decorative metadata from all role dashboards.
 // Source regression only: no auth sessions, user data or production writes.
 import assert from 'node:assert/strict';
-import {readFileSync,readdirSync} from 'node:fs';
+import {readFileSync,readdirSync,existsSync} from 'node:fs';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const pages=readdirSync(new URL('../src/pages/',import.meta.url)).filter(p=>p.endsWith('.tsx'));
 for(const page of pages){
@@ -37,7 +37,8 @@ for(const token of ['.eyebrow','.section-kicker','.scope-count','.academic-avail
 }
 assert.ok(read('src/main.tsx').includes("import './global-page-header-cleanup.css'"),
  'Metadata fallback must apply globally');
-assert.ok(!read('src/pages/ModulePage.tsx').includes('className="module-status"')&&
- read('src/pages/ModulePage.tsx').includes('This module is not available yet.'),
- 'Unavailable module should be understandable without redundant badges');
+const routes=read('src/App.tsx');
+assert.ok(!existsSync(new URL('../src/pages/ModulePage.tsx',import.meta.url))&&
+ !routes.includes('ModulePage')&&routes.includes('<Route path="*" element={<NotFoundPage/>}/>'),
+ 'Generic placeholder modules must be removed in favor of explicit routes and the not-found page');
 console.log('Q73: all '+pages.length+' pages, role shell and Academics metadata removal verified; operational data and security paths preserved.');

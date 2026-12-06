@@ -1,7 +1,8 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 
 :root {
-  font-family: 'DM Sans', sans-serif;
+  --dli-font-sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family: var(--dli-font-sans);
   color: #27243a;
   background: #f6f5fb;
   font-synthesis: none;
@@ -42,7 +43,6 @@ button { cursor: pointer; }
 a { color: inherit; text-decoration: none; }
 button:focus-visible, a:focus-visible { outline: 3px solid rgba(117, 91, 215, .35); outline-offset: 2px; }
 
-.app-layout { min-height: 100vh; }
 .desktop-sidebar { position: fixed; inset: 0 auto 0 0; z-index: 20; width: 258px; background: var(--surface); border-right: 1px solid var(--border); }
 .sidebar-inner { height: 100%; display: flex; flex-direction: column; padding: 27px 17px 18px; }
 .brand { display: flex; align-items: center; gap: 11px; padding: 0 8px 25px; }
@@ -490,7 +490,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid rgba(117, 91, 215, .3
 .user-modal-actions button {min-height:44px;padding:10px 15px;}
 .user-modal-actions button:disabled {opacity:.45;cursor:not-allowed;}
 @media(max-width:680px){
-  .user-action-toast {left:16px;right:16px;bottom:calc(86px + env(safe-area-inset-bottom));width:auto;}
+  .user-action-toast {left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));width:auto;}
   .user-modal-backdrop {align-items:center;}
   .user-modal-panel {max-height:calc(100dvh - 40px);}
   .user-modal-actions button {flex:1 1 145px;}

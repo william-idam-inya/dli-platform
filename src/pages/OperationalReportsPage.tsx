@@ -9,8 +9,8 @@ import './OperationalReportsPage.css';
 
 type ReportId =
   | 'programmes' | 'courses' | 'cohorts' | 'course_offerings'
-  | 'tutor_assignments' | 'student_enrolments' | 'lessons'
-  | 'learning_assignments' | 'learning_quizzes' | 'class_sessions'
+  | 'tutor_assignments' | 'student_enrolments'
+  | 'learning_quizzes' | 'class_sessions'
   | 'finance_policy_proposals' | 'finance_proposal_reviews'
   | 'teaching_classes' | 'teaching_class_members' | 'private_student_fees' | 'private_payment_receipts';
 type ReportCategory = 'academic' | 'finance';
@@ -54,10 +54,6 @@ const ITEMS: ReportItem[] = [
     meaning:'Legacy tutor-to-course links (not unified weekly class roster)',active:true,icon:Users},
   {id:'student_enrolments',category:'academic',label:'Active enrolments',
     meaning:'Legacy course enrolments, not unique students',active:true,icon:Users},
-  {id:'lessons',category:'academic',label:'Published lessons',
-    meaning:'Lessons visible under the existing class access rules',published:true,icon:BookOpen},
-  {id:'learning_assignments',category:'academic',label:'Published assignments',
-    meaning:'Published tasks, not student responses',published:true,icon:ClipboardCheck},
   {id:'learning_quizzes',category:'academic',label:'Published quizzes',
     meaning:'Published assessment records, not attempts',published:true,icon:FileText},
   {id:'class_sessions',category:'academic',label:'Published class sessions',

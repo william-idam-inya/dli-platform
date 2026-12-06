@@ -84,6 +84,8 @@ sidebar copy have been removed.
 
 ## Route and navigation decisions
 
+> **Current UI update (2026-12-05):** The later Google Drive routing directive supersedes the original decision below to retain `/learning`, `/assessments` and `/quizzes` as in-app content/assessment modules. In-app assignment and quiz submission/review screens have been retired; legacy quiz routes send learners to Drive-backed study resources. Q76 tables, migrations and RLS remain intact, and no academic data was deleted. See the [current requirements register](MASTER_REQUIREMENTS.md) and [testing report](TESTING_REPORT.md) for implementation and acceptance status.
+
 | Previous route/module | Decision |
 | --- | --- |
 | `/my-classes` | Redirects to `/classes`; Student/Tutor use the same class workspace |
