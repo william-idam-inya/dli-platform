@@ -5,7 +5,7 @@ Updated 2026-12-06 (Africa/Lagos) from the repository, GitHub, Supabase, Cloudfl
 ## 1. Current repository state
 
 - Repository: `william-idam-inya/dli-platform`; 1,875 reachable commits; 155 remote branches (156 remote refs including `origin/HEAD`); 124 pull requests examined across two pages.
-- Active continuation branch: `codex/q82-class-course-outlines`, continuing PR #130. Q88 commit `65999545d93259dafa0b93f4dcb549236fbd189e` passed hosted run #1970; its release-note follow-up passed #1971. Q89 is applied to QA only; hosted verification is pending. Frontend foundation commit `c6c458494511eee03e6fb6ee861daae37fccd47e` remains the QA app build. Separate Q75 worktree at `40786cf` was not altered.
+- Active continuation branch: `codex/q82-class-course-outlines`, continuing PR #130. Q88 commit `65999545d93259dafa0b93f4dcb549236fbd189e` passed hosted run #1970; its release-note follow-up passed #1971. Q89 is applied to QA only; hosted no-deploy validation run #1973 passed for commit `04ad228`. Frontend foundation commit `c6c458494511eee03e6fb6ee861daae37fccd47e` remains the QA app build. Separate Q75 worktree at `40786cf` was not altered.
 - Q82 is a large existing React/TypeScript/Vite application with Supabase and Cloudflare; no replatforming is warranted. See [architecture](ARCHITECTURE.md).
 
 ## 2. Recovered development history
@@ -16,7 +16,7 @@ Updated 2026-12-06 (Africa/Lagos) from the repository, GitHub, Supabase, Cloudfl
 
 ## 3. Most recent unfinished instruction
 
-The recovery requirement remains to release only after safe production gates. PR #130 remains open; Q83–Q89 and the notification function update are applied only to the existing development/QA project. Q86 revokes API access to retained legacy RealtimeKit functions without deleting them or related data. Q87 corrects the attachment cleanup policy; Q88 scopes class archive revocation to the linked offerings of that class group; Q89 enforces complete timetable coverage in the protected save RPC. The Q88 follow-up passed no-deploy validation run #1970; Q89 hosted validation is pending. The QA notification cron returns HTTP 200. The required complete database/Auth/schema/migration-history backup and independent isolated restore were not completed, so production deployment did not proceed. Q75’s exact tutor-pay unit/timing and actual class/content setup also remain unresolved by the owner’s recorded instructions.
+The recovery requirement remains to release only after safe production gates. PR #130 remains open; Q83–Q89 and the notification function update are applied only to the existing development/QA project. Q86 revokes API access to retained legacy RealtimeKit functions without deleting them or related data. Q87 corrects the attachment cleanup policy; Q88 scopes class archive revocation to the linked offerings of that class group; Q89 enforces complete timetable coverage in the protected save RPC. The Q88 follow-up passed no-deploy validation run #1970 and Q89 passed run #1973. The QA notification cron returns HTTP 200. The required complete database/Auth/schema/migration-history backup and independent isolated restore were not completed, so production deployment did not proceed. Q75’s exact tutor-pay unit/timing and actual class/content setup also remain unresolved by the owner’s recorded instructions.
 
 ## 4. Completed and verified features
 

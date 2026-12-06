@@ -11,7 +11,7 @@ Last checked: 2026-12-06 (Africa/Lagos).
 
 ## Current release candidate
 
-- PR #130 remains open. Q88 implementation commit `65999545d93259dafa0b93f4dcb549236fbd189e` passed hosted run #1970; the release-note follow-up passed run #1971. Q89 is applied only to QA and its current hosted check is pending. The frontend foundation commit `c6c4584` is available at QA preview `https://fb921f50.dli-platform-qa.pages.dev`, and its sign-in page rendered. Q88/Q89 change QA database functions only.
+- PR #130 remains open. Q88 implementation commit `65999545d93259dafa0b93f4dcb549236fbd189e` passed hosted run #1970; the release-note follow-up passed run #1971. Q89 is applied only to QA and passed hosted no-deploy validation run #1973 for `04ad228`. The frontend foundation commit `c6c4584` is available at QA preview `https://fb921f50.dli-platform-qa.pages.dev`, and its sign-in page rendered. Q88/Q89 change QA database functions only.
 - Q83–Q89 and the changed `send-call-push` Edge Function are applied only to the existing development/QA project. Q87's corrected deletion policy, Q88's class-group-scoped archive function, and Q89's complete timetable guards were read back from QA. Production still has the original uncorrelated policy. QA function version 10 is active and recent scheduled cron calls return HTTP 200. Authenticated role dashboards remain unverified because QA sign-in credentials are unavailable. Cloudflare confirms production's active `main` deployment remains commit `3516fbd`; production Supabase is unchanged.
 - Merging PR #130 triggers production Pages, while the database/Edge Function rollout remains a separate production release risk.
 
