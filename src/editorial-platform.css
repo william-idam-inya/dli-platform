@@ -104,6 +104,7 @@
 .dli-redesign .workspace-page-header { min-height:0; margin:0 0 13px; }
 .dli-redesign .workspace-page-header h1 { display:none; }
 .dli-redesign .workspace-page-header p { max-width:760px; margin:0; color:var(--rd-muted); font-size:13px; }
+.dli-redesign .dli-member-detail > .module-page-hero { display:none; }
 .dli-redesign .workspace-underline-tabs { min-height:42px; margin-bottom:25px; gap:25px; border-color:var(--rd-border); }
 .dli-redesign .workspace-underline-tab { font-size:13px; }
 .dli-redesign .workspace-underline-tab.active::after { height:2px; border-radius:2px; }

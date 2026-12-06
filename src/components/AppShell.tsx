@@ -89,9 +89,10 @@ export default function AppShell({children}:{children:ReactNode}){
  async function toggleTheme(){if(themeBusy)return;const next=!dark;setDark(next);setThemeBusy(true);setThemeWarning(null);const result=await updatePreferredTheme(next?'dark':'light');if(!result.ok)setThemeWarning(result.warning??'Theme changed on this device but could not be saved.');setThemeBusy(false);}
  const activeItem=navigationItems.find(item=>item.path===location.pathname)||navigationItems.find(item=>item.path!=='/'&&location.pathname.startsWith(item.path));
  const tabName=new URLSearchParams(location.search).get('tab');
- const tabLabels:Record<string,string>={students:'Students',staff:'Tutors & Staff',invites:'Invites',classes:'Classes & Subjects',setup:'Academic Setup',weekly:'Weekly Schedule',meet:'Google Meet',overview:'Overview',plans:'Student Plans',payroll:'Tutor Payroll',approvals:'Approvals',messages:'Messages',broadcasts:'Broadcasts',support:'Feedback & Support',reports:'Reports',changes:'Change History'};
- const routeTitles:Record<string,string>={'/profile':'My Profile','/settings':'Settings','/study':'Study resources','/change-password':'Change password'};
- const pageTitle=tabName?(tabLabels[tabName]??activeItem?.label):(activeItem?.label??routeTitles[location.pathname]??'Overview');
+ const tabLabels:Record<string,string>={students:'Students',staff:'Tutors & Staff',invites:'Invites',classes:'Classes & Subjects',setup:'Academic Setup',weekly:'Weekly Schedule',meet:'Google Meet',overview:'Overview',plans:'Student Plans',payroll:'Tutor Payroll',approvals:'Approvals',messages:'Messages',broadcasts:'Broadcasts',support:'Feedback & Support',reports:'Reports',changes:'Change History',attendance:'Attendance'};
+ const routeTitles:Record<string,string>={'/profile':'My Profile','/settings':'Settings','/study':'Study resources','/change-password':'Change password','/members/:userId':'Member profile'};
+ const routeTitle=routeTitles[location.pathname]??(location.pathname.startsWith('/members/')?routeTitles['/members/:userId']:undefined);
+ const pageTitle=(tabName?(tabLabels[tabName]??activeItem?.label):activeItem?.label)??routeTitle??'Not found';
  const theme=account?.role==='student'?(account.studentTier==='paid'?'paid-student':'free-student'):
   account?.role==='owner'?'founder':account?.role==='assistant_admin'?'assistant-admin':account?.role??'guest';
  const openDrawer=(button:HTMLButtonElement)=>{triggerRef.current=button;setMobileOpen(true);};
