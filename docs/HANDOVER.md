@@ -19,7 +19,8 @@ Updated 2026-12-06 (Africa/Lagos).
 - Production Supabase reports zero critical issues and two security warnings: leaked-password protection is disabled, and authenticated users can execute the user-scoped push-subscription SECURITY DEFINER function. Details and remediation links are in [deployment status](DEPLOYMENT_STATUS.md).
 - Live Founder, Assistant Admin, Tutor, Free Student, and Paid Student acceptance remains incomplete because approved role identities were unavailable. Issue #36 tracks authenticated academic and cross-role acceptance. The source role matrix passed but does not establish live RLS behavior.
 - Full route-by-route desktop/tablet/mobile accessibility review and owner-managed live class operations remain unverified. See [testing report](TESTING_REPORT.md).
-- The release docs are being updated on `main` to preserve the final production state and evidence.
+- The release documents are recorded on `main`; the latest docs-only Cloudflare Pages deployment succeeded.
+- The disposable local Supabase restore stack and its data volumes were stopped and removed. Generated SQL export and log artifacts remain in the Windows Temp workspace because automatic review rejected deleting that directory.
 
 ## Change record
 
