@@ -51,7 +51,7 @@
     {
       "id": "private_one_to_one",
       "name": "Completely Private – One Student to One Tutor",
-      "teachingModel": "One tutor teaches two selected subjects; the document's introductory sentence separately says six subjects.",
+      "teachingModel": "One tutor teaches two selected subjects; confirm whether this plan covers two subjects or the wider six-subject programme before use.",
       "studentCount": 1,
       "tutors": 1,
       "subjectsInTeachingMode": 2,
@@ -62,7 +62,7 @@
       "tutorPaymentMonthlyNgn": 25000,
       "tutorDataAllowanceMonthlyNgn": null,
       "rateLabel": "Private 1-on-1 Rate",
-      "ambiguity": "The introduction says six subjects, while the teaching mode says two selected subjects. This has not been resolved.",
+      "ambiguity": "The source is inconsistent: its overview mentions six subjects, while the private-plan details specify two selected subjects. Confirm the intended scope before using this plan.",
       "originalSchedulingWording": "Each subject 2 hours per day in two days."
     }
   ]

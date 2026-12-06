@@ -57,7 +57,12 @@ export default function TutorPayoutWorkflow({
           .order('submitted_at',{ascending:false}).limit(300)
       ]);
       if(bankRows.error||payoutRows.error){
-        setError('The secure payout records could not be loaded. Refresh your session.');return;
+        const errors=[bankRows.error,payoutRows.error];
+        const missingSchema=errors.some(error=>error?.code==='PGRST205'||error?.code==='42P01');
+        setError(missingSchema
+          ?'Secure payout records are not available in this workspace yet. Contact an administrator.'
+          :'Unable to load secure payout records. Try again or contact an administrator if this continues.');
+        return;
       }
       setBanks((bankRows.data??[]) as Bank[]);
       setProofs((payoutRows.data??[]) as Payout[]);
