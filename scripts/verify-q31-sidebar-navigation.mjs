@@ -6,6 +6,7 @@ const shell=read('src/components/AppShell.tsx');
 const nav=read('src/data/navigation.ts');
 const app=read('src/App.tsx');
 const css=read('src/redesign.css');
+const editorial=read('src/editorial-platform.css');
 const main=read('src/main.tsx');
 const labels=[...nav.matchAll(/label:'([^']+)'/g)].map(match=>match[1]);
 for(const label of ['Overview','People','Academics','Timetable','Finance','Messages & Support','Activity Log'])
@@ -29,10 +30,13 @@ for(const token of [
  'path="/communications/reminders" element={<Navigate to="/communications?tab=messages"',
  'path="/users" element={<AllowedArea path="/users"><Navigate to="/people?tab=staff"',
 ])assert.ok(app.includes(token),'Legacy redirect or permission guard missing: '+token);
-for(const token of ['--rd-canvas:#F8FAFC','--rd-canvas:#0B0F19','--rd-sidebar-width:220px',
- '--rd-header-height:56px','grid-template-columns:repeat(4,minmax(0,1fr))',
- 'grid-template-columns:repeat(2,minmax(0,1fr))','table tbody tr','flex-wrap:wrap'])
+for(const token of ['--rd-canvas:#F8FAFC','--rd-canvas:#0B0F19',
+ 'table tbody tr','flex-wrap:wrap'])
  assert.ok(css.includes(token),'Visual system requirement missing: '+token);
+for(const token of ['--rd-sidebar-width: 232px;','--rd-header-height: 62px;',
+ 'grid-template-columns:repeat(2,minmax(0,1fr))',
+ '.dli-dashboard-grid { grid-template-columns:1fr;'])
+ assert.ok(editorial.includes(token),'Editorial workspace layout requirement missing: '+token);
 assert.ok(main.includes("import './redesign.css'")&&main.includes("import './editorial-platform.css'"),'The shared visual system is not loaded');
 assert.ok(shell.includes('redesign-sidebar-search'),'The global search is housed with sidebar navigation');
 console.log('Unified workspace navigation, safe legacy routes, compact dashboards, light/dark tokens and responsive cards verified.');
