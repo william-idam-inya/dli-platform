@@ -100,7 +100,7 @@ export default function AppShell({children}:{children:ReactNode}){
  return <div className={'app-layout dli-redesign'+(collapsed?' dli-sidebar-collapsed':'')}
    data-dli-role={account?.role??'guest'} data-dli-theme={theme}>
   <div className={'redesign-sidebar-search'+(collapsed?' is-collapsed':'')}>
-   <GlobalSearch/>
+   {!mobileOpen&&<GlobalSearch/>}
   </div>
   <aside id="dli-desktop-sidebar" className="desktop-sidebar">
    <div className="redesign-sidebar-brand"><Link to="/" aria-label="DLI Platform home"><OfficialDliLogo decorative/><span>DLI Platform</span></Link></div>

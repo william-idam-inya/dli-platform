@@ -7,12 +7,15 @@ const shell=read('src/components/AppShell.tsx');
 const css=read('src/redesign.css')+'\n'+read('src/editorial-platform.css');
 const nav=read('src/data/navigation.ts');
 const search=read('src/components/SearchBarWithMediaScope.tsx');
-assert.equal((shell.match(/<GlobalSearch\/>/g)||[]).length,2,'Global search is available in desktop and mobile sidebar layouts');
+assert.equal((shell.match(/<GlobalSearch\/>/g)||[]).length,2,'Global search has desktop and mobile placements');
+assert.ok(shell.includes("{!mobileOpen&&<GlobalSearch/>}")&&
+ shell.includes('<div className="redesign-mobile-search"><GlobalSearch/></div>'),
+ 'Only one global search placement mounts at a time to avoid duplicate realtime subscriptions');
 assert.equal((shell.match(/<header className="redesign-topbar">/g)||[]).length,1,'One compact app header required');
 assert.ok(!shell.slice(shell.indexOf('<header className="redesign-topbar">'),shell.indexOf('<AnnouncementTicker/>')).includes('GlobalSearch'),
  'Global search stays outside the compact title/profile/notification header');
 assert.ok(search.includes('useId()')&&search.includes('id={queryId}')&&search.includes('id={scopeMenuId}')&&
- search.includes('id={resultsId}'),'Desktop and mobile search instances require unique accessible ids');
+ search.includes('id={resultsId}'),'Each global search mount requires unique accessible ids');
 for(const token of ['redesign-page-title','redesign-profile-label','WorkspaceNotificationBell','AnnouncementTicker','ClassReminderBanner'])
  assert.ok(shell.includes(token),'Compact header or shell alert is missing '+token);
 assert.ok(!shell.includes('redesign-search')&&!shell.includes('DliMessageBadge'),'Search and message shortcuts are not duplicated in the header');
