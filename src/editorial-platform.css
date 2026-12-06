@@ -23,7 +23,7 @@
   background: var(--rd-canvas);
   color: var(--rd-text);
   font-size: 14px;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--dli-font-sans);
 }
 .dli-redesign[data-dli-theme="free-student"] { --rd-canvas:#f7f4ec; --rd-brand:#456744; --role-tint:#ede9d9; }
 .dli-redesign[data-dli-theme="paid-student"] { --rd-canvas:#eff5fb; --rd-brand:#245a93; --role-tint:#e1ebf7; }
@@ -100,7 +100,7 @@
 .dli-redesign .redesign-notification-wrap .redesign-icon-button { width:38px; height:38px; border:1px solid transparent; }
 .dli-redesign .redesign-notification-wrap .redesign-icon-button:hover { border-color:var(--rd-border); }
 .dli-redesign .page-content { max-width:1440px; padding:clamp(22px,3vw,42px) clamp(18px,4vw,54px) 56px; }
-.dli-redesign .unified-workspace-page,.dli-redesign .redesign-dashboard { max-width:1180px; }
+.dli-redesign .unified-workspace-page { max-width:1180px; }
 .dli-redesign .workspace-page-header { min-height:0; margin:0 0 13px; }
 .dli-redesign .workspace-page-header h1 { display:none; }
 .dli-redesign .workspace-page-header p { max-width:760px; margin:0; color:var(--rd-muted); font-size:13px; }
@@ -244,7 +244,7 @@
 @media(max-width:767px) {
  .dli-redesign { --rd-header-height:56px; }
  .dli-redesign .main-area,.dli-redesign.dli-sidebar-collapsed .main-area { margin-left:0; }
- .dli-redesign .desktop-sidebar,.dli-redesign .redesign-collapse { display:none!important; }
+ .dli-redesign .desktop-sidebar { display:none!important; }
  .dli-redesign .redesign-topbar { height:56px; padding:0 12px; gap:7px; }
  .dli-redesign .redesign-topbar-left { gap:7px; }
  .dli-redesign .redesign-mobile-menu { width:34px; height:34px; display:inline-flex; flex:0 0 34px; align-items:center; justify-content:center; border-radius:8px; }

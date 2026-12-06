@@ -83,8 +83,6 @@
   .dli-media-search .dli-media-query-icon{display:none}
 }
 @media(max-width:680px){
-  .app-layout .dli-grid-topbar .dli-topbar-search>.dli-media-search{
-    max-width:none;width:100%;min-width:0}
   .dli-media-search input.dli-media-query{font-size:11px}
   .dli-media-search input.dli-media-query::placeholder{font-size:11px}
   .dli-media-scope-name{max-width:72px}
