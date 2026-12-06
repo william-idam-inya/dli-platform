@@ -14,7 +14,7 @@ assert.ok(main.includes("import './redesign.css'"),'Redesign stylesheet must loa
 for(const token of ['role="dialog"','aria-modal="true"','closeRef.current?.focus()',
  'event.key===\'Escape\'','event.key!==\'Tab\'','document.body.style.overflow=\'hidden\'',
  'triggerRef.current?.focus()'])assert.ok(shell.includes(token),'Accessible mobile drawer missing '+token);
-for(const token of ['@media(max-width:767px)','grid-template-columns:auto minmax(80px,1fr) auto',
+for(const token of ['@media(max-width:767px)','display:flex; justify-content:space-between;',
  '.mobile-backdrop','.redesign-mobile-drawer','overflow:visible',
  'table tbody tr{','flex-wrap:wrap'])assert.ok(css.includes(token),'Mobile layout safeguard missing '+token);
 assert.ok(!shell.includes('CallProvider')&&!shell.includes('dli-primary-tabs'),'Retired call and duplicate nav shells');
