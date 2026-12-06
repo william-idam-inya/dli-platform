@@ -161,7 +161,7 @@ export default function AttendancePage(){
     {error&&<p className="auth-feedback error" role="alert">{error}</p>}
     {notice&&<p className="auth-feedback success" role="status">{notice}</p>}
     <div className="academic-summary">
-      <div><GraduationCap size={18}/><strong>{availableOfferings.length}</strong><span>Accessible classes</span></div>
+      <div><GraduationCap size={18}/><strong>{availableOfferings.length}</strong><span>Accessible course offerings</span></div>
       <div><CalendarClock size={18}/><strong>{classSessions.length}</strong><span>Class sessions</span></div>
       <div><UserCheck size={18}/><strong>{presentCount}</strong><span>Recorded present</span></div>
       <div><UserX size={18}/><strong>{absentCount}</strong><span>Recorded absent</span></div>
@@ -172,13 +172,13 @@ export default function AttendancePage(){
         onClick={()=>{void refresh();}}><RefreshCw size={15}/> Refresh</button>
     </div>
     <section className="panel attendance-selectors">
-      <label htmlFor="f2-class">Choose an accessible class</label>
+      <label htmlFor="f2-class">Choose an accessible course offering</label>
       <select id="f2-class" value={offering}
         onChange={e=>{setSelectedOffering(e.target.value);setSelectedSession('');setPending({});}}>
         {availableOfferings.map(o=><option key={o.id} value={o.id}>{offeringName(o)}</option>)}
       </select>
       {!availableOfferings.length&&<p className="academic-empty">
-        {canEdit?<>No active class offering yet. Create one under
+        {canEdit?<>No active course offering yet. Create one under
           <Link to="/cohorts"> Cohorts &amp; topics</Link> first.</>
         :'You are not actively enrolled in a class offering.'}
       </p>}
