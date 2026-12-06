@@ -490,7 +490,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid rgba(117, 91, 215, .3
 .user-modal-actions button {min-height:44px;padding:10px 15px;}
 .user-modal-actions button:disabled {opacity:.45;cursor:not-allowed;}
 @media(max-width:680px){
-  .user-action-toast {left:16px;right:16px;bottom:calc(86px + env(safe-area-inset-bottom));width:auto;}
+  .user-action-toast {left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));width:auto;}
   .user-modal-backdrop {align-items:center;}
   .user-modal-panel {max-height:calc(100dvh - 40px);}
   .user-modal-actions button {flex:1 1 145px;}

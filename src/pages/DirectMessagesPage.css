@@ -400,7 +400,7 @@
  .dli-telegram-sidebar-header{margin-bottom:8px}
  .dli-telegram-new-message{display:none}
  .dli-telegram-mobile-compose{position:sticky;display:grid;place-items:center;margin:15px 10px 5px auto;
-  right:15px;bottom:calc(75px + env(safe-area-inset-bottom));z-index:6;
+  right:15px;bottom:env(safe-area-inset-bottom);z-index:6;
   width:56px;height:56px;border:0;border-radius:50%;background:var(--purple);color:white;
   box-shadow:0 8px 25px rgba(0,0,0,.23);cursor:pointer}
  .dli-direct-sidebar{display:flex;flex-direction:column;min-height:56vh}

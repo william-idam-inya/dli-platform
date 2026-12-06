@@ -332,7 +332,6 @@ body .unified-overview .status-banner {margin-bottom:26px;}
   *,*::before,*::after {animation-duration:.01ms !important;transition-duration:.01ms !important;scroll-behavior:auto !important;}
 }
 @media (max-width:680px) {
-  .page-content { padding:20px 15px calc(95px + env(safe-area-inset-bottom)); }
   .panel {padding:16px;}
   .module-card {padding:16px;min-height:139px;}
   .module-card h3 {font-size:calc(14px * var(--dli-text-scale));}

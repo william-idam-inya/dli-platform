@@ -99,6 +99,7 @@ button, a, summary, select { touch-action: manipulation; }
 @media (max-width: 680px) {
   .page-content {
     padding-left: var(--dli-space-4); padding-right: var(--dli-space-4);
+    padding-bottom: max(var(--dli-space-4), env(safe-area-inset-bottom));
   }
   .mobile-menu, .topbar-actions .icon-button { min-width: var(--dli-tap-size); min-height: var(--dli-tap-size); }
   .topbar { padding: 0 12px; }
