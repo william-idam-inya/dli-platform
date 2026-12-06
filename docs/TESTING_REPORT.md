@@ -2,17 +2,17 @@
 
 ## Q82 / Q89 QA candidate
 
-Branch: `codex/q82-class-course-outlines`, continuing PR #130. Frontend commit `c6c458494511eee03e6fb6ee861daae37fccd47e` passed existing GitHub validation run #1968 and deployed to [the QA preview](https://fb921f50.dli-platform-qa.pages.dev). Q88 follow-up commit `65999545d93259dafa0b93f4dcb549236fbd189e` passed GitHub no-deploy validation run #1970. Q89 is applied only to the existing QA project; hosted no-deploy validation run #1973 passed for commit `04ad228bffeef51c71062b81c3859ca67c9a9289`. The branded sign-in page rendered. Production has not been deployed or migrated.
+Branch: `codex/q82-class-course-outlines`, continuing PR #130. Frontend commit `c6c458494511eee03e6fb6ee861daae37fccd47e` passed existing GitHub validation run #1968. Q88 follow-up commit `65999545d93259dafa0b93f4dcb549236fbd189e` passed run #1970. Q89 is applied only to the existing QA project; hosted no-deploy validation run #1973 passed for commit `04ad228bffeef51c71062b81c3859ca67c9a9289`. The latest workspace cleanup commit `06484d183850009ce5dec8723e8945a8ba3df82d` passed hosted validation run #1979 and deployed to [the latest QA preview](https://f1f5dfdf.dli-platform-qa.pages.dev). Production has not been deployed or migrated.
 
 | Check | Result | Evidence and limit |
 |---|---|---|
-| `npm run build` | Passed in existing hosted workflow | Run #1968 installed locked dependencies, ran TypeScript, built and scanned the browser bundle, and completed configured source guards. No new project or separate local test suite was created or run for this update. |
+| `npm run build` | Passed in existing hosted workflow | Run #1979 installed locked dependencies, ran TypeScript, built and scanned the browser bundle, and completed configured source guards for commit `06484d1`. No new project or separate local test suite was created or run for this update. |
 | Q82 dialog guard and UI regression checks | Passed | `check:q82-confirmation-dialogs`, `check:q84-editorial-overhaul`, `check:q33-unified-classes`, `check:q39-messages-mobile`, `check:q48-header-overlap`, `check:q49-mobile-overlays`, `check:calling-disabled` and `check:q25-operational-hardening` passed. |
-| GitHub `TypeScript, source guards and browser bundle` | Passed | Hosted validation run #1968 passed for `c6c4584`, including migration-integrity, TypeScript, Vite build, artifact checks and the production-release blocking gate. |
-| Cloudflare Pages `dli-platform-qa` | Passed | The implementation commit is available at `fb921f50.dli-platform-qa.pages.dev`; the public sign-in screen rendered. |
+| GitHub `TypeScript, source guards and browser bundle` | Passed | Hosted validation run #1979 passed for `06484d1`, including migration-integrity, TypeScript, Vite build, artifact checks and the production-release blocking gate. |
+| Cloudflare Pages `dli-platform-qa` | Passed | Commit `06484d1` is available at `f1f5dfdf.dli-platform-qa.pages.dev`; the public sign-in screen rendered. |
 | Q25 operational hardening guard | Passed | Updated the stale assertion to verify the current direct-click browser permission handler and the explicit no-offline-background-service disclosure. The guard and the complete hosted workflow now pass. |
 | `npm run check:role-matrix` | Passed | 26 role cases and 27 guarded routes. This is a source-level matrix, not live RLS impersonation. |
-| `npm run check:q31-sidebar-navigation` | Passed | One canonical sidebar; no duplicate header search/message shortcuts; old route redirects retained. |
+| `npm run check:q31-sidebar-navigation` | Passed | One canonical sidebar; the guard reads the active two-column editorial dashboard and one-column mobile layout; no duplicate header search/message shortcuts; old route redirects retained. |
 | `node scripts/verify-q35-global-focus-roles-realtime.mjs` | Passed | Role, learning/finance safeguards, and retired conferencing route checks. |
 | Workspace-flow regression guards | Passed | `verify-q15-production-ui`, Q35, Q36, Q37, Q42, Q44, Q46, Q71 and Q72 now assert one shared shell, inline page sections, responsive sidebar behavior, preserved dialogs and Google Meet routing. Q54 archive guard confirms historical call migrations remain pinned while retired calling UI stays absent. |
 | `npm run check:q38-classes-mobile` / `check:q39-messages-mobile` | Passed | Existing class and direct-message mobile source contracts remain satisfied. |
@@ -25,7 +25,7 @@ Branch: `codex/q82-class-course-outlines`, continuing PR #130. Frontend commit `
 
 ## QA visual review
 
-The `c631689` preview rendered the branded sign-in page at desktop size and at a 390 × 844 mobile viewport; the mobile document and body widths both measured 390px, with no horizontal overflow. The exact `c6c4584` preview also rendered the sign-in page. An aggregate-only check of development/QA found one active linked Owner, Admin, Tutor and Student account; no Assistant Admin account or paid entitlement; and zero teaching classes, memberships, Drive links, broadcasts or external Meet records. No QA credentials were available, and none were entered. This confirms QA delivery and the public sign-in surface only, not authenticated role dashboards or populated workflows. Production remains unchanged.
+The `c631689` preview rendered the branded sign-in page at desktop size and at a 390 × 844 mobile viewport; the mobile document and body widths both measured 390px, with no horizontal overflow. The latest `06484d1` preview also renders the sign-in page. An aggregate-only check of development/QA found one active linked Owner, Admin, Tutor and Student account; no Assistant Admin account or paid entitlement; and zero teaching classes, memberships, Drive links, broadcasts or external Meet records. No QA credentials were available, and none were entered. This confirms QA delivery and the public sign-in surface only, not authenticated role dashboards or populated workflows. Production remains unchanged.
 
 ## Not verified
 
