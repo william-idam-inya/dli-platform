@@ -8,6 +8,8 @@ Last checked: 2026-12-06 (Africa/Lagos).
 - Production URL: https://dli-platform-prod.pages.dev
 - Q82 release PR #130 was merged to `main` as commit `f9912426037df179b9535325f65684449988f902`.
 - Cloudflare Pages published deployment `ddc10ab9-3da8-4fb9-b3ed-78ae12f7a144` successfully from that commit. The production `/academics` route returned HTTP 200.
+- A production copy correction changed Timetable and Attendance counts from “classes” to “course offerings.” Follow-up commit `d28353d1c10816c9a02b57f74a9cc650e9f96859` deployed successfully as `e915eb5a-04bc-42de-a303-3ff0300fb032`; Cloudflare build and deploy stages both succeeded.
+- The authenticated Admin workspace was opened on People, Academics, Timetable, Finance, Messages & Support, Activity Log, and Study resources. This was a desktop review of the Admin session, not full accessibility or cross-role acceptance.
 - Production Supabase project `thoinmwqxmqxrnywjuxq` now records 140 migrations through Q89. Q83–Q89 were reviewed against the source migrations, applied, and checked after application.
 - The signed-in production Admin dashboard was reloaded and visually confirmed after the release. The single sidebar, compact top bar, announcement ticker, and redesigned overview cards rendered.
 
@@ -25,6 +27,8 @@ Applied to production in order:
 
 Post-application checks confirmed the Drive-folder table and urgent announcement field, removal of authenticated execution from the legacy conference RPC, authenticated access to the intended external-meeting RPC, the correlated attachment cleanup policy, and the protected timetable-save function. Supabase's critical issue count is zero.
 
+Production migration history also contains Q10/Q10A and Q33–Q35. The `teaching_classes.offering_id` foreign key to `course_offerings.id` is present, so the schema-level link exists. Current row counts are 0 teaching classes, 0 class members, 0 student enrolments, 0 tutor assignments, and 1 active course offering. Empty class data leaves the real class-to-offering and RLS flows unproven.
+
 ## Backup and recovery evidence
 
 - The private R2 backup at `production-backups/2026-12-01/` contains 13 objects totaling 2,511,338 bytes: database SQL exports and 10 private Storage objects. SQL hashes matched the inventory.
@@ -36,7 +40,9 @@ Post-application checks confirmed the Drive-folder table and urgent announcement
 
 ## Remaining acceptance work
 
-- Production Admin overview was visually checked. Live acceptance for Founder, Assistant Admin, Tutor, Free Student, and Paid Student is still incomplete because approved identities for those roles were unavailable. Source-level role guards are not a substitute for live role and RLS checks.
+- Production Admin pages were visually checked across Overview, People, Academics, Timetable, Finance, Messages & Support, Activity Log, and Study resources. This covers one authenticated role on desktop only.
+- Active authorised-account counts are: owner 1, admin 1, assistant_admin 1, student 1, tutor 0; there are 0 paid entitlements. No approved non-Admin credentials were available for role-specific sessions, and no user was impersonated or had a role changed.
+- Production currently has 0 teaching classes, 0 class members, 0 student enrolments, 0 tutor assignments, and 1 active course offering. No synthetic fixtures or production records were inserted or changed. Positive and negative live RLS acceptance remains open under Issue #36.
 - Issue #36 remains open for authenticated class, offering, and cross-role acceptance. Do not report those workflows as passed until tested with authorized accounts.
 - Full desktop/tablet/mobile accessibility review across every authenticated route remains incomplete; prior QA evidence covered targeted Admin pages and the 390 × 844 mobile view.
 - Backup evidence covers database data and private Storage objects, but not Supabase Dashboard Auth configuration.
