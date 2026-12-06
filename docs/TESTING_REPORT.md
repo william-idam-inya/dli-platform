@@ -2,14 +2,14 @@
 
 ## Q82 / Q85 QA candidate
 
-Branch: `codex/q82-class-course-outlines`, continuing PR #130. The latest app code is at `201b2cffd9972bbe6dd17e1d7e28234f2101ac83`. GitHub validation run `47590246228` passed and the Cloudflare QA build/deploy succeeded at [the app preview](https://f1e3a752.dli-platform-qa.pages.dev); the branch preview remains [available](https://codex-q82-class-course-outli.dli-platform-qa.pages.dev). The source and schema are development/QA only; production has not been deployed or migrated.
+Branch: `codex/q82-class-course-outlines`, continuing PR #130. The latest app code is at `7571a2e152d6cbb36ff23c20f05f040781e7891b`. GitHub validation run `47591626164` passed and the Cloudflare QA build/deploy succeeded at [the app preview](https://f2006ba9.dli-platform-qa.pages.dev); the branch preview remains [available](https://codex-q82-class-course-outli.dli-platform-qa.pages.dev). The source and schema are development/QA only; production has not been deployed or migrated.
 
 | Check | Result | Evidence and limit |
 |---|---|---|
-| `npm run build` | Passed in hosted workflow | GitHub validation run `47590246228` installed the locked dependencies, ran TypeScript, built and scanned the browser bundle, and completed the source guards. This continuation did not create another test/development environment or run a separate local test suite. |
+| `npm run build` | Passed in hosted workflow | GitHub validation run `47591626164` installed the locked dependencies, ran TypeScript, built and scanned the browser bundle, and completed the source guards. This continuation did not create another test/development environment or run a separate local test suite. |
 | Q82 dialog guard and UI regression checks | Passed | `check:q82-confirmation-dialogs`, `check:q84-editorial-overhaul`, `check:q33-unified-classes`, `check:q39-messages-mobile`, `check:q48-header-overlap`, `check:q49-mobile-overlays`, `check:calling-disabled` and `check:q25-operational-hardening` passed. |
-| GitHub `TypeScript, source guards and browser bundle` | Passed | Hosted validation completed for `201b2cf`, including the Q82 shared-dialog guard, Q33 retired-page guard, Q76 data-integrity guard, Q84/Q85 editorial guard, TypeScript, Vite build, artifact checks and production-release blocking gate. |
-| Cloudflare Pages `dli-platform-qa` | Passed | QA deployment completed for `201b2cf`; immutable preview is `f1e3a752.dli-platform-qa.pages.dev`. |
+| GitHub `TypeScript, source guards and browser bundle` | Passed | Hosted validation completed for `7571a2e`, including the Q82 shared-dialog guard, Q33 retired-page guard, Q76 data-integrity guard, Q84/Q85 editorial guard, TypeScript, Vite build, artifact checks and production-release blocking gate. |
+| Cloudflare Pages `dli-platform-qa` | Passed | QA deployment completed for `7571a2e`; immutable preview is `f2006ba9.dli-platform-qa.pages.dev`. |
 | Q25 operational hardening guard | Passed | Updated the stale assertion to verify the current direct-click browser permission handler and the explicit no-offline-background-service disclosure. The guard and the complete hosted workflow now pass. |
 | `npm run check:role-matrix` | Passed | 26 role cases and 27 guarded routes. This is a source-level matrix, not live RLS impersonation. |
 | `npm run check:q31-sidebar-navigation` | Passed | One canonical sidebar; no duplicate header search/message shortcuts; old route redirects retained. |

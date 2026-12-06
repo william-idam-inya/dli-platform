@@ -11,8 +11,8 @@ Last checked: 2026-12-06 (Africa/Lagos).
 
 ## Current release candidate
 
-- PR #130 remains open at application commit `201b2cffd9972bbe6dd17e1d7e28234f2101ac83`; GitHub validation run `47590246228` completed successfully, and Cloudflare completed the QA build and deploy.
-- QA preview for the latest application commit: `https://f1e3a752.dli-platform-qa.pages.dev`; branch alias: `https://codex-q82-class-course-outli.dli-platform-qa.pages.dev`. The preview renders the branded sign-in page and uses a separate QA account directory. No production credentials were entered. Authenticated role dashboards remain unverified because QA sign-in credentials are unavailable. Production Pages and production Supabase remain unchanged.
+- PR #130 remains open at branch head `7571a2e152d6cbb36ff23c20f05f040781e7891b`; GitHub validation run `47591626164` completed successfully, and Cloudflare completed the QA build and deploy.
+- QA preview for the current branch head: `https://f2006ba9.dli-platform-qa.pages.dev`; branch alias: `https://codex-q82-class-course-outli.dli-platform-qa.pages.dev`. The latest source also removes conflicting ticker visibility rules. The preview uses a separate QA account directory. No production credentials were entered. Authenticated role dashboards remain unverified because QA sign-in credentials are unavailable. Production Pages and production Supabase remain unchanged.
 - PR #130 stages Q83–Q85 and a changed Edge Function. Merging the PR triggers production Pages; its database/Edge Function rollout remains a separate production release risk.
 
 ## Backup and recovery

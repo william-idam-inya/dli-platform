@@ -1,6 +1,6 @@
 # DLI-ONLINE master requirements register
 
-Statuses describe the Q85 QA candidate on 2026-12-06. The latest application commit is `201b2cffd9972bbe6dd17e1d7e28234f2101ac83`; hosted validation run `47590246228` and the matching QA Pages build passed. “Implemented” means source and/or development-schema work is in place; it does not imply authenticated production acceptance. Production is unchanged.
+Statuses describe the Q85 QA candidate on 2026-12-06. The latest application commit is `7571a2e152d6cbb36ff23c20f05f040781e7891b`; hosted validation run `47591626164` and the matching QA Pages build passed. “Implemented” means source and/or development-schema work is in place; it does not imply authenticated production acceptance. Production is unchanged.
 
 | Requirement and source | Status | Current implementation and evidence | Dependencies and acceptance criteria |
 |---|---|---|---|
