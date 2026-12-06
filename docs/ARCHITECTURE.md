@@ -43,4 +43,4 @@ The current Q82 source still contains browser-native `window.confirm`/`window.pr
 
 ## Environment separation
 
-Development Supabase is `pbepbcdkrdqnepvcwtyw`; production is `thoinmwqxmqxrnywjuxq`. Each is `ACTIVE_HEALTHY`, but migration timestamps and some tables/functions differ. Q83, Q84 and Q85 are applied only to development/QA. Production is unchanged; do not infer parity from the development migration list. Compare migration names/schema and review production-only Q81 plus the full backup/restore gate before any production change.
+Development Supabase is `pbepbcdkrdqnepvcwtyw`; production is `thoinmwqxmqxrnywjuxq`. Each is `ACTIVE_HEALTHY`, but migration timestamps and some tables/functions differ. Q83–Q86 are applied only to development/QA. Q86 revokes API execution on the retained legacy RealtimeKit access RPCs; the function objects and data remain. Production is unchanged; do not infer parity from the development migration list. Compare migration names/schema and review production-only Q81 plus the full backup/restore gate before any production change.

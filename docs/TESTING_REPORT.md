@@ -1,15 +1,15 @@
 # DLI-ONLINE testing report
 
-## Q82 / Q85 QA candidate
+## Q82 / Q86 QA candidate
 
-Branch: `codex/q82-class-course-outlines`, continuing PR #130. The latest app code is at `7571a2e152d6cbb36ff23c20f05f040781e7891b`. GitHub validation run `47591626164` passed and the Cloudflare QA build/deploy succeeded at [the app preview](https://f2006ba9.dli-platform-qa.pages.dev); the branch preview remains [available](https://codex-q82-class-course-outli.dli-platform-qa.pages.dev). The source and schema are development/QA only; production has not been deployed or migrated.
+Branch: `codex/q82-class-course-outlines`, continuing PR #130. The latest application/migration commit is `1602bed054b2bf3646554424777ff9dc1288a672`. GitHub validation run `47592691529` passed and the Cloudflare QA build/deploy succeeded at [the app preview](https://96034c22.dli-platform-qa.pages.dev); the branch preview remains [available](https://codex-q82-class-course-outli.dli-platform-qa.pages.dev). The source and schema are development/QA only; production has not been deployed or migrated.
 
 | Check | Result | Evidence and limit |
 |---|---|---|
-| `npm run build` | Passed in hosted workflow | GitHub validation run `47591626164` installed the locked dependencies, ran TypeScript, built and scanned the browser bundle, and completed the source guards. This continuation did not create another test/development environment or run a separate local test suite. |
+| `npm run build` | Passed in hosted workflow | GitHub validation run `47592691529` installed the locked dependencies, ran TypeScript, built and scanned the browser bundle, and completed the source guards. This continuation did not create another test/development environment or run a separate local test suite. |
 | Q82 dialog guard and UI regression checks | Passed | `check:q82-confirmation-dialogs`, `check:q84-editorial-overhaul`, `check:q33-unified-classes`, `check:q39-messages-mobile`, `check:q48-header-overlap`, `check:q49-mobile-overlays`, `check:calling-disabled` and `check:q25-operational-hardening` passed. |
-| GitHub `TypeScript, source guards and browser bundle` | Passed | Hosted validation completed for `7571a2e`, including the Q82 shared-dialog guard, Q33 retired-page guard, Q76 data-integrity guard, Q84/Q85 editorial guard, TypeScript, Vite build, artifact checks and production-release blocking gate. |
-| Cloudflare Pages `dli-platform-qa` | Passed | QA deployment completed for `7571a2e`; immutable preview is `f2006ba9.dli-platform-qa.pages.dev`. |
+| GitHub `TypeScript, source guards and browser bundle` | Passed | Hosted validation completed for `1602bed`, including the Q82 shared-dialog guard, Q33 retired-page guard, Q76 data-integrity guard, Q84/Q85 editorial guard, Q86 migration-integrity manifest, TypeScript, Vite build, artifact checks and production-release blocking gate. |
+| Cloudflare Pages `dli-platform-qa` | Passed | QA deployment completed for `1602bed`; immutable preview is `96034c22.dli-platform-qa.pages.dev`. |
 | Q25 operational hardening guard | Passed | Updated the stale assertion to verify the current direct-click browser permission handler and the explicit no-offline-background-service disclosure. The guard and the complete hosted workflow now pass. |
 | `npm run check:role-matrix` | Passed | 26 role cases and 27 guarded routes. This is a source-level matrix, not live RLS impersonation. |
 | `npm run check:q31-sidebar-navigation` | Passed | One canonical sidebar; no duplicate header search/message shortcuts; old route redirects retained. |
@@ -19,8 +19,8 @@ Branch: `codex/q82-class-course-outlines`, continuing PR #130. The latest app co
 | `npm run check:q48-header-overlap` / `check:q49-mobile-overlays` | Passed | Compact title/profile/notification header, persistent ticker, responsive geometry, drawer focus and private-evidence overlays verified at source level. |
 | `npm run check:q50-prod-realtimekit` / `npm run check:q78-external-meetings` | Passed | No in-app media surface or outbound meeting-notification path; local attendee-visible Meet reminder remains read-only UI. |
 | `node scripts/verify-q65-compact-topbar.mjs` / `npm run check:q84-editorial-overhaul` / `npm run check:q76-gemini-quizzes` | Passed | Role themes, minimal header, Drive routing, paid/free visibility, broadcasts, reminder, retired in-app quiz UI, retained Q76 tables/RLS migration and removal of deprecated LMS UI are guarded. |
-| `npm run check:migration-integrity` | Passed | 136 reviewed SQL files match the pinned manifest. This checks repository file integrity only; it does not prove production parity or restore readiness. |
-| Development Supabase migration state | Passed | Q83–Q85 recorded on `pbepbcdkrdqnepvcwtyw`; Drive-folder RLS is enabled, authenticated grants are column-limited, anonymous access is false, and the private helper is not executable by `anon`. |
+| `npm run check:migration-integrity` | Passed | 137 reviewed SQL files match the pinned manifest. This checks repository file integrity only; it does not prove production parity or restore readiness. |
+| Development Supabase migration state | Passed | Q83–Q86 recorded on `pbepbcdkrdqnepvcwtyw`; Q86's read-only privilege check confirmed `anon`, `authenticated` and `service_role` cannot execute the retained RealtimeKit access RPC. This does not establish production parity. |
 
 ## QA visual review
 

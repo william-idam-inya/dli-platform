@@ -15,9 +15,9 @@ Last recovered: 2026-12-06 (Africa/Lagos). The repository is the technical sourc
 
 ## Active source state
 
-- The continuation worktree is `codex/q82-class-course-outlines` with latest application code at `7571a2e152d6cbb36ff23c20f05f040781e7891b` on open [PR #130](https://github.com/william-idam-inya/dli-platform/pull/130).
+- The continuation worktree is `codex/q82-class-course-outlines` with latest application/migration code at `1602bed054b2bf3646554424777ff9dc1288a672` on open [PR #130](https://github.com/william-idam-inya/dli-platform/pull/130).
 - A separate `feature/stage-q75-dli-online-comprehensive-tutorial` worktree remains at `40786cf`; it was not modified.
-- PR #130 is open. GitHub validation run `47591626164` and Cloudflare QA preview passed for app commit `7571a2e` on 2026-12-06; QA preview is `https://f2006ba9.dli-platform-qa.pages.dev`. The branded sign-in page rendered on desktop and at 390 × 844 with no horizontal overflow in the previous visual review. Authenticated role workspaces remain unverified. It is not deployed to production.
+- PR #130 is open. GitHub validation run `47592691529` and Cloudflare QA preview passed for application/migration commit `1602bed` on 2026-12-06; QA preview is `https://96034c22.dli-platform-qa.pages.dev`. The branded sign-in page rendered on desktop and at 390 × 844 with no horizontal overflow in the previous visual review. Authenticated role workspaces remain unverified. It is not deployed to production.
 - Production Pages last served commit `3516fbd42bbe27f8b2b3c2fd682e757dab7e24f8` on 2026-11-26. Production Supabase has Q82 schema, not Q83.
 
 ## Product decisions that must remain configurable or unresolved

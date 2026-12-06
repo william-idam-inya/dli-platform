@@ -4,10 +4,10 @@
 
 | Environment | Project reference | Health | Applied migrations | Latest relevant migration |
 |---|---|---|---:|---|
-| Development | `pbepbcdkrdqnepvcwtyw` | `ACTIVE_HEALTHY` | 134 | Q82 class/course-outline files (`20261126135631_stage_q82_class_course_outline_files`) |
+| Development | `pbepbcdkrdqnepvcwtyw` | `ACTIVE_HEALTHY` | 138 | Q86 retire legacy RealtimeKit access (`20261206011824_q86_retire_legacy_realtimekit_rpc`) |
 | Production | `thoinmwqxmqxrnywjuxq` | `ACTIVE_HEALTHY` | 133 | Q82 class/course-outline files (`20261126140741_stage_q82_class_course_outline_files`); production also has Q81 dispatch API key |
 
-Timestamp differences are environment-specific; compare migration identities and actual schemas. Q83 external-meeting manual-distribution migration exists on PR #130 and is not applied to production. The repository has 134 SQL migration source files at the Q82 head.
+Timestamp differences are environment-specific; compare migration identities and actual schemas. Q83–Q86 exist on PR #130 and are applied only to development/QA; production remains through Q82. The repository has 137 SQL migration source files, including Q86. Development and production migration inventories differ; verify names and schemas rather than relying on counts alone.
 
 ## Table and policy evidence
 
@@ -22,7 +22,7 @@ Timestamp differences are environment-specific; compare migration identities and
 - **Learning:** lessons/resources, assignments/submissions, quizzes/submissions, attendance and course-outline files.
 - **Payments:** paid applications/entitlements, manual renewal/evidence/review, tutor pay terms and production payout-proof records. Admission is closed by default; no automation should be introduced.
 - **Search:** `platform_media_index` security-invoker view and Q64 pagination RPCs. Sensitive finance and identity-proof sources are intentionally omitted.
-- **Meetings/notifications:** external meeting records and attendee access; reminder/outbox/dispatch records and legacy call tables are retained historically. Q83 changes access/delivery behavior but is not yet in production.
+- **Meetings/notifications:** external meeting records and attendee access; reminder/outbox/dispatch records and legacy call tables are retained historically. Q83 changes meeting access/delivery, and Q86 revokes API execution on retained legacy RealtimeKit access functions in development/QA. Neither migration is applied to production.
 - **Messaging/storage:** private message files and storage objects; issue #31 describes a correlated-reference defect in the delete policy, with a defensive trigger/FK present.
 
 ## Migration safety

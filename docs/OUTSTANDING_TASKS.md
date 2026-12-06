@@ -12,7 +12,7 @@ Ordered by release dependency and risk. These items are evidence-backed; operati
 
 ## P1 — finish staged PR and release preparation
 
-6. **Review and advance PR #130.** The Q82/Q85 overhaul and Q83–Q85 migrations are staged on the existing branch and applied only to `dli-platform-dev`. App code at `7571a2e` passed hosted validation run `47591626164` and deployed to QA preview `f2006ba9`. The shared shell keeps page sections inline and has one role-filtered sidebar; Drive lessons, historical quiz data/RLS, and the Google Meet route remain guarded. Authenticated role review awaits authorized QA access. The 13-object R2 copy exists, while independent full restore remains unverified. Never merge or deploy to production before blocker #1 is closed.
+6. **Review and advance PR #130.** The Q82/Q86 overhaul and Q83–Q86 migrations are staged on the existing branch and applied only to `dli-platform-dev`. Application/migration commit `1602bed` passed hosted validation run `47592691529` and deployed to QA preview `96034c22`. The shared shell keeps page sections inline and has one role-filtered sidebar; Drive lessons, historical quiz data/RLS, and the Google Meet route remain guarded. Authenticated role review awaits authorized QA access. The 13-object R2 copy exists, while independent full restore remains unverified. Never merge or deploy to production before blocker #1 is closed.
 7. **Complete the visual audit and selectively consolidate CSS.** The Q85 shared shell, role palette and unified messaging/search surfaces are implemented and source-guarded; the QA sign-in surface was previously visually checked at 390 × 844 with no horizontal overflow. The global focus overlay, shadowed declarations and retired Q36 theme were removed; Q82 uses a shared accessible, fail-closed confirmation/prompt service and CI regression guard. The latest nested-route page-title fix passed hosted validation and QA delivery. Authenticated workspaces and their empty/error/loading states remain unreviewed because QA credentials are unavailable. Q74 still has conflicts.
 8. **Audit overlapping/superseded PRs.** Compare unique changes in #107 and #108 with merged Q72/Q73 and Q82 before closure; retain #95 (Paystack) and #93 (RealtimeKit) out of the release because their directions conflict with current manual payment/call retirement requirements.
 9. **Configure actual academic operations.** Confirm final WAT schedule, tutor/class roster, separate Mathematics/Biology Meet links, authorized Google Drive folders, past-question videos/quizzes, Friday assessment and Saturday free class. Seed only through authorized workspaces after operational approval. Do not invent tutor-pay unit or payment date.
@@ -25,7 +25,7 @@ Ordered by release dependency and risk. These items are evidence-backed; operati
 
 ## Close criteria for the current recovery stage
 
-- Register files are committed alongside the active Q82/Q85 PR branch.
+- Register files are committed alongside the active Q82/Q86 PR branch.
 - The local test report records exact commands and results for the latest PR head.
-- Production remains unchanged; `dli-platform-dev` holds the Q83–Q85 QA migrations.
+- Production remains unchanged; `dli-platform-dev` holds the Q83–Q86 QA migrations.
 - The next maintainer can identify every blocker from this file without relying on chat history.
