@@ -8,9 +8,10 @@ Updated: 2026-12-06 (Africa/Lagos). Production release: PR #130, merge commit `f
 |---|---|---|
 | GitHub CI for release candidate | Passed | TypeScript, source guards, browser bundle, migration integrity, and configured build checks passed on the release candidate before merge. |
 | Cloudflare Pages production deployment | Passed | Project `dli-platform-prod` published deployment `ddc10ab9-3da8-4fb9-b3ed-78ae12f7a144` from `main` at the merge commit. |
+| Follow-up terminology correction | Passed | Commit `d28353d1c10816c9a02b57f74a9cc650e9f96859` deployed as `e915eb5a-04bc-42de-a303-3ff0300fb032`; Timetable and Attendance now label offering counts accurately. Cloudflare build/deploy stages passed. |
 | Production page delivery | Passed | `https://dli-platform-prod.pages.dev/academics` returned HTTP 200. |
-| Production Admin visual check | Passed | Authenticated Admin dashboard loaded after refresh. The canonical sidebar, compact header, announcement ticker, and redesigned overview cards were visible. This verifies the Admin overview, not every route or role. |
-| Production migration history | Passed | 140 migrations through Q89; the seven Q83–Q89 source versions and names were recorded. |
+| Production Admin visual check | Passed | Authenticated Admin reviewed Overview, People, Academics, Timetable, Finance, Messages & Support, Activity Log, and Study resources. Pages shared the single sidebar, compact header, and announcement ticker; the Messages view displayed the split-pane layout. Desktop Admin only; not a full accessibility or role audit. |
+| Production migration history | Passed | 140 migrations through Q89, with Q10/Q10A and Q33–Q35 also present. `teaching_classes.offering_id` references `course_offerings.id`; this verifies the schema link, not populated class flows. |
 | Production schema/function checks | Passed | Confirmed Drive-folder resources and urgent-announcement field, retired conference RPC permission, external-meeting RPC access, attachment cleanup correlation, and protected timetable save. |
 | Supabase critical security issues | Passed | No critical findings reported. Two warning-level findings are listed below. |
 | Backup restore | Passed with limits | Restored schema, rows, Auth identities and Storage metadata into an isolated local Supabase stack. All 135 SQL-table counts matched the backup there. The local Auth image lacked two columns for the empty `auth.custom_oauth_providers` table, so that empty table's COPY block was omitted. |
@@ -28,8 +29,8 @@ The production Supabase advisor reported no critical findings and two warning-le
 
 ## Acceptance work not completed
 
-- Authenticated Founder, Assistant Admin, Tutor, Free Student, and Paid Student live acceptance was not performed because authorized identities for those roles were unavailable.
-- Positive and negative live RLS checks for class Drive links, broadcasts, and cross-class access remain open under Issue #36.
+- Production has active authorized accounts for owner, admin, assistant_admin and student (one each), but no tutor account or paid entitlement. Approved non-Admin credentials were unavailable, so live sessions for those roles were not tested.
+- Production contains 0 teaching classes, 0 class members, 0 student enrolments, 0 tutor assignments, and 1 active course offering. No synthetic records were created. The schema link exists, but positive/negative class, Drive-folder, broadcast and cross-class RLS flows remain unverified under Issue #36.
 - The production Admin dashboard was reviewed; not every authenticated page, device size, or accessibility path was reviewed.
 - Supabase Dashboard Auth settings were not included in the R2 backup and were not independently exported/restored.
 - Owner-managed class rosters, schedule, Drive folders, content, attendance, and live Meet operations were not verified as production business workflows.
