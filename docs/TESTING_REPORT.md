@@ -1,15 +1,15 @@
 # DLI-ONLINE testing report
 
-## Q82 / Q86 QA candidate
+## Q82 / Q87 QA candidate
 
-Branch: `codex/q82-class-course-outlines`, continuing PR #130. The latest application/migration commit is `1602bed054b2bf3646554424777ff9dc1288a672`. GitHub validation run `47592691529` passed and the Cloudflare QA build/deploy succeeded at [the app preview](https://96034c22.dli-platform-qa.pages.dev); the branch preview remains [available](https://codex-q82-class-course-outli.dli-platform-qa.pages.dev). The source and schema are development/QA only; production has not been deployed or migrated.
+Branch: `codex/q82-class-course-outlines`, continuing PR #130. Implementation commit `c6c458494511eee03e6fb6ee861daae37fccd47e` passed existing GitHub validation run #1968 and deployed to [the QA preview](https://fb921f50.dli-platform-qa.pages.dev). The branded sign-in page rendered. Q87 and the notification Edge Function update are QA only; production has not been deployed or migrated.
 
 | Check | Result | Evidence and limit |
 |---|---|---|
-| `npm run build` | Passed in hosted workflow | GitHub validation run `47592691529` installed the locked dependencies, ran TypeScript, built and scanned the browser bundle, and completed the source guards. This continuation did not create another test/development environment or run a separate local test suite. |
+| `npm run build` | Passed in existing hosted workflow | Run #1968 installed locked dependencies, ran TypeScript, built and scanned the browser bundle, and completed configured source guards. No new project or separate local test suite was created or run for this update. |
 | Q82 dialog guard and UI regression checks | Passed | `check:q82-confirmation-dialogs`, `check:q84-editorial-overhaul`, `check:q33-unified-classes`, `check:q39-messages-mobile`, `check:q48-header-overlap`, `check:q49-mobile-overlays`, `check:calling-disabled` and `check:q25-operational-hardening` passed. |
-| GitHub `TypeScript, source guards and browser bundle` | Passed | Hosted validation completed for `1602bed`, including the Q82 shared-dialog guard, Q33 retired-page guard, Q76 data-integrity guard, Q84/Q85 editorial guard, Q86 migration-integrity manifest, TypeScript, Vite build, artifact checks and production-release blocking gate. |
-| Cloudflare Pages `dli-platform-qa` | Passed | QA deployment completed for `1602bed`; immutable preview is `96034c22.dli-platform-qa.pages.dev`. |
+| GitHub `TypeScript, source guards and browser bundle` | Passed | Hosted validation run #1968 passed for `c6c4584`, including migration-integrity, TypeScript, Vite build, artifact checks and the production-release blocking gate. |
+| Cloudflare Pages `dli-platform-qa` | Passed | The implementation commit is available at `fb921f50.dli-platform-qa.pages.dev`; the public sign-in screen rendered. |
 | Q25 operational hardening guard | Passed | Updated the stale assertion to verify the current direct-click browser permission handler and the explicit no-offline-background-service disclosure. The guard and the complete hosted workflow now pass. |
 | `npm run check:role-matrix` | Passed | 26 role cases and 27 guarded routes. This is a source-level matrix, not live RLS impersonation. |
 | `npm run check:q31-sidebar-navigation` | Passed | One canonical sidebar; no duplicate header search/message shortcuts; old route redirects retained. |
@@ -19,12 +19,13 @@ Branch: `codex/q82-class-course-outlines`, continuing PR #130. The latest applic
 | `npm run check:q48-header-overlap` / `check:q49-mobile-overlays` | Passed | Compact title/profile/notification header, persistent ticker, responsive geometry, drawer focus and private-evidence overlays verified at source level. |
 | `npm run check:q50-prod-realtimekit` / `npm run check:q78-external-meetings` | Passed | No in-app media surface or outbound meeting-notification path; local attendee-visible Meet reminder remains read-only UI. |
 | `node scripts/verify-q65-compact-topbar.mjs` / `npm run check:q84-editorial-overhaul` / `npm run check:q76-gemini-quizzes` | Passed | Role themes, minimal header, Drive routing, paid/free visibility, broadcasts, reminder, retired in-app quiz UI, retained Q76 tables/RLS migration and removal of deprecated LMS UI are guarded. |
-| `npm run check:migration-integrity` | Passed | 137 reviewed SQL files match the pinned manifest. This checks repository file integrity only; it does not prove production parity or restore readiness. |
-| Development Supabase migration state | Passed | Q83–Q86 recorded on `pbepbcdkrdqnepvcwtyw`; Q86's read-only privilege check confirmed `anon`, `authenticated` and `service_role` cannot execute the retained RealtimeKit access RPC. This does not establish production parity. |
+| `npm run check:migration-integrity` | Passed in hosted workflow | The Q87 source file matches the pinned manifest. Integrity evidence does not prove production parity or restore readiness. |
+| Development/QA Supabase migration state | Passed | Q83–Q87 recorded on `pbepbcdkrdqnepvcwtyw`; Q86's privilege check and Q87's read-only policy read-back confirm the respective QA database changes. This does not establish production parity. |
+| Scheduled notification dispatch | Passed in QA | Edge Function version 10 is active. Recent scheduled calls returned HTTP 200 after the missing-credentials no-op path; the current critical health check reports no findings. No manual function invocation was used. |
 
 ## QA visual review
 
-The `c631689` preview rendered the branded sign-in page at desktop size and at a 390 × 844 mobile viewport; the mobile document and body widths both measured 390px, with no horizontal overflow. The `84c8321` CSS cleanup build passed GitHub and Cloudflare delivery checks. An aggregate-only check of development/QA found one active linked Owner, Admin, Tutor and Student account; no Assistant Admin account or paid entitlement; and zero teaching classes, memberships, Drive links, broadcasts or external Meet records. No QA credentials were available, and none were entered. This confirms QA builds and the previously reviewed public sign-in surface only, not authenticated role dashboards or populated workflows. No personal account details were added to this report. Production remains unchanged.
+The `c631689` preview rendered the branded sign-in page at desktop size and at a 390 × 844 mobile viewport; the mobile document and body widths both measured 390px, with no horizontal overflow. The exact `c6c4584` preview also rendered the sign-in page. An aggregate-only check of development/QA found one active linked Owner, Admin, Tutor and Student account; no Assistant Admin account or paid entitlement; and zero teaching classes, memberships, Drive links, broadcasts or external Meet records. No QA credentials were available, and none were entered. This confirms QA delivery and the public sign-in surface only, not authenticated role dashboards or populated workflows. Production remains unchanged.
 
 ## Not verified
 
@@ -33,6 +34,7 @@ The `c631689` preview rendered the branded sign-in page at desktop size and at a
 - Live positive/negative RLS checks for class Drive links, broadcasts and cross-class access using authorized accounts.
 - Full desktop/tablet/mobile browser review of authenticated workspaces and real-device accessibility.
 - Full backup restoration of schema, rows, Auth identities and private Storage.
+- Production still contains the old attachment deletion policy; Q87 has only been applied to QA.
 - Production export/restore access through the current local session; the Supabase CLI is not authenticated and `pg_dump` is unavailable here.
 - Production schema/Auth/Edge Function parity or any production migration/deployment.
 - Final tutoring schedule, class rosters, approved Drive folders, course content and attendance operation.

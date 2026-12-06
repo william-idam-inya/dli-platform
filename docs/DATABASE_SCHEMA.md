@@ -4,10 +4,10 @@
 
 | Environment | Project reference | Health | Applied migrations | Latest relevant migration |
 |---|---|---|---:|---|
-| Development | `pbepbcdkrdqnepvcwtyw` | `ACTIVE_HEALTHY` | 138 | Q86 retire legacy RealtimeKit access (`20261206011824_q86_retire_legacy_realtimekit_rpc`) |
+| Development / QA | `pbepbcdkrdqnepvcwtyw` | `ACTIVE_HEALTHY` | 139 | Q87 correlate message attachment cleanup (`20261206015047_q87_correlate_message_attachment_cleanup_policy`) |
 | Production | `thoinmwqxmqxrnywjuxq` | `ACTIVE_HEALTHY` | 133 | Q82 class/course-outline files (`20261126140741_stage_q82_class_course_outline_files`); production also has Q81 dispatch API key |
 
-Timestamp differences are environment-specific; compare migration identities and actual schemas. Q83–Q86 exist on PR #130 and are applied only to development/QA; production remains through Q82. The repository has 137 SQL migration source files, including Q86. Development and production migration inventories differ; verify names and schemas rather than relying on counts alone.
+Timestamp differences are environment-specific; compare migration identities and actual schemas. Q83–Q87 exist on PR #130 and are applied only to the existing development/QA project; production remains through Q82. The repository has 138 SQL migration source files, including Q87. Development and production migration inventories differ; verify names and schemas rather than relying on counts alone.
 
 ## Table and policy evidence
 
@@ -22,8 +22,8 @@ Timestamp differences are environment-specific; compare migration identities and
 - **Learning:** lessons/resources, assignments/submissions, quizzes/submissions, attendance and course-outline files.
 - **Payments:** paid applications/entitlements, manual renewal/evidence/review, tutor pay terms and production payout-proof records. Admission is closed by default; no automation should be introduced.
 - **Search:** `platform_media_index` security-invoker view and Q64 pagination RPCs. Sensitive finance and identity-proof sources are intentionally omitted.
-- **Meetings/notifications:** external meeting records and attendee access; reminder/outbox/dispatch records and legacy call tables are retained historically. Q83 changes meeting access/delivery, and Q86 revokes API execution on retained legacy RealtimeKit access functions in development/QA. Neither migration is applied to production.
-- **Messaging/storage:** private message files and storage objects; issue #31 describes a correlated-reference defect in the delete policy, with a defensive trigger/FK present.
+- **Meetings/notifications:** external meeting records and attendee access; reminder/outbox/dispatch records and legacy call tables are retained historically. Q83 changes meeting access/delivery, and Q86 revokes API execution on retained legacy RealtimeKit access functions in development/QA. Neither migration is applied to production. QA `send-call-push` version 10 returns 200 for trusted scheduled dispatch when Web Push credentials are absent; recent cron logs confirm the response.
+- **Messaging/storage:** private message files and storage objects. Q87 corrects the delete policy's outer-row correlation in QA; a read-only `pg_policies` read-back confirms it. Issue #31 remains open pending orphan/attached/cross-user behavior verification and advisor review.
 
 ## Migration safety
 

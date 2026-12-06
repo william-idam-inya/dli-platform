@@ -5,7 +5,7 @@ Updated 2026-12-06 (Africa/Lagos) from the repository, GitHub, Supabase, Cloudfl
 ## 1. Current repository state
 
 - Repository: `william-idam-inya/dli-platform`; 1,875 reachable commits; 155 remote branches (156 remote refs including `origin/HEAD`); 124 pull requests examined across two pages.
-- Active continuation branch: `codex/q82-class-course-outlines`, continuing PR #130 at application/migration commit `1602bed054b2bf3646554424777ff9dc1288a672`. Separate Q75 worktree at `40786cf` was not altered.
+- Active continuation branch: `codex/q82-class-course-outlines`, continuing PR #130 at application/migration commit `c6c458494511eee03e6fb6ee861daae37fccd47e`. Separate Q75 worktree at `40786cf` was not altered.
 - Q82 is a large existing React/TypeScript/Vite application with Supabase and Cloudflare; no replatforming is warranted. See [architecture](ARCHITECTURE.md).
 
 ## 2. Recovered development history
@@ -16,14 +16,14 @@ Updated 2026-12-06 (Africa/Lagos) from the repository, GitHub, Supabase, Cloudfl
 
 ## 3. Most recent unfinished instruction
 
-The recovery requirement remains to release only after safe production gates. PR #130 remains open; Q83–Q86 are applied only to development/QA, and the app is deployed only to the QA preview. Q86 revokes API access to retained legacy RealtimeKit functions without deleting them or related data. The required complete database/Auth/schema/migration-history backup and independent isolated restore were not completed, so production deployment did not proceed. Q75’s exact tutor-pay unit/timing and actual class/content setup also remain unresolved by the owner’s recorded instructions.
+The recovery requirement remains to release only after safe production gates. PR #130 remains open; Q83–Q87 and the notification function update are applied only to the existing development/QA project. Q86 revokes API access to retained legacy RealtimeKit functions without deleting them or related data. Q87 corrects the attachment cleanup policy and the QA notification cron now returns HTTP 200. The required complete database/Auth/schema/migration-history backup and independent isolated restore were not completed, so production deployment did not proceed. Q75’s exact tutor-pay unit/timing and actual class/content setup also remain unresolved by the owner’s recorded instructions.
 
 ## 4. Completed and verified features
 
 - Q75 source and safeguards represent the ₦7,000 comprehensive monthly plan, manual student evidence review and manual tutor compensation reference without automating payment or payout.
 - Q64 role-scoped media index and search infrastructure exists in source.
 - Q72/Q73 UI/metadata work is merged; the current metadata verification script covers 36 pages.
-- PR #130 application/migration commit `1602bed` passed hosted GitHub validation run `47592691529` and Cloudflare QA deployment; current app preview is `https://96034c22.dli-platform-qa.pages.dev`. The public sign-in page renders, but authenticated role views remain unreviewed because QA credentials are unavailable.
+- PR #130 implementation commit `c6c4584` passed hosted GitHub validation run #1968 and deployed to `https://fb921f50.dli-platform-qa.pages.dev`. The public sign-in page renders, but authenticated role views remain unreviewed because QA credentials are unavailable.
 - Live production `/academics` rendered during a read-only browser check. This verifies delivery of that page only.
 
 ## 5. Partially implemented features
@@ -42,7 +42,7 @@ The recovery requirement remains to release only after safe production gates. PR
 ## 7. Broken or regressed functionality
 
 - No production outage was established. A read-only page render succeeded.
-- Issue #31 documents a likely uncorrelated attachment-deletion RLS predicate. Trigger/FK safeguards are present; actual cross-user data exposure or evidence loss was not established. Fix through a new development migration and negative tests.
+- Issue #31 documented an uncorrelated attachment-deletion RLS predicate. Q87 is applied in QA and the policy read-back confirms corrected correlation; trigger/FK safeguards remain. Orphan/attached/cross-user behavior verification and advisor review are outstanding; actual cross-user data exposure or evidence loss was not established.
 - Issue #44 documents a development password recovery email redirecting to localhost. The relevant Supabase Auth URL/template settings were inaccessible through the connected management tools; it is not marked fixed.
 
 ## 8. Outstanding pull requests
@@ -52,14 +52,14 @@ Open PRs: #130 active Q82; #122 CSS/dialog consolidation; #108 and #107 overlapp
 ## 9. Database and migration status
 
 - Supabase development and production both reported `ACTIVE_HEALTHY`.
-- Development: 138 applied migrations through Q86; production: 133 through Q82; production-only Q81 dispatch API key and environment-specific tables require explicit drift comparison.
-- Production has 97 public tables and dev 99; listed public tables had RLS enabled. Production latest is Q82; Q83–Q86 are not applied.
+- Development/QA: 139 applied migrations through Q87; production: 133 through Q82; production-only Q81 dispatch API key and environment-specific tables require explicit drift comparison.
+- Production has 97 public tables and dev 99; listed public tables had RLS enabled. Production latest is Q82; Q83–Q87 are not applied.
 - See [schema](DATABASE_SCHEMA.md) and [security findings](SECURITY_POLICIES.md).
 
 ## 10. Production deployment status
 
 - Cloudflare Pages production served main commit `3516fbd42bbe27f8b2b3c2fd682e757dab7e24f8` on 2026-11-26 14:08 UTC.
-- PR #130 is not deployed to production; current app preview is `https://96034c22.dli-platform-qa.pages.dev` and source CI checks passed for commit `1602bed` on 2026-12-06.
+- PR #130 is not deployed to production; implementation commit `c6c4584` is available at `https://fb921f50.dli-platform-qa.pages.dev`. Cloudflare confirms production Pages remains on main commit `3516fbd`.
 - Existing approved private R2 backup copy: 13 objects, 2,511,338 bytes. Full backup coverage and isolated restore remain missing; no deployment/migration/Edge Function change was performed.
 
 ## 11. Security concerns
