@@ -2,8 +2,6 @@ import {Route,Routes,Navigate,useLocation,useSearchParams,Link} from 'react-rout
 import AppShell from './components/AppShell';
 import PageHeader from './components/PageHeader';
 import WorkspacePage from './components/WorkspacePage';
-import {navigationItems} from './data/navigation';
-import ModulePage from './pages/ModulePage';
 import NotFoundPage from './pages/NotFoundPage';
 import {useAuth} from './auth/AuthProvider';
 import {canAccessPath} from './auth/permissions';
@@ -86,13 +84,6 @@ function ActivityWorkspace(){return <WorkspacePage title="Activity Log" descript
 function ProfileWorkspace(){return <main className="unified-workspace-page"><PageHeader title="My Profile" description="Update your DLI account details and preferences."/><section className="workspace-tab-content"><MemberProfilePage/></section></main>;}
 function SettingsEntry(){const {account}=useAuth();return account&&canAccessPath(account.role,'/settings',account.studentTier)?<main className="unified-workspace-page"><PageHeader title="Settings" description="Manage institutional links and access controls."/><section className="workspace-tab-content"><InstitutionalSettingsPage/></section></main>:<Navigate to="/profile#appearance" replace/>;}
 function ClassesRedirect(){const [params]=useSearchParams();return <Navigate to={params.get('tab')==='payments'?'/timetable?tab=weekly&view=classes&classTab=payments':'/timetable?tab=weekly&view=classes'} replace/>;}
-const IMPLEMENTED_PATHS:ReadonlySet<string>=new Set([
- '/','/enrolment','/payroll','/profile','/feedback','/users','/people','/members/:userId',
- '/conferences','/meetings','/academics','/cohorts','/assignments','/classes','/my-classes','/private-classes',
- '/conference-rooms',
- '/study','/learning','/assessments','/schedule','/attendance','/finance','/finance/reviews',
- '/communications','/communications/reminders','/announcements','/reports/audit','/reports','/settings','/timetable','/activity','/tutors','/audit-trail',
-]);
 function Workspace(){return <RequireWorkspace><AppShell><ProfileSetupGate><Suspense fallback={<WorkspaceSkeleton/>}><Routes>
  <Route path="/" element={<DashboardPage/>}/>
  <Route path="/change-password" element={<ChangePasswordPage/>}/>
@@ -130,7 +121,6 @@ function Workspace(){return <RequireWorkspace><AppShell><ProfileSetupGate><Suspe
  <Route path="/audit-trail" element={<AllowedArea path="/reports/audit"><Navigate to="/activity?tab=changes" replace/></AllowedArea>}/>
  <Route path="/reports" element={<AllowedArea path="/reports"><Navigate to="/activity?tab=reports" replace/></AllowedArea>}/>
  <Route path="/settings" element={<SettingsEntry/>}/>
- {navigationItems.filter(item=>!IMPLEMENTED_PATHS.has(item.path)).map(item=><Route key={item.path} path={item.path} element={<AllowedArea path={item.path}><ModulePage item={item}/></AllowedArea>}/>)}
  <Route path="*" element={<NotFoundPage/>}/>
  </Routes></Suspense></ProfileSetupGate></AppShell></RequireWorkspace>;}
 export default function App(){return <><PushNotificationNavigation/><Routes><Route path="/login" element={<LoginPage/>}/><Route path="/forgot-password" element={<ForgotPasswordPage/>}/><Route path="/auth/confirm" element={<ConfirmLinkPage/>}/><Route path="/set-password" element={<SetPasswordPage/>}/><Route path="/*" element={<Workspace/>}/></Routes></>;}
