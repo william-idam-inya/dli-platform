@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import { supabase } from '../lib/supabase';
 import './AcademicSetupPage.css';
-import PaidPlanSettings from '../components/PaidPlanSettings';
 import TutorPayrollPage from './TutorPayrollPage';
 import './FinancePage.css';
 
@@ -38,7 +37,8 @@ const PROPOSAL_TYPES: {value: ProposalType; label: string}[] = [
   { value: 'currency_policy', label: 'Currency-handling policy' },
   { value: 'other', label: 'Other finance governance item' },
 ];
-const FINANCE_ROLES = new Set(['owner', 'admin', 'assistant_admin']);
+const FINANCE_ROLES = new Set(['owner', 'admin']);
+type FinanceRate={audience_role:'student'|'tutor';plan_label:string|null;student_monthly_ngn:number|string|null;tutor_per_class_ngn:number|string|null;tutor_data_allowance_monthly_ngn:number|string|null};
 const WAT = new Intl.DateTimeFormat('en-NG', {
   timeZone: 'Africa/Lagos', month: 'short', day: 'numeric',
   year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true,
@@ -54,7 +54,11 @@ function proposalName(type: ProposalType): string {
 export default function FinancePage() {
   const { account } = useAuth();
   const canPropose = Boolean(account && FINANCE_ROLES.has(account.role));
+  const isStudent=account?.role==='student';
+  const isTutor=account?.role==='tutor';
+  const isAssistant=account?.role==='assistant_admin';
   const [proposals, setProposals] = useState<Proposal[]>([]);
+  const [rates,setRates]=useState<FinanceRate[]>([]);
   const [category, setCategory] = useState<ProposalType>('fee_structure');
   const [title, setTitle] = useState('');
   const [rationale, setRationale] = useState('');
@@ -66,24 +70,30 @@ export default function FinancePage() {
   const [notice, setNotice] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
-    if (!supabase) {
+    if (!supabase||!canPropose) {
+      setProposals([]);setRates([]);
       setLoading(false);
-      setError('Supabase is not configured.');
+      setError(null);
       return;
     }
     setLoading(true);
-    const { data, error: readError } = await supabase
-      .from('finance_policy_proposals')
-      .select('id,proposal_type,title,rationale,proposed_amount,currency,status,created_at')
-      .order('created_at', { ascending: false });
-    if (readError) {
+    const [proposalsResult,ratesResult] = await Promise.all([
+      supabase.from('finance_policy_proposals')
+        .select('id,proposal_type,title,rationale,proposed_amount,currency,status,created_at')
+        .order('created_at', { ascending: false }),
+      supabase.from('dli_current_finance_rates')
+        .select('audience_role,plan_label,student_monthly_ngn,tutor_per_class_ngn,tutor_data_allowance_monthly_ngn')
+        .order('audience_role'),
+    ]);
+    if (proposalsResult.error||ratesResult.error) {
       setError('Finance proposals could not be loaded. Check your current role and refresh.');
     } else {
-      setProposals((data ?? []) as Proposal[]);
+      setProposals((proposalsResult.data ?? []) as Proposal[]);
+      setRates((ratesResult.data??[]) as FinanceRate[]);
       setError(null);
     }
     setLoading(false);
-  }, []);
+  }, [canPropose]);
 
   useEffect(() => { void refresh(); }, [refresh]);
 
@@ -134,6 +144,18 @@ export default function FinancePage() {
     setSaving(false);
   }
 
+  if(isStudent)return <div className="module-page finance-page">
+    <div className="module-page-hero"><span className="module-page-icon"><Wallet size={25}/></span><div className="module-page-copy"><h1>My plan and payments</h1></div></div>
+    <section className="panel"><h2>Student finance</h2><p>Your plan fee, payment status and transfer instructions are shown with your own application.</p>
+      <Link className="user-outline-button" to="/finance?tab=plans">Open my plan and payment status</Link></section>
+  </div>;
+  if(isTutor)return <TutorPayrollPage/>;
+  if(isAssistant)return <div className="module-page finance-page">
+    <div className="module-page-hero"><span className="module-page-icon"><Wallet size={25}/></span><div className="module-page-copy"><h1>Student payment review</h1></div></div>
+    <section className="panel"><h2>Assigned payment reviews</h2><p>Review student applications and submitted receipts within your permission.</p>
+      <Link className="user-outline-button" to="/finance?tab=plans">Open student payment review</Link></section>
+  </div>;
+
   return <div className="module-page finance-page">
     <div data-dli-tour="finance" className="module-page-hero">
       <span className="module-page-icon"><Wallet size={25}/></span>
@@ -163,17 +185,16 @@ export default function FinancePage() {
         onClick={() => { void refresh(); }}><RefreshCw size={15}/> Refresh</button>
     </div>
 
-    <PaidPlanSettings/>
-
     <section className="panel" aria-labelledby="dli-online-current-programme">
       <div className="panel-heading"><div>
-        <h2 id="dli-online-current-programme">DLI-ONLINE comprehensive tutorial programme</h2>
-        <p>Current programme directive for new applications</p>
+        <h2 id="dli-online-current-programme">Approved current finance terms</h2>
+        <p>Rates supplied by the role-scoped finance policy table</p>
       </div></div>
-      <p>Student access: ₦7,000 monthly for comprehensive JAMB, WAEC and NECO tutorials. Student payment remains manual bank transfer with administrator review; paid enrolment stays closed until administration enables it.</p>
-      <p>Tutor reference: ₦5,000 per class taught plus ₦2,000 monthly data allowance. The meaning of “class taught” and payout timing are not defined here. Existing manual finance controls remain in place; no automatic payout is enabled.</p>
-      <p>Classes start 1 December 2026: Tuesday, Wednesday and Friday, 7–10 PM WAT; one Friday hour is reserved for assessment; Saturday classes are free. Equal two hours weekly per subject is a configurable timetable proposal. English Language, Physics and Chemistry are shared; Mathematics and Biology are simultaneous breakout tracks with distinct links. Assign one tutor per subject; a tutor may cover two subjects only when schedules do not conflict.</p>
-      <p>Learning operations: one rotating past-question video and a five-question quiz each day; tutor selection includes theory and practical LIVEBOARD assessment. Subject materials and assignment instructions are accessed through each class's authorised Google Drive folder.</p>
+      {rates.map(rate=><p key={rate.audience_role}>{rate.audience_role==='student'
+        ?<><strong>Student:</strong> {rate.plan_label} — ₦{Number(rate.student_monthly_ngn).toLocaleString('en-NG')} per month.</>
+        :<><strong>Tutor:</strong> ₦{Number(rate.tutor_per_class_ngn).toLocaleString('en-NG')} per class taught plus ₦{Number(rate.tutor_data_allowance_monthly_ngn).toLocaleString('en-NG')} monthly data allowance.</>}</p>)}
+      <p>The historical group and private plan records are retained as unverified reference data. They do not set current fees or tutor compensation. Class-count definitions and payout timing have not been set here; the platform does not calculate upcoming tutor payouts.</p>
+      {!rates.length&&!loading&&<p role="status">Current finance terms could not be loaded.</p>}
     </section>
 
     {canPropose && <section className="panel finance-proposal-editor">
@@ -216,8 +237,6 @@ export default function FinancePage() {
         </button>
       </form>
     </section>}
-
-    {(account?.role==='owner'||account?.role==='admin'||account?.role==='assistant_admin')&&<TutorPayrollPage/>}
 
     <section className="panel finance-review-list">
       <div className="panel-heading"><div>

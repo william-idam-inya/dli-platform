@@ -1,70 +1,66 @@
 #!/usr/bin/env node
-// Q24 local-only payout, privacy and role-regression guard. No bank transfers or database actions.
+// Finance privacy and manual-transfer regression checks. Static source guard only.
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-const get=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-const sql=get('supabase/migrations/20261114122000_stage_q24_tutor_payout_ack_and_finance_roles.sql');
-const finance=get('src/pages/FinancePage.tsx');
-const review=get('src/pages/FinanceReviewPage.tsx');
-const payroll=get('src/pages/TutorPayrollPage.tsx');
-const workflow=get('src/components/TutorPayoutWorkflow.tsx');
-const roles=get('src/auth/permissions.ts');
-const paid=get('src/pages/PaidEnrollmentPage.tsx');
-const privateClasses=get('src/pages/PrivateClassesPage.tsx');
-const bell=get('src/components/WorkspaceNotificationBell.tsx');
-const edge=get('supabase/functions/admin-manage-users/index.ts');
-const checks=[
- ['Tutor bank details', "CREATE TABLE public.dli_tutor_bank_accounts"],
- ['Staff may read Tutor bank', "CREATE POLICY tutor_bank_read"],
- ['Tutor may insert own bank', "CREATE POLICY tutor_bank_insert"],
- ['Tutor may update own bank', "CREATE POLICY tutor_bank_update"],
- ['Audit bank changes', "payroll.tutor_bank_updated"],
- ['Private receipt bucket', "'dli-tutor-payout-proofs',false"],
- ['Private receipt ledger', "CREATE TABLE public.dli_tutor_payout_proofs"],
- ['Owner/Admin/Assistant Admin read', "'assistant_admin'::public.dli_role"],
- ['One active payout per engagement cycle', "dli_tutor_payout_one_active_cycle"],
- ['Tutor must confirm or dispute', "public.dli_tutor_acknowledge_payout"],
- ['Tutor-only acknowledgement guard', "private.current_role()<>'tutor'"],
- ['Acknowledged receipt required for Paid', "status='confirmed' AND paid_on=p_date"],
- ['Tutor confirmation creates existing Paid record', "INSERT INTO public.dli_payroll_paid_cycles"],
- ['Audit tutor acknowledgement', "payroll.tutor_confirmed"],
- ['Audit disputed payment', "payroll.tutor_disputed"],
- ['Private storage metadata lookup', "'object.get_authenticated_info'"],
- ['Role retirement database check', "dli_finance_officer_retired"],
- ['Retired role grant removal', "DELETE FROM public.role_assignment_policies"],
- ['Staff-only evidence submission', "CREATE POLICY payout_receipt_submit"],
- ['Dispute keeps records', "'awaiting_tutor','confirmed','disputed'"],
-];
-for(const [name,phrase] of checks)assert.ok(sql.includes(phrase),name+' is not enforced');
-assert.ok(sql.includes("GRANT EXECUTE ON FUNCTION public.dli_tutor_acknowledge_payout(uuid,boolean,text) TO authenticated"));
-assert.ok(sql.includes('REVOKE ALL ON FUNCTION private.dli_confirm_payroll'));
-const safeApi=get('supabase/migrations/20261114125500_stage_q24b_private_tutor_acknowledgement_rpc.sql');
-assert.ok(safeApi.includes('ALTER FUNCTION public.dli_tutor_acknowledge_payout(uuid,boolean,text)'));
-assert.ok(safeApi.includes('SET SCHEMA private'));
-assert.ok(safeApi.includes('SECURITY INVOKER'));
-assert.ok(safeApi.includes('REVOKE ALL ON FUNCTION public.dli_tutor_acknowledge_payout'));
-assert.ok(safeApi.includes('TO authenticated'));
+import {existsSync,readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const migration=read('supabase/migrations/20261207110344_finance_role_privacy_and_current_rates.sql');
+const finance=read('src/pages/FinancePage.tsx');
+const payroll=read('src/pages/TutorPayrollPage.tsx');
+const enrolment=read('src/pages/PaidEnrollmentPage.tsx');
+const privateClasses=read('src/pages/PrivateClassesPage.tsx');
+const review=read('src/pages/FinanceReviewPage.tsx');
+const roles=read('src/auth/permissions.ts');
+const bell=read('src/components/WorkspaceNotificationBell.tsx');
 
-assert.ok(sql.includes('storage.allow_any_operation(ARRAY['));
-assert.ok(!sql.includes('CREATE POLICY payout_receipt_read FOR SELECT TO anon'));
-assert.doesNotMatch(sql,/DROP\s+TABLE/i);
-assert.ok(workflow.includes("from('dli_tutor_bank_accounts').upsert("));
-assert.ok(workflow.includes("from('dli_tutor_payout_proofs').insert("));
-assert.ok(workflow.includes("from('dli-tutor-payout-proofs')"));
-assert.ok(workflow.includes("rpc('dli_tutor_acknowledge_payout'"));
-assert.ok(workflow.includes("Dispute — not received"));
-assert.ok(workflow.includes("Confirm money received"));
-assert.ok(workflow.includes("Bank details") || workflow.includes("bank details"));
-assert.ok(!payroll.includes("rpc('dli_payroll_mark_paid'"),
- 'No one may mark payroll paid directly from the old interface');
-assert.ok(payroll.includes('<TutorPayoutWorkflow'));
-assert.ok(payroll.includes("account?.role==='assistant_admin'"));
-assert.ok(finance.includes("'assistant_admin'")&&review.includes("'assistant_admin'"));
-assert.ok(paid.includes("const managerRoles=['owner','admin','assistant_admin']"));
-assert.ok(privateClasses.includes("'assistant_admin'"));
-assert.ok(bell.includes("from('dli_tutor_payout_proofs')")&&bell.includes("'awaiting_tutor'"));
-assert.ok(bell.includes("to=\"/finance?tab=payroll\""));
-assert.ok(!roles.match(/^\s*'finance_officer',\s*'tutor'/m),'Retired role in sign-in/role list');
-assert.ok(roles.includes("export function isDliRole("));
-assert.ok(!edge.match(/^\s*'finance_officer',\s*'tutor'/m),'Retired role in admin API');
-console.log('Q24 role parity, manual tutor bank-transfer evidence, private receipt and non-bypassable Tutor acknowledgment guards verified.');
+for(const token of [
+ 'create table public.dli_current_finance_rates',
+ 'enable row level security',
+ 'dli_current_finance_rates_role_read',
+ "audience_role=private.current_role()::text",
+ "('student','dli_online_comprehensive'",
+ "'tutor',null,null,null,5000,2000",
+ 'dli_paid_plan_owner_admin_history_read',
+ 'dli_paid_plan_revision_owner_admin_history_read',
+ 'revoke insert,update,delete on public.dli_paid_plan_settings',
+ 'payroll_overrides_finance_read',
+ 'payroll_confirmations_finance_read',
+ 'dli_tutor_terms_owner_admin_history_read',
+ 'tutor_bank_read',
+ 'payout_receipt_read',
+ 'dli_manual_tutor_payments',
+ 'dli_manual_tutor_payment_read',
+ 'dli_manual_tutor_payment_insert',
+ 'dli_manual_tutor_payment_guard',
+ 'dli_manual_tutor_payment_audit',
+ 'dli_tutor_acknowledge_manual_payment',
+ 'revoke all on function public.dli_payroll_snapshot(date)',
+ 'public.dli_payroll_history(date)',
+ 'dli_paid_plan_owner_admin_history_read',
+ 'finance_reviews_write_scoped',
+ "private.current_role()='owner'::public.dli_role",
+ 'bank_read',
+]) assert.ok(migration.toLowerCase().includes(token.toLowerCase()),'Missing database restriction: '+token);
+
+const oldProofGrant=migration.match(/grant select\s*\([\s\S]*?\) on public\.dli_tutor_payout_proofs/i)?.[0]??'';
+assert.ok(oldProofGrant,'Legacy payout history must grant only selected columns');
+assert.doesNotMatch(oldProofGrant,/engagement_key|cycle_number|due_on/i,'Legacy forecast fields are not returned by the table API');
+assert.ok(!payroll.includes("rpc('dli_payroll_snapshot'"),'No generated payroll forecast is called');
+assert.ok(!payroll.includes('due_on')&&!payroll.includes('cycle_number'),'Tutor view does not expose generated due dates or cycles');
+assert.ok(payroll.includes("from('dli_current_finance_rates')")&&payroll.includes("from('dli_manual_tutor_payments')"));
+assert.ok(payroll.includes('Record an actual manual transfer')&&payroll.includes('does not send money'));
+assert.ok(enrolment.includes("from('dli_current_finance_rates')")&&enrolment.includes('student_monthly_ngn'));
+assert.ok(!enrolment.includes('cost:7000'),'Student fee is not hard-coded in the browser');
+assert.ok(privateClasses.includes('const planOptions=')&&!privateClasses.includes('paidLearningPlans'));
+assert.ok(privateClasses.includes('canManageBank')&&privateClasses.includes("account?.role==='admin'"));
+assert.ok(finance.includes("new Set(['owner', 'admin'])")&&finance.includes("from('dli_current_finance_rates')"));
+assert.ok(finance.toLowerCase().includes('historical group and private plan records'));
+assert.ok(!finance.includes('<PaidPlanSettings/>'),'Legacy plan editor is no longer mounted');
+assert.ok(!review.includes("'assistant_admin'"),'Assistant admins cannot open broad finance proposal review');
+assert.ok(roles.includes("'/payroll': ['owner','admin','tutor']"));
+assert.ok(roles.includes("'/finance/reviews': ['owner', 'admin']"));
+assert.ok(roles.includes("'/reports': ['owner', 'admin']"));
+assert.ok(bell.includes('paymentReviewStaff')&&bell.includes('financeStaff'));
+assert.ok(!existsSync(new URL('../src/components/TutorPayoutWorkflow.tsx',import.meta.url)));
+assert.ok(!existsSync(new URL('../src/components/PaidPlanSettings.tsx',import.meta.url)));
+assert.ok(!existsSync(new URL('../src/pages/DliTutorCompensation.tsx',import.meta.url)));
+console.log('Finance privacy checks passed: role-specific rates, manual actual transfers, restricted admin scope, and retired forecast UI.');

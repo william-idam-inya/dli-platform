@@ -33,7 +33,7 @@ const FOUNDER_ACTIONS: {value: ReviewAction; label: string}[] = [
 const FOUNDER_OUTCOMES = new Set<ReviewAction>(
   FOUNDER_ACTIONS.map(item=>item.value),
 );
-const ROLE_SET = new Set(['owner','admin','assistant_admin']);
+const ROLE_SET = new Set(['owner','admin']);
 const TIME = new Intl.DateTimeFormat('en-NG',{
   timeZone:'Africa/Lagos',month:'short',day:'numeric',
   year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true,
@@ -49,7 +49,7 @@ function actionLabel(action:ReviewAction):string{
 export default function FinanceReviewPage(){
   const {account}=useAuth();
   const canReview=Boolean(account&&ROLE_SET.has(account.role));
-  const canSetFinanceOutcome=Boolean(account&&ROLE_SET.has(account.role));
+  const canSetFinanceOutcome=account?.role==='owner';
   const [proposals,setProposals]=useState<Proposal[]>([]);
   const [reviews,setReviews]=useState<Review[]>([]);
   const [selectedProposal,setSelectedProposal]=useState('');
@@ -106,7 +106,7 @@ export default function FinanceReviewPage(){
     }
     if(FOUNDER_OUTCOMES.has(chosenAction)){
       if(!canSetFinanceOutcome||thisOutcome){
-        setError('Only one authorised Owner, Admin or Assistant Admin can record a planning outcome per proposal.');return;
+        setError('Only the Owner can record a Founder planning outcome per proposal.');return;
       }
       if(!await confirmAction(
         'Record this non-binding administrative planning outcome? This is not a payment approval. Only one outcome is allowed per proposal.'

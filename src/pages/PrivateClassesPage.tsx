@@ -4,7 +4,6 @@ import { Banknote, CalendarClock, CheckCircle2, Download, LockKeyhole, Plus, Ref
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import { supabase } from '../lib/supabase';
-import paidLearningPlans from '../data/paidLearningPlans.json';
 import './AcademicSetupPage.css';
 import './PrivateClassesPage.css';
 
@@ -18,6 +17,11 @@ type Bank = {id:boolean;bank_name:string;account_name:string;account_number:stri
 const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const formatNGN=(v:string|number)=>new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:2}).format(Number(v));
 const roleStaff=new Set(['owner','admin','assistant_admin']);
+const planOptions=[
+  {id:'group_5_science',name:'Group of 5 Students'},
+  {id:'group_10',name:'Group of 10 Students'},
+  {id:'private_one_to_one',name:'Private one-to-one'},
+];
 const billingStatus:Record<Fee['payment_status'],string>={assigned:'Awaiting transfer',submitted:'Proof awaiting verification',verified:'Verified by DLI',rejected:'Proof rejected; resubmit'};
 function validMeet(value:string) {return /^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}(?:[/?#][A-Za-z0-9_=&%-]*)?$/.test(value);}
 function feedback(error:unknown):string {
@@ -35,6 +39,7 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false}:{b
   const isStaff=Boolean(account&&roleStaff.has(account.role));
   const isStudent=account?.role==='student';
   const isTutor=account?.role==='tutor';
+  const canManageBank=account?.role==='owner'||account?.role==='admin';
   const [members,setMembers]=useState<Member[]>([]);
   const [subjects,setSubjects]=useState<Subject[]>([]);
   const [fees,setFees]=useState<Fee[]>([]);
@@ -45,7 +50,7 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false}:{b
   const [bankDraft,setBankDraft]=useState({bank_name:'',account_name:'',account_number:'',is_active:false});
   const [student,setStudent]=useState('');
   const [month,setMonth]=useState(new Date().toISOString().slice(0,7));
-  const [amount,setAmount]=useState('35000');
+  const [amount,setAmount]=useState('');
   const [planId,setPlanId]=useState('private_one_to_one');
   const [subject,setSubject]=useState('');
   const [weekday,setWeekday]=useState(1);
@@ -72,7 +77,7 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false}:{b
         supabase.from('private_student_fees').select('id,student_id,student_name,billing_month,plan_label,amount_ngn,payment_status,created_at,period_starts_on,next_due_on').order('billing_month',{ascending:false}),
         supabase.from('private_payment_receipts').select('id,fee_id,student_id,object_path,status,review_note,submitted_at,confirmed_credit_on').order('submitted_at',{ascending:false}),
         supabase.from('private_class_slots').select('id,student_id,student_name,subject_id,subject_name,weekday,starts_at,ends_at,tutor_id,tutor_name,meeting_url,is_active').order('weekday').order('starts_at'),
-        supabase.from('private_bank_details').select('id,bank_name,account_name,account_number,is_active').maybeSingle(),
+        (isStudent||canManageBank)?supabase.from('private_bank_details').select('id,bank_name,account_name,account_number,is_active').maybeSingle():Promise.resolve({data:null,error:null}),
         isStaff?supabase.from('authorised_users').select('id,auth_user_id,full_name,role,status').eq('status','active').in('role',['student','tutor']).order('full_name'):Promise.resolve({data:[],error:null}),
         isStaff?supabase.from('subjects').select('id,name,is_active').eq('is_active',true).order('name'):Promise.resolve({data:[],error:null}),
         supabase.from('dli_tuition_renewals').select('student_id,last_fee_id,last_credit_on,next_due_on,plan_label,monthly_amount_ngn,state').order('next_due_on'),
@@ -85,7 +90,7 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false}:{b
         setRenewals((contracts.data??[]) as Renewal[]);
         setSlots((s.data??[]) as Slot[]);
         setBank((b.data??null) as Bank|null);
-        if(b.data)setBankDraft({bank_name:b.data.bank_name,account_name:b.data.account_name,account_number:b.data.account_number,is_active:b.data.is_active});
+        if(canManageBank&&b.data)setBankDraft({bank_name:b.data.bank_name,account_name:b.data.account_name,account_number:b.data.account_number,is_active:b.data.is_active});
         const directory=(people.data??[]) as Member[];
         setMembers(directory);
         const linkedStudent=directory.find(m=>m.id===requestedRegistry&&m.role==='student');
@@ -96,7 +101,7 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false}:{b
     }catch{
       setError('The private-class service could not be reached. Refresh after checking the connection.');
     }finally{setLoading(false);}
-  },[account?.id,isStaff,requestedRegistry]);
+  },[account?.id,isStaff,canManageBank,isStudent,requestedRegistry]);
   useEffect(()=>{void refresh();},[refresh]);
 
   const students=members.filter(m=>m.role==='student');
@@ -120,7 +125,7 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false}:{b
   }
 
   function saveBank(event:FormEvent<HTMLFormElement>){
-    event.preventDefault();if(!supabase||!isStaff)return;
+    event.preventDefault();if(!supabase||!canManageBank)return;
     void execute('bank',async()=>{
       if(!/^\d{10}$/.test(bankDraft.account_number.trim())){
         setError('Enter the 10-digit Nigerian bank account number.');return;
@@ -141,7 +146,7 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false}:{b
         setError('Choose an active student, billing month and positive NGN amount.');return;
       }
       const {error:e}=await supabase!.from('private_student_fees').insert({
-        student_id:chosenStudent,billing_month:month+'-01',amount_ngn:amount,plan_label:paidLearningPlans.plans.find(p=>p.id===planId)?.name??'Private 1-to-1'});
+        student_id:chosenStudent,billing_month:month+'-01',amount_ngn:amount,plan_label:planOptions.find(p=>p.id===planId)?.name??'Private one-to-one'});
       if(e){setError(feedback(e));return;}
       setNotice('Individual fee assigned; no money was collected. The student can now see bank instructions and submit proof.');
       await refresh();
@@ -284,11 +289,11 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false}:{b
       {([
         ['fee','1 · Assign fee'],['bank','2 · Bank details'],['verify','3 · Verify proof'],
         ...(!billingOnly ? ([['schedule','4 · Assign subject'],['roster','5 · Tutor roster']] as const) : []),
-      ] as const).map(([step,label])=><button type="button" key={step}
+      ] as const).filter(([step])=>step!=='bank'||canManageBank).map(([step,label])=><button type="button" key={step}
         className={adminStep===step?'selected':''} aria-current={adminStep===step?'step':undefined}
         onClick={()=>setAdminStep(step)}>{label}</button>)}
     </nav>}
-    {isStaff&&adminStep==='bank'&&<section className="panel">
+    {canManageBank&&adminStep==='bank'&&<section className="panel">
       <div className="panel-heading"><div><h2>Institutional account for transfers</h2>
         <p className="user-caption">The account is hidden from Students until you activate it. Confirm ownership independently before activation.</p>
       </div></div>
@@ -310,7 +315,7 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false}:{b
 
     {isStaff&&adminStep==='fee'&&<section className="panel">
       <div className="panel-heading"><div><h2>Student's individual billing record</h2>
-        <p className="user-caption">Choose the approved general DLI rate for this student. Individual and group classes share this billing form. A fee is assigned, never automatically collected; one record per Student per billing month.</p>
+        <p className="user-caption">Select a plan label and enter the fee authorised for this student. Historical group prices are not used here. Fees are assigned manually and never collected automatically.</p>
       </div></div>
       {selectedRenewal&&<div className="private-bank-card">
         <strong>Existing monthly tuition cycle</strong>
@@ -321,7 +326,7 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false}:{b
         <button type="button" className="user-outline-button" onClick={()=>{
           setMonth(selectedRenewal.next_due_on.slice(0,7));
           setAmount(String(selectedRenewal.monthly_amount_ngn));
-          const found=paidLearningPlans.plans.find(p=>p.name===selectedRenewal.plan_label);
+          const found=planOptions.find(p=>p.name===selectedRenewal.plan_label);
           if(found)setPlanId(found.id);
         }}>Prepare next renewal fee</button>
         <div className="private-review">
@@ -338,11 +343,11 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false}:{b
       <form className="academic-form private-form" onSubmit={assignFee}>
         <label htmlFor="l1-plan">Approved paid-learning plan reference</label>
         <select id="l1-plan" value={planId} onChange={e=>{
-          const next=paidLearningPlans.plans.find(p=>p.id===e.target.value);
+          const next=planOptions.find(p=>p.id===e.target.value);
           if(!next)return;
-          setPlanId(next.id);setAmount(String(next.studentFeeMonthlyNgn));
+          setPlanId(next.id);
         }}>
-          {paidLearningPlans.plans.map(p=><option key={p.id} value={p.id}>{p.name} · ₦{p.studentFeeMonthlyNgn.toLocaleString('en-NG')}/month</option>)}
+          {planOptions.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
         <p className="academic-code-hint">Other group sizes and the private plan’s two-versus-six-subject discrepancy require an explicit DLI policy decision; do not assign invented rates.</p>
         <label htmlFor="l1-month">Billing month</label><input type="month" id="l1-month" required value={month} onChange={e=>setMonth(e.target.value)}/>

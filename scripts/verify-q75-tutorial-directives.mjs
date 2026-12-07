@@ -1,25 +1,37 @@
 #!/usr/bin/env node
-// Q75 source guard: current plan pricing and programme wording. No payment activity.
+// Q75 source guard: approved student plan, role-scoped rates and programme wording.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const enrol=read('src/pages/PaidEnrollmentPage.tsx');
 const finance=read('src/pages/FinancePage.tsx');
-const sql=read('supabase/migrations/20261126110000_stage_q75_dli_online_comprehensive_tutorial.sql');
-const historical=read('src/components/PaidPlanSettings.tsx');
-assert.ok(enrol.includes("id:'dli_online_comprehensive',name:'DLI-ONLINE Comprehensive JAMB / WAEC / NECO Tutorial',cost:7000"));
+const tutor=read('src/pages/TutorPayrollPage.tsx');
+const migration=read('supabase/migrations/20261207110344_finance_role_privacy_and_current_rates.sql');
+const legacy=JSON.parse(read('src/data/paidLearningPlans.json'));
+const original=read('supabase/migrations/20261126110000_stage_q75_dli_online_comprehensive_tutorial.sql');
+assert.ok(enrol.includes("id:'dli_online_comprehensive',name:'DLI-ONLINE Comprehensive JAMB / WAEC / NECO Tutorial'"));
 assert.ok(enrol.includes("useState('dli_online_comprehensive')"));
+assert.ok(enrol.includes("from('dli_current_finance_rates')")&&enrol.includes('student_monthly_ngn'));
+assert.ok(!enrol.includes('cost:7000'),'Current student price is not embedded in JavaScript');
 for(const phrase of ['1 December 2026','Tuesday, Wednesday and Friday, 7–10 PM WAT',
  'Friday includes a one-hour assessment','Saturday classes are free',
  'English Language, Physics and Chemistry','Mathematics and Biology',
  'two hours weekly','five-question quiz','practical LIVEBOARD assessment',
- "assignment instructions are provided through each class's authorised Google Drive folder"]) assert.ok(enrol.includes(phrase),'Student programme details missing: '+phrase);
-for(const phrase of ['₦7,000 monthly','₦5,000 per class taught','₦2,000 monthly data allowance',
- 'payout timing are not defined','no automatic payout is enabled','distinct links',
- 'only when schedules do not conflict']) assert.ok(finance.includes(phrase),'Finance directive missing: '+phrase);
-assert.ok(sql.includes("if p_plan <> 'dli_online_comprehensive' then"));
-assert.ok(sql.includes('v_price:=7000'));
-assert.ok(sql.includes('Only the current DLI-ONLINE comprehensive tutorial plan is open for new applications'));
-assert.ok(!/update\s+public\.dli_(?:student_entitlements|operational_controls)|insert\s+into\s+public\.dli_(?:student_entitlements|operational_controls)/i.test(sql));
-assert.ok(historical.includes('retained for historical reference'));
-console.log('Q75 programme fee, timetable, tutor-policy and no-auto-payout guards passed.');
+ "assignment instructions are provided through each class's authorised Google Drive folder"])
+ assert.ok(enrol.includes(phrase),'Student programme details missing: '+phrase);
+assert.ok(finance.includes("from('dli_current_finance_rates')"));
+assert.ok(finance.toLowerCase().includes('class-count definitions and payout timing have not been set'));
+assert.ok(finance.toLowerCase().includes('historical group and private plan records'));
+assert.ok(tutor.includes('tutor_per_class_ngn')&&tutor.includes('tutor_data_allowance_monthly_ngn'));
+assert.ok(tutor.includes('does not calculate amounts owed or future payment dates'));
+assert.ok(migration.includes("('student','dli_online_comprehensive'"));
+assert.ok(migration.includes('student_monthly_ngn>=0'));
+assert.ok(migration.includes('private.dli_enrolment_apply_v2'));
+assert.ok(migration.includes("where audience_role='student' and plan_code=p_plan"));
+assert.ok(migration.includes('revoke all on function public.dli_payroll_snapshot(date)'));
+assert.ok(original.includes("if p_plan <> 'dli_online_comprehensive' then"));
+assert.equal(legacy.state,'internal_reference_only');
+assert.equal(legacy.effectiveForBilling,false);
+assert.equal(legacy.automaticCollectionsEnabled,false);
+assert.equal(legacy.tutorPayoutsEnabled,false);
+console.log('Q75 checks passed: current fee is server-sourced, legacy prices are archival, and only approved per-role terms are shown.');

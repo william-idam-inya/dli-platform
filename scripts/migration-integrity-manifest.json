@@ -576,6 +576,10 @@
     {
       "file": "20261207090105_q92_reconcile_paid_roster_column_privileges.sql",
       "gitBlobSha1": "fcc7c8d41a4b388713a549fa87225886283799dc"
+    },
+    {
+      "file": "20261207110344_finance_role_privacy_and_current_rates.sql",
+      "gitBlobSha1": "92200031714aa26febb203c19473667ae05c9f16"
     }
   ]
 }

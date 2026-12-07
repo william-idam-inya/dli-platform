@@ -133,7 +133,7 @@ export default function AppShell({children}:{children:ReactNode}){
      </div>
     </div>
    </header>
-   <AnnouncementTicker/>
+   {location.pathname!=='/'&&<AnnouncementTicker/>}
    <ClassReminderBanner/>
    <section className="page-content redesign-content">
     {logoutError&&<p role="alert" className="auth-feedback error">{logoutError}</p>}{themeWarning&&<p role="status" className="auth-feedback">{themeWarning}</p>}

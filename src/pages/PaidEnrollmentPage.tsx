@@ -18,7 +18,7 @@ type Bank={bank_name:string;account_name:string;account_number:string;is_active:
 type Demo={id:string;subject_name:string;weekday:number;starts_at:string;ends_at:string;meeting_url:string};
 const DAY=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const plans=[
- {id:'dli_online_comprehensive',name:'DLI-ONLINE Comprehensive JAMB / WAEC / NECO Tutorial',cost:7000},
+ {id:'dli_online_comprehensive',name:'DLI-ONLINE Comprehensive JAMB / WAEC / NECO Tutorial'},
 ];
 const statusText:Record<Request['status'],string>={
  awaiting_payment:'Awaiting bank transfer and evidence',
@@ -28,10 +28,12 @@ const statusText:Record<Request['status'],string>={
 };
 const money=(v:number|string)=>new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(Number(v));
 const managerRoles=['owner','admin','assistant_admin'];
+type CurrentStudentRate={audience_role:'student';plan_label:string;student_monthly_ngn:number|string};
 
 export default function PaidEnrollmentPage(){
  const {account,refresh:refreshAccess}=useAuth();
  const isManager=Boolean(account&&managerRoles.includes(account.role));
+ const canManageBank=account?.role==='owner'||account?.role==='admin';
  const isStudent=account?.role==='student';
  const [subjects,setSubjects]=useState<Subject[]>([]);
  const [catalogue,setCatalogue]=useState<CatalogueRow[]>([]);
@@ -43,6 +45,7 @@ export default function PaidEnrollmentPage(){
  const [studentNames,setStudentNames]=useState<Record<string,string>>({});
  const [proofs,setProofs]=useState<Proof[]>([]);
  const [bank,setBank]=useState<Bank|null>(null);
+ const [studentRate,setStudentRate]=useState<CurrentStudentRate|null>(null);
  const [bankDraft,setBankDraft]=useState({bank_name:'',account_name:'',account_number:'',is_active:false});
  const [preview,setPreview]=useState<{url:string;name:string;mime:string}|null>(null);
  const previewUrl=useRef<string|null>(null);
@@ -62,23 +65,27 @@ export default function PaidEnrollmentPage(){
   if(!supabase||!account){setLoading(false);return;}
   setLoading(true);
   try{
-   const [s,r,p,b,d,control]=await Promise.all([
+   const [s,r,p,b,d,control,rateResult]=await Promise.all([
     isStudent?supabase.rpc('dli_enrolment_catalogue'):
        Promise.resolve({data:[] as CatalogueRow[],error:null}),
     supabase.from('dli_enrollment_requests')
       .select('id,student_id,plan_code,subject_ids,amount_ngn,status,submitted_at,review_note')
       .order('submitted_at',{ascending:false}).limit(200),
     supabase.from('dli_enrollment_proofs').select('id,request_id,student_id,object_path,submitted_at').limit(200),
-    supabase.from('private_bank_details').select('bank_name,account_name,account_number,is_active').maybeSingle(),
+    (isStudent||canManageBank)?supabase.from('private_bank_details').select('bank_name,account_name,account_number,is_active').maybeSingle():
+      Promise.resolve({data:null,error:null}),
     isStudent?supabase.from('teaching_classes')
        .select('id,subject_name,weekday,starts_at,ends_at,meeting_url')
        .eq('state','published').eq('class_type','free_demo').limit(50)
        :Promise.resolve({data:[] as Demo[],error:null}),
     supabase.from('dli_operational_controls').select('is_enabled').eq('setting_key','paid_enrolment_open').maybeSingle(),
+    isStudent?supabase.from('dli_current_finance_rates').select('audience_role,plan_label,student_monthly_ngn')
+      .eq('audience_role','student').maybeSingle():Promise.resolve({data:null,error:null}),
    ]);
-   if([s,r,p,b,d,control].some(x=>x.error)||!control.data){
+   if([s,r,p,b,d,control].some(x=>x.error)||!control.data||(isStudent&&rateResult.error)){
     setError('The enrolment data could not be verified. Refresh before continuing.');return;
    }
+   setStudentRate((rateResult.data??null) as CurrentStudentRate|null);
    const rows=(s.data??[]) as CatalogueRow[];
    setCatalogue(rows);
    setSubjects([...new Map(rows.filter(item=>item.subject_id&&item.subject_name)
@@ -96,7 +103,7 @@ export default function PaidEnrollmentPage(){
    }
    setProofs((p.data??[]) as Proof[]);
    setBank((b.data??null) as Bank|null);
-   if(isManager){
+   if(canManageBank){
      const value=(b.data??null) as Bank|null;
      setBankDraft(value?{bank_name:value.bank_name,account_name:value.account_name,account_number:value.account_number,is_active:value.is_active}:
        {bank_name:'',account_name:'',account_number:'',is_active:false});
@@ -116,18 +123,19 @@ export default function PaidEnrollmentPage(){
    setError(null);
   }catch{setError('The enrolment service is temporarily unreachable.');}
   finally{setLoading(false);}
- },[account?.id,isStudent,isManager]);
+ },[account?.id,isStudent,isManager,canManageBank]);
  useEffect(()=>()=>{if(previewUrl.current)URL.revokeObjectURL(previewUrl.current);},[]);
  useEffect(()=>{void load();},[load]);
  const current=requests.find(r=>r.status==='awaiting_payment'||r.status==='submitted'||r.status==='approved'||r.status==='rejected');
  const pendingCount=requests.filter(r=>r.status==='submitted').length;
- const picked=plans.find(p=>p.id===plan)??plans[0];
+ const monthlyRate=studentRate?Number(studentRate.student_monthly_ngn):null;
  const programmes=programmeChoices(catalogue);
  const levels=levelChoices(catalogue,programme);
  const eligibleSubjects=subjectChoices(catalogue,programme,level);
  async function submit(event:FormEvent<HTMLFormElement>){
   event.preventDefault();
   if(!supabase||busy||!isStudent||account?.studentTier==='paid'||applicationsOpen!==true)return;
+  if(monthlyRate===null||!Number.isFinite(monthlyRate)){setError('The current approved student fee could not be verified. Please refresh before applying.');return;}
   if(studentProfileReady!==true){setError('Complete your school, class and location in My profile before applying.');return;}
   if(!programme||!level||!validSubjectSelection(catalogue,programme,level,selected)){
     setError('Choose a valid programme, academic level and 1–6 matching subjects.');return;
@@ -208,7 +216,7 @@ export default function PaidEnrollmentPage(){
  }
  async function saveBank(event:FormEvent<HTMLFormElement>){
   event.preventDefault();
-  if(!supabase||!isManager||busy||loading)return;
+  if(!supabase||!canManageBank||busy||loading)return;
   const values={bank_name:bankDraft.bank_name.trim(),account_name:bankDraft.account_name.trim(),
     account_number:bankDraft.account_number.trim(),is_active:bankDraft.is_active};
   if(values.bank_name.length<2||values.bank_name.length>120||
@@ -326,9 +334,9 @@ export default function PaidEnrollmentPage(){
     </p>}
     <label htmlFor="upgrade-plan">Plan</label>
     <select id="upgrade-plan" value={plan} onChange={e=>setPlan(e.target.value)}>
-      {plans.map(p=><option key={p.id} value={p.id}>{p.name} · {money(p.cost)}/month</option>)}
+      {plans.map(p=><option key={p.id} value={p.id}>{studentRate?.plan_label??p.name} · {monthlyRate===null?'Rate unavailable':money(monthlyRate)+'/month'}</option>)}
     </select>
-    <strong>Monthly learner fee: {money(picked.cost)}</strong>
+    <strong>Monthly learner fee: {monthlyRate===null?'Unavailable':money(monthlyRate)}</strong>
     <div className="upgrade-programme-details">
      <h3>Programme timetable</h3>
      <p>Classes begin 1 December 2026. The programme window is Tuesday, Wednesday and Friday, 7–10 PM WAT. Friday includes a one-hour assessment. Saturday classes are free.</p>
@@ -355,8 +363,7 @@ export default function PaidEnrollmentPage(){
     </label>)}</div>
     {!catalogue.length&&!loading&&<p className="academic-empty" role="status">No available academic courses. DLI administration must configure active Programme → Academic Level → Subjects and corresponding courses under Academic Setup.</p>}
     {Boolean(programme&&level&&!eligibleSubjects.length)&&<p className="academic-empty">No active subjects are configured for this academic level.</p>}
-    {plan==='private_1_to_1'&&<p className="academic-code-hint">The private tuition document specifies a standard two-subject tutor allocation but also mentions six subjects. DLI must confirm any additional subjects before scheduling or compensation.</p>}
-    <button className="academic-submit" type="submit" disabled={busy||loading||studentProfileReady!==true||applicationsOpen!==true||!programme||!level||!selected.length}>
+    <button className="academic-submit" type="submit" disabled={busy||loading||studentProfileReady!==true||applicationsOpen!==true||monthlyRate===null||!Number.isFinite(monthlyRate)||!programme||!level||!selected.length}>
       <BookOpen size={16}/> Submit enrolment application
     </button>
    </form>
@@ -384,7 +391,7 @@ export default function PaidEnrollmentPage(){
    </div>}
   </section>}
 
-  {isManager&&<section className="panel" id="enrolment-bank-settings">
+  {canManageBank&&<section className="panel" id="enrolment-bank-settings">
    <div className="panel-heading"><div>
     <h2>Institutional bank details</h2>
     <p className="user-caption">Owner, Admin and Assistant Admin may add or change the verified recipient account shown to applicants. Do not publish a personal or unconfirmed account.</p>

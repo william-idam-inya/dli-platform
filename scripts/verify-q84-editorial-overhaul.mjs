@@ -21,6 +21,8 @@ const manifest=JSON.parse(read('scripts/migration-integrity-manifest.json'));
 
 assert.equal((shell.match(/<header className="redesign-topbar">/g)||[]).length,1,'App has one compact title/profile/notification header');
 assert.ok(shell.includes('<AnnouncementTicker/>')&&shell.includes('<ClassReminderBanner/>'),'Shared announcements and class reminder banners are mounted');
+assert.ok(shell.includes("location.pathname!=='/'&&<AnnouncementTicker/>"),
+ 'The updates ticker is absent from every role dashboard and remains mounted on other routes');
 assert.ok(shell.includes('redesign-page-title')&&shell.includes('redesign-profile-label')&&shell.includes('WorkspaceNotificationBell'),'Header contains title, profile and bell');
 assert.ok(shell.includes('<GlobalSearch/>')&&
  !shell.slice(shell.indexOf('<header className="redesign-topbar">'),shell.indexOf('<AnnouncementTicker/>')).includes('GlobalSearch')&&
@@ -41,6 +43,10 @@ assert.equal(existsSync(new URL('../src/components/DliMessageBadge.tsx',import.m
 for(const role of ['free-student','paid-student','tutor','admin','assistant-admin','founder'])
  assert.ok(styles.includes(`data-dli-theme="${role}"`),'Missing full-canvas role palette '+role);
 assert.ok(styles.includes('@media(max-width:767px)')&&styles.includes('.dli-broadcast-workspace')&&styles.includes('.dli-resource-grid'),'Editorial layouts include mobile breakpoints');
+assert.ok(styles.includes("url('/assets/dli-background.png')")&&styles.includes('background-blend-mode:soft-light'),
+ 'The DLI image is a subtle blended layer on navigation, header and dashboard workspace cards');
+assert.ok(existsSync(new URL('../public/assets/dli-background.png',import.meta.url)),
+ 'The supplied DLI background asset is available to the app');
 assert.ok(permissions.includes("'/study': ['owner', 'admin', 'assistant_admin', 'tutor', 'student']"),'Assistant Admin can reach Drive resources');
 assert.ok(resources.includes('drive\\.google\\.com\\/drive\\/')&&resources.includes('dli_class_drive_folders')&&resources.includes('rel="noopener noreferrer"'),'Subject resource cards validate and route to external Drive folders');
 assert.ok(!resources.includes('learning_assignments')&&!resources.includes('learning_submissions'),'Built-in submission and gradebook modules are absent from the active learning page');
