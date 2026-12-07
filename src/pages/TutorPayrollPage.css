@@ -6,6 +6,11 @@
 .payroll-summary strong{font-size:1.35rem}.payroll-summary small{color:var(--muted)}
 .payroll-cycles{display:grid;gap:1rem}
 .payroll-cycle{padding:1rem;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+.programme-compensation-card{display:grid;gap:.35rem;padding:1rem;margin-top:.75rem;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+.programme-compensation-card:first-of-type{margin-top:0}
+.programme-compensation-card p{margin:.25rem 0;line-height:1.6}
+.programme-compensation-values{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem}
+.programme-compensation-values p{margin:.25rem 0}
 .payroll-cycle-head{display:flex;align-items:start;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 .payroll-cycle-head p{margin:.35rem 0}.payroll-cycle-head small{color:var(--muted)}
 .payroll-status{font-size:.76rem;font-weight:800;padding:.35rem .65rem;border-radius:999px;background:var(--surface-soft);border:1px solid var(--border)}

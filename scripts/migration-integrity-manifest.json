@@ -580,6 +580,10 @@
     {
       "file": "20261207110344_finance_role_privacy_and_current_rates.sql",
       "gitBlobSha1": "92200031714aa26febb203c19473667ae05c9f16"
+    },
+    {
+      "file": "20261207153431_programme_scoped_tutor_compensation.sql",
+      "gitBlobSha1": "ccc14ae0538d63c75f7f7d2349fbc34b8003d6d4"
     }
   ]
 }

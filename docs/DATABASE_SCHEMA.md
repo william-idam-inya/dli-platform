@@ -7,9 +7,15 @@ Updated: 2026-12-07 (Africa/Lagos).
 | Environment | Project reference | Health | Applied migrations | Latest relevant migration |
 |---|---|---|---:|---|
 | Development / QA | `pbepbcdkrdqnepvcwtyw` | `ACTIVE_HEALTHY` | 143 | Q92 reconcile paid-roster column privileges (`20261207090105`) |
-| Production | `thoinmwqxmqxrnywjuxq` | `ACTIVE_HEALTHY` | 143 | Q92 reconcile paid-roster column privileges (`20261207091435`) |
+| Production | `thoinmwqxmqxrnywjuxq` | `ACTIVE_HEALTHY` | 144 | Programme-scoped tutor compensation (`20261207153431`) |
 
-Migration ledgers are environment-specific: QA has Q91/Q92 acceptance patches and does not have Q90; production has Q90, Q91, and Q92. Production recorded Q91 at `20261207091416` and Q92 at `20261207091435`. The repository contains 143 migration source files, and the integrity manifest covers all 143 reviewed Git blobs. Do not infer schema equivalence from counts alone.
+Migration ledgers are environment-specific: QA has Q91/Q92 acceptance patches and does not have Q90; production has Q90, Q91, Q92, and the programme tutor compensation migration. Production recorded Q91 at `20261207091416` and Q92 at `20261207091435`. The repository contains 145 migration source files, and the integrity manifest covers all 145 reviewed Git blobs. Do not infer schema equivalence from counts alone.
+
+## Programme tutor compensation
+
+- `dli_program_tutor_compensation` stores the Owner/Admin-approved per-class rate and monthly data allowance for each programme. No terms were populated by the schema migration.
+- Direct table reads are limited to Owner/Admin. Tutors use `dli_my_program_tutor_compensation()`, which returns only programme terms for their own non-archived primary or active co-tutor class assignments, including draft assignments so the terms appear immediately after assignment.
+- The tutor endpoint returns no student fee, student identity, or other tutor data. It reports configured terms only; it does not count taught classes, calculate amounts owed, create transfer records, or initiate payments.
 
 ## Academic model and access
 

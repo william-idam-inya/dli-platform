@@ -5,6 +5,7 @@ import {
   Plus, RefreshCw, School, Settings2, ArrowRight,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { useAuth } from '../auth/AuthProvider';
 import './AcademicSetupPage.css';
 import { Link } from 'react-router-dom';
 
@@ -23,6 +24,11 @@ type Subject = BaseRecord & {
 type Course = BaseRecord & {
   programme_id: string; academic_level_id: string; subject_id: string;
   title: string; description: string; created_at: string;
+};
+type ProgrammeTutorTerms = {
+  programme_id: string;
+  tutor_per_class_ngn: number | string;
+  tutor_data_allowance_monthly_ngn: number | string;
 };
 
 function codeFor(label: string): string {
@@ -55,7 +61,11 @@ function ErrorMessage({ message }: { message: string | null }) {
 }
 
 export default function AcademicSetupPage() {
+  const { account } = useAuth();
+  const canManageProgrammeFinance = account?.role === 'owner' || account?.role === 'admin';
   const [programmes, setProgrammes] = useState<Programme[]>([]);
+  const [programmeTutorTerms, setProgrammeTutorTerms] = useState<Record<string, ProgrammeTutorTerms>>({});
+  const [programmeTutorDrafts, setProgrammeTutorDrafts] = useState<Record<string, { perClass: string; allowance: string }>>({});
   const [levels, setLevels] = useState<AcademicLevel[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
@@ -82,7 +92,7 @@ export default function AcademicSetupPage() {
       return;
     }
     setLoading(true);
-    const [programmesResult, levelsResult, subjectsResult, coursesResult] = await Promise.all([
+    const [programmesResult, levelsResult, subjectsResult, coursesResult, tutorTermsResult] = await Promise.all([
       supabase.from('programmes').select('id,code,name,description,is_active,created_at')
         .order('name'),
       supabase.from('academic_levels').select('id,code,name,sort_order,is_active,created_at')
@@ -91,18 +101,28 @@ export default function AcademicSetupPage() {
         .order('name'),
       supabase.from('courses').select('id,programme_id,academic_level_id,subject_id,title,description,is_active,created_at')
         .order('created_at', { ascending: false }),
+      canManageProgrammeFinance
+        ? supabase.from('dli_program_tutor_compensation')
+          .select('programme_id,tutor_per_class_ngn,tutor_data_allowance_monthly_ngn')
+        : Promise.resolve({ data: [] as ProgrammeTutorTerms[], error: null }),
     ]);
-    if (programmesResult.error || levelsResult.error || subjectsResult.error || coursesResult.error) {
+    if (programmesResult.error || levelsResult.error || subjectsResult.error || coursesResult.error || tutorTermsResult.error) {
       setError('Could not load the academic catalogue. Check your permissions or try Refresh.');
     } else {
       setProgrammes((programmesResult.data ?? []) as Programme[]);
       setLevels((levelsResult.data ?? []) as AcademicLevel[]);
       setSubjects((subjectsResult.data ?? []) as Subject[]);
       setCourses((coursesResult.data ?? []) as Course[]);
+      const terms = (tutorTermsResult.data ?? []) as ProgrammeTutorTerms[];
+      setProgrammeTutorTerms(Object.fromEntries(terms.map(item => [item.programme_id, item])));
+      setProgrammeTutorDrafts(Object.fromEntries(terms.map(item => [item.programme_id, {
+        perClass: String(item.tutor_per_class_ngn),
+        allowance: String(item.tutor_data_allowance_monthly_ngn),
+      }])));
       setError(null);
     }
     setLoading(false);
-  }, []);
+  }, [canManageProgrammeFinance]);
 
   useEffect(() => { void refresh(); }, [refresh]);
 
@@ -203,6 +223,41 @@ export default function AcademicSetupPage() {
       'Programme saved.', () => {
         setProgrammeName(''); setProgrammeDescription('');
       });
+  }
+
+  async function saveProgrammeTutorTerms(event: FormEvent<HTMLFormElement>, programme: Programme) {
+    event.preventDefault();
+    if (!supabase || !canManageProgrammeFinance || saving) return;
+    const draft = programmeTutorDrafts[programme.id] ?? { perClass: '', allowance: '' };
+    const perClass = Number(draft.perClass);
+    const allowance = Number(draft.allowance);
+    if (!Number.isFinite(perClass) || perClass <= 0 || perClass > 100000000 ||
+        !Number.isFinite(allowance) || allowance < 0 || allowance > 100000000 ||
+        !/^\d+(?:\.\d{1,2})?$/.test(draft.perClass.trim()) ||
+        !/^\d+(?:\.\d{1,2})?$/.test(draft.allowance.trim())) {
+      setError('Enter a positive per-class amount and a non-negative monthly data allowance in naira.');
+      return;
+    }
+    setSaving(`terms-${programme.id}`);
+    setError(null);
+    setNotice(null);
+    const { data, error: writeError } = await supabase.from('dli_program_tutor_compensation')
+      .upsert({ programme_id: programme.id, tutor_per_class_ngn: perClass,
+        tutor_data_allowance_monthly_ngn: allowance }, { onConflict: 'programme_id' })
+      .select('programme_id,tutor_per_class_ngn,tutor_data_allowance_monthly_ngn')
+      .maybeSingle();
+    if (writeError || !data) {
+      setError('Programme tutor terms were not saved. Check your access and try again.');
+    } else {
+      const saved = data as ProgrammeTutorTerms;
+      setProgrammeTutorTerms(current => ({ ...current, [programme.id]: saved }));
+      setProgrammeTutorDrafts(current => ({ ...current, [programme.id]: {
+        perClass: String(saved.tutor_per_class_ngn),
+        allowance: String(saved.tutor_data_allowance_monthly_ngn),
+      } }));
+      setNotice(`Tutor terms for ${programme.name} were saved. Assigned tutors will see them in Finance.`);
+    }
+    setSaving(null);
   }
 
   function submitLevel(event: FormEvent<HTMLFormElement>) {
@@ -357,6 +412,27 @@ export default function AcademicSetupPage() {
                 <Badge active={item.is_active}/>
                 <ActionButton active={item.is_active} disabled={Boolean(saving)}
                   onClick={() => { void toggle('programmes', item, item.name); }}/>
+                {canManageProgrammeFinance && <form className="academic-form academic-programme-finance" onSubmit={event => void saveProgrammeTutorTerms(event, item)}>
+                  <h3>Tutor compensation for {item.name}</h3>
+                  <p className="academic-code-hint">Assigned tutors see these terms once they are assigned to a class in this programme. This does not calculate the number of classes taught or an amount due.</p>
+                  <label htmlFor={`programme-tutor-per-class-${item.id}`}>Compensation per class taught (₦)</label>
+                  <input id={`programme-tutor-per-class-${item.id}`} type="number" min="0.01" max="100000000" step="0.01" required
+                    value={programmeTutorDrafts[item.id]?.perClass ?? ''}
+                    onChange={event => setProgrammeTutorDrafts(current => ({ ...current, [item.id]: {
+                      perClass: event.target.value,
+                      allowance: current[item.id]?.allowance ?? (programmeTutorTerms[item.id] ? String(programmeTutorTerms[item.id].tutor_data_allowance_monthly_ngn) : ''),
+                    } }))}/>
+                  <label htmlFor={`programme-tutor-allowance-${item.id}`}>Monthly data allowance (₦)</label>
+                  <input id={`programme-tutor-allowance-${item.id}`} type="number" min="0" max="100000000" step="0.01" required
+                    value={programmeTutorDrafts[item.id]?.allowance ?? ''}
+                    onChange={event => setProgrammeTutorDrafts(current => ({ ...current, [item.id]: {
+                      perClass: current[item.id]?.perClass ?? (programmeTutorTerms[item.id] ? String(programmeTutorTerms[item.id].tutor_per_class_ngn) : ''),
+                      allowance: event.target.value,
+                    } }))}/>
+                  <button type="submit" className="academic-submit" disabled={Boolean(saving) || loading}>
+                    <CheckCircle2 size={15}/>{saving === `terms-${item.id}` ? 'Saving tutor terms…' : 'Save tutor terms'}
+                  </button>
+                </form>}
               </div>)}
               {programmes.length === 0 && <p className="academic-empty">No programmes recorded.</p>}
             </div>}
