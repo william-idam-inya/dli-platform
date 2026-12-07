@@ -1,8 +1,9 @@
 {
   "schemaVersion": 1,
-  "purpose": "Reviewed Git migration file hashes for the Q86 QA candidate. Manifest verification does NOT mean migrations have been applied in production or backups are recoverable; production database changes and public deployment remain gated.",
-  "verifiedDate": "2026-12-06",
+  "purpose": "Reviewed source hashes for production Q90 and the QA-tested Q91/Q92 release candidate. This manifest proves source integrity only; it does not establish schema equivalence, deployment success, or backup recoverability.",
+  "verifiedDate": "2026-12-07",
   "verifiedDevelopmentProject": "pbepbcdkrdqnepvcwtyw",
+  "verifiedProductionProject": "thoinmwqxmqxrnywjuxq",
   "entries": [
     {
       "file": "20261105005354_stage_b_identity_rbac.sql",
@@ -563,6 +564,18 @@
     {
       "file": "20261206152336_q89_enforce_complete_cohort_timetable.sql",
       "gitBlobSha1": "1e7660aaf03a7cc777303739407327773e3a6f47"
+    },
+    {
+      "file": "20261206193529_20261206192000_q90_exclude_retired_media_sources.sql",
+      "gitBlobSha1": "cccbcb419cdaa014e7f337eb049bfdd5a4ee78fe"
+    },
+    {
+      "file": "20261207073150_q91_admin_only_class_offering_link.sql",
+      "gitBlobSha1": "6adbbc1fceba876a4a6b0aa254de3fa44f60888d"
+    },
+    {
+      "file": "20261207090105_q92_reconcile_paid_roster_column_privileges.sql",
+      "gitBlobSha1": "fcc7c8d41a4b388713a549fa87225886283799dc"
     }
   ]
 }
