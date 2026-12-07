@@ -43,8 +43,16 @@ assert.equal(existsSync(new URL('../src/components/DliMessageBadge.tsx',import.m
 for(const role of ['free-student','paid-student','tutor','admin','assistant-admin','founder'])
  assert.ok(styles.includes(`data-dli-theme="${role}"`),'Missing full-canvas role palette '+role);
 assert.ok(styles.includes('@media(max-width:767px)')&&styles.includes('.dli-broadcast-workspace')&&styles.includes('.dli-resource-grid'),'Editorial layouts include mobile breakpoints');
-assert.ok(styles.includes("url('/assets/dli-background.png')")&&styles.includes('background-blend-mode:soft-light'),
- 'The DLI image is a subtle blended layer on navigation, header and dashboard workspace cards');
+assert.ok(styles.includes("url('/assets/dli-background.png')")&&
+ styles.includes('background-blend-mode:normal,screen')&&
+ styles.includes('.main-area .page-content :is(')&&
+ styles.includes('.dli-people-group')&&styles.includes('.dli-direct-sidebar')&&
+ styles.includes('.operational-report-card')&&
+ styles.includes('background-size:100% 100%,cover')&&
+ styles.includes('background-repeat:no-repeat,no-repeat'),
+ 'The DLI image is blended across shared navigation, headers and workspace surfaces with non-tiling crops');
+assert.ok(styles.includes('.dli-redesign .main-area,.dli-redesign .page-content { background:var(--rd-canvas); }'),
+ 'The deep role canvas remains unchanged by the decorative image layer');
 assert.ok(existsSync(new URL('../public/assets/dli-background.png',import.meta.url)),
  'The supplied DLI background asset is available to the app');
 assert.ok(permissions.includes("'/study': ['owner', 'admin', 'assistant_admin', 'tutor', 'student']"),'Assistant Admin can reach Drive resources');
