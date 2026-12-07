@@ -5,17 +5,17 @@ Last checked: 2026-12-07 (Africa/Lagos).
 ## Production release
 
 - Cloudflare Pages project: `dli-platform-prod`; production branch: `main`; URL: https://dli-platform-prod.pages.dev.
-- The Q82 application redesign was merged in PR #130. Supabase production has since advanced through Q90.
-- The newest production Pages build, deployment `0e248318-6bb7-4e9b-a1fa-72a958889f62` from main commit `8b63a792ad4e8dc3675ee5e754a502ac4eb68a01`, failed its K6 prebuild integrity gate because Q90 was not in the source hash manifest. The latest successful artifact returned by Cloudflare was deployment `bc64742f-a9b7-4734-a4cb-a2ca2690bc39` from commit `347a113c5d552b28aeb9cab84aefea4274761824`.
-- Recent main commits after that successful artifact changed migrations and handover documents, not runtime UI components. The UI redesign is therefore already in the prior successful artifact; no new UI change is part of Q91/Q92.
-- The isolated release branch `codex/fix-q90-migration-integrity-manifest` includes the Q90/Q91/Q92 integrity hashes and narrow Q91/Q92 database fixes. Production-configured local build and static release guards pass. GitHub PR checks and production deployment are pending.
+- The Q82 application redesign was merged in PR #130. Q91/Q92 production access fixes were merged in PR #134 at `cd110cf044decd90ce2bf85f75e59227659dc27f`.
+- The current successful Cloudflare Pages production deployment is `4c681663-5b7d-49b4-b7cc-94c3639b4a11`, built from PR #134's merge commit. The production URL `https://dli-platform-prod.pages.dev/academics` returned HTTP 200 with `text/html; charset=utf-8` after deployment.
+- The Q82 UI redesign was already live; PR #134 changed database permissions and migration integrity metadata, not runtime UI components. No new visible UI elements were part of this release.
+- GitHub validation for PR #134 completed successfully. The release branch fixed the K6 migration-integrity gate by recording hashes for Q90-Q92.
 
 ## Database status
 
-- Production Supabase `thoinmwqxmqxrnywjuxq` is healthy at 141 migration records through Q90. Production has 1 active course offering and zero teaching classes, class members, student enrolments, or tutor assignments.
-- QA Supabase `pbepbcdkrdqnepvcwtyw` is healthy at 143 records through Q92. Its inventory differs from production; Q90 is production-only and Q91/Q92 are QA acceptance changes.
-- Q91 restores the narrow `offering_id` column UPDATE privilege and adds an Admin-only initial-link trigger. Q92 adds only the enrolment columns used by the Q10A roster-reconcile RPC; no table-wide INSERT/UPDATE privilege is granted.
-- Both migrations passed rollback-only QA acceptance. Production has not received either migration and no production records changed in this continuation.
+- Production Supabase `thoinmwqxmqxrnywjuxq` is healthy at 143 migration records through Q92. Production has 1 active course offering and zero teaching classes, class members, student enrolments, or tutor assignments.
+- QA Supabase `pbepbcdkrdqnepvcwtyw` is healthy at 143 records through Q92. Its ledger differs from production: QA contains Q91/Q92 but not Q90, while production contains Q90/Q91/Q92.
+- Q91 grants UPDATE on only `teaching_classes.offering_id` and uses an Admin-only trigger for initial linking. Q92 grants only the `student_enrolments` columns used by the Q10A roster-reconcile RPC; table-wide INSERT/UPDATE remains false. Q10A remains SECURITY INVOKER.
+- Both migrations passed rollback-only QA acceptance and were applied to production. Production verification confirmed the column grants, trigger, RPC privileges, healthy status, and unchanged academic data; no production test records were created.
 
 ## Recovery evidence
 
@@ -32,4 +32,4 @@ Last checked: 2026-12-07 (Africa/Lagos).
 
 ## Release gate
 
-The Q90 migration-integrity manifest failure has a local, production-configured fix. Merge/deployment remains pending GitHub checks and the approved Q91/Q92 production migrations. No new production deployment is claimed in this status record.
+PR #134 completed the Q91/Q92 production release. The current production Pages deployment is `4c681663-5b7d-49b4-b7cc-94c3639b4a11`; the `/academics` route returned HTTP 200. SQL role simulation passed, but live GoTrue/browser role acceptance in Issue #36 remains open.
