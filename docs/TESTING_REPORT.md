@@ -15,7 +15,8 @@ Updated: 2026-12-07 (Africa/Lagos). Q82 production release: PR #130, merge commi
 | Fixture rollback | Passed in QA | Synthetic auth users, classes, offerings, lessons, quizzes and enrolments are absent after rollback. QA row counts returned to their starting values. |
 | Production database migration/access verification | Passed | Q91 recorded at `20261207091416`; Q92 at `20261207091435`. Column-scoped grants and Admin-only link guard are present; table-wide write grants remain false. Academic production data was not changed. |
 | GitHub validation | Passed | PR #134 merged at `cd110cf044decd90ce2bf85f75e59227659dc27f`; required workflow `47787638124` completed successfully. |
-| Cloudflare Pages production deployment | Passed | Deployment `4c681663-5b7d-49b4-b7cc-94c3639b4a11` completed from the merge commit. `https://dli-platform-prod.pages.dev/academics` returned HTTP 200. |
+| Cloudflare Pages runtime release | Passed | Deployment `4c681663-5b7d-49b4-b7cc-94c3639b4a11` completed from the PR #134 merge commit. |
+| Closeout docs deployment and route smoke check | Passed | Docs-only PR #135 commit `20ce3f6f4edb773f0a900d384d7152373ebc7a9b` deployed as `59bc90b6-488d-4baf-841d-bac330955674`; all stages passed and `/academics` returned HTTP 200. |
 
 ## Prior release and recovery evidence
 
