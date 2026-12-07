@@ -169,8 +169,7 @@ export default function TutorPayrollPage(){
   {error&&<p role="alert" className="auth-feedback error">{error}</p>}
   {notice&&<p role="status" className="auth-feedback success">{notice}</p>}
   <section className="panel">
-   <div className="panel-heading"><div><h2>Approved current compensation</h2>
-    <p className="user-caption">Rates are limited to the finance terms authorised for your role.</p></div></div>
+   <div className="panel-heading"><div><h2>Approved current compensation</h2></div></div>
    {rates.map(rate=>rate.audience_role==='tutor'
      ?<p key={rate.audience_role}><strong>Tutor:</strong> {money(rate.tutor_per_class_ngn??0)} per class taught plus {money(rate.tutor_data_allowance_monthly_ngn??0)} monthly data allowance.</p>
      :<p key={rate.audience_role}><strong>Student:</strong> {rate.plan_label} — {money(rate.student_monthly_ngn??0)} per month.</p>)}

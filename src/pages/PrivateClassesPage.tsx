@@ -277,7 +277,7 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false}:{b
     {error&&<p className="auth-feedback error" role="alert">{error}</p>}
     {notice&&<p className="auth-feedback success" role="status">{notice}</p>}
     <div className="academic-top-actions">
-      <p>{loading?'Loading private records…':'Private records visible to your verified DLI role'}</p>
+      {loading&&<p role="status">Loading private records…</p>}
       <button type="button" className="user-outline-button" onClick={()=>void refresh()} disabled={loading||!!busy}>
         <RefreshCw size={15}/> Refresh
       </button>

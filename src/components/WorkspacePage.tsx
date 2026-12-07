@@ -6,8 +6,8 @@ import PageHeader from './PageHeader';
 import UnderlineTabs, {type UnderlineTab} from './UnderlineTabs';
 
 export type WorkspaceView = UnderlineTab & {sourcePath:string;content:ReactNode};
-export default function WorkspacePage({title,description,views,action}: {
-  title:string;description:string;views:WorkspaceView[];action?:ReactNode;
+export default function WorkspacePage({title,views,action}: {
+  title:string;views:WorkspaceView[];action?:ReactNode;
 }) {
   const {account}=useAuth();
   const [params]=useSearchParams();
@@ -21,7 +21,7 @@ export default function WorkspacePage({title,description,views,action}: {
     return <Navigate to={target.pathname+target.search} replace/>;
   }
   return <main className="unified-workspace-page">
-    <PageHeader title={title} description={description} action={action}/>
+    <PageHeader title={title} action={action}/>
     {permitted.length>1&&<UnderlineTabs label={title+' sections'} tabs={permitted}/>}
     <section className="workspace-tab-content" aria-label={selected.label}>
       {selected.content}

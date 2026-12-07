@@ -53,41 +53,31 @@ function ProfileSetupGate({children}:{children:ReactNode}){
  return <>{children}</>;
 }
 
-function PeopleWorkspace(){const {account}=useAuth();const admin=account?.role==='owner'||account?.role==='admin';const directoryLabel=admin||account?.role==='assistant_admin'?'Students':'Directory';return <WorkspacePage title="People" description="Find the DLI members visible to your account and manage access." action={admin?<Link className="redesign-primary-action" to="/people?tab=invites">Invite member</Link>:undefined} views={[
+function PeopleWorkspace(){const {account}=useAuth();const admin=account?.role==='owner'||account?.role==='admin';const directoryLabel=admin||account?.role==='assistant_admin'?'Students':'Directory';return <WorkspacePage title="People" action={admin?<Link className="redesign-primary-action" to="/people?tab=invites">Invite member</Link>:undefined} views={[
  {id:'students',label:directoryLabel,to:'/people?tab=students',sourcePath:'/people',content:<PeopleDirectoryPage studentsOnly={Boolean(admin||account?.role==='assistant_admin')}/>},
  {id:'staff',label:'Tutors & Staff',to:'/people?tab=staff',sourcePath:'/users',content:<UserManagementPage/>},
  {id:'invites',label:'Invites',to:'/people?tab=invites',sourcePath:'/users',content:<UserManagementPage/>},
 ]}/>;}
-function AcademicsWorkspace(){const [params]=useSearchParams();if(params.get('tab')==='results')return <Navigate to="/academics?tab=classes" replace/>;return <WorkspacePage title="Academics" description="Manage classes, subjects and academic setup." views={[
+function AcademicsWorkspace(){const [params]=useSearchParams();if(params.get('tab')==='results')return <Navigate to="/academics?tab=classes" replace/>;return <WorkspacePage title="Academics" views={[
  {id:'classes',label:'Classes & Subjects',to:'/academics?tab=classes',sourcePath:'/cohorts',content:<CohortCurriculumPage/>},
  {id:'setup',label:'Academic Setup',to:'/academics?tab=setup',sourcePath:'/academics',content:<AcademicSetupPage/>},
 ]}/>;}
-function TimetableWorkspace(){const [params]=useSearchParams();const view=params.get('view');return <WorkspacePage title="Timetable" description="Review the weekly teaching schedule and open Google Meet links." views={[
+function TimetableWorkspace(){const [params]=useSearchParams();const view=params.get('view');return <WorkspacePage title="Timetable" views={[
  {id:'weekly',label:'Weekly Schedule',to:'/timetable?tab=weekly',sourcePath:view==='classes'?'/classes':'/schedule',content:view==='classes'?<ClassesWorkspacePage/>:<SchedulePage/>},
  {id:'meet',label:'Live Meet Links',to:'/timetable?tab=meet',sourcePath:'/meetings',content:<MeetingsPage/>},
 ]}/>;}
-function FinanceWorkspace(){
- const {account}=useAuth();
- const isAdminOwner=account?.role==='owner'||account?.role==='admin';
- const description=isAdminOwner
-  ?'Review tutorial plans, tutor payroll and payment approvals.'
-  :account?.role==='student'
-   ?'Review your learning plan options and application status.'
-   :account?.role==='tutor'
-    ?'View the finance information available to your account.'
-    :'Review enrolment information available to your role.';
- return <WorkspacePage title="Finance" description={description} views={[
+function FinanceWorkspace(){return <WorkspacePage title="Finance" views={[
  {id:'overview',label:'Overview',to:'/finance?tab=overview',sourcePath:'/finance',content:<FinancePage/>},
  {id:'plans',label:'Student Plans',to:'/finance?tab=plans',sourcePath:'/enrolment',content:<PaidEnrollmentPage/>},
  {id:'payroll',label:'Tutor Payroll',to:'/finance?tab=payroll',sourcePath:'/payroll',content:<TutorPayrollPage/>},
  {id:'approvals',label:'Approvals',to:'/finance?tab=approvals',sourcePath:'/finance/reviews',content:<FinanceReviewPage/>},
 ]}/>;}
-function CommunicationWorkspace(){return <WorkspacePage title="Messages & Support" description="Private conversations, role channels and support." views={[
+function CommunicationWorkspace(){return <WorkspacePage title="Messages & Support" views={[
  {id:'messages',label:'Messages',to:'/communications?tab=messages',sourcePath:'/communications',content:<DirectMessagesPage/>},
  {id:'broadcasts',label:'Broadcasts',to:'/communications?tab=broadcasts',sourcePath:'/announcements',content:<BroadcastChannelsPage/>},
  {id:'support',label:'Feedback & Support',to:'/communications?tab=support',sourcePath:'/feedback',content:<FeedbackPage/>},
 ]}/>;}
-function ActivityWorkspace(){return <WorkspacePage title="Activity Log" description="Review operational reports and authorised change history." views={[
+function ActivityWorkspace(){return <WorkspacePage title="Activity Log" views={[
  {id:'reports',label:'Reports',to:'/activity?tab=reports',sourcePath:'/reports',content:<OperationalReportsPage/>},
  {id:'changes',label:'Change History',to:'/activity?tab=changes',sourcePath:'/reports/audit',content:<AuditLogPage/>},
 ]}/>;}
