@@ -7,16 +7,16 @@ Updated: 2026-12-07 (Africa/Lagos).
 | Environment | Project reference | Health | Applied migrations | Latest relevant migration |
 |---|---|---|---:|---|
 | Development / QA | `pbepbcdkrdqnepvcwtyw` | `ACTIVE_HEALTHY` | 143 | Q92 reconcile paid-roster column privileges (`20261207090105`) |
-| Production | `thoinmwqxmqxrnywjuxq` | `ACTIVE_HEALTHY` | 141 | Q90 retired media-source exclusion (`20261206193529`) |
+| Production | `thoinmwqxmqxrnywjuxq` | `ACTIVE_HEALTHY` | 143 | Q92 reconcile paid-roster column privileges (`20261207091435`) |
 
-Migration ledgers are environment-specific: QA has Q91/Q92 acceptance patches and does not have Q90; production has Q90 and does not yet have Q91/Q92. The repository contains 143 migration source files. The integrity manifest covers all 143 reviewed Git blobs. Do not infer schema equivalence from counts alone.
+Migration ledgers are environment-specific: QA has Q91/Q92 acceptance patches and does not have Q90; production has Q90, Q91, and Q92. Production recorded Q91 at `20261207091416` and Q92 at `20261207091435`. The repository contains 143 migration source files, and the integrity manifest covers all 143 reviewed Git blobs. Do not infer schema equivalence from counts alone.
 
 ## Academic model and access
 
 - Academic records remain split between `teaching_classes`/`teaching_class_members` and `course_offerings`/`student_enrolments`/`tutor_assignments`; Q10 provides the explicit one-to-one link. Q10A reconciles an already-approved paid roster without creating entitlements or accounts.
 - Q91 grants authenticated UPDATE on only `teaching_classes.offering_id`; a trigger permits initial linking only when the authoritative role is Admin. Existing row-level policies remain enabled, and Assistant Admin class edits remain available.
 - Q92 grants only the `student_enrolments` INSERT and UPDATE columns used by the Q10A Admin RPC. It does not grant table-wide DML. Existing RLS policies continue to restrict row writes.
-- Q91 and Q92 are applied to QA only. QA tests confirmed Admin link success, Assistant Admin direct/RPC denial, programme/subject mismatch denial, paid roster repair and idempotence, and role-scoped lesson/quiz visibility. Test identities and records were transactionally rolled back.
+- Q91 and Q92 are applied to QA and production. QA tests confirmed Admin link success, Assistant Admin direct/RPC denial, programme/subject mismatch denial, paid roster repair and idempotence, and role-scoped lesson/quiz visibility. Test identities and records were transactionally rolled back. Production received only these additive grants and trigger; no class, enrolment, or test records were created.
 - The database role matrix is not a live browser/GoTrue session test. Issue #36 remains open for the broader live academic acceptance and owner-managed workflow checks.
 
 ## Current data snapshot
