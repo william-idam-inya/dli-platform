@@ -194,7 +194,7 @@ export default function TutorPayrollPage(){
       :<p>Your programme assignment is active. DLI administration has not recorded compensation terms for this programme yet.</p>}
    </article>)}
    {!programmeCompensation.length&&!loading&&<p className="academic-empty">No programme has been assigned to you yet. Programme compensation will appear here when DLI assigns you to a class.</p>}
-   <p className="academic-code-hint">These are assignment terms. The platform does not count classes taught or calculate amounts owed. Actual transfer status appears below after DLI records a completed transfer.</p>
+   <p className="academic-code-hint">These are assignment terms. Class-count rules and payout dates have not been set. This page does not calculate amounts owed or future payment dates. Actual transfer status appears below after DLI records a completed transfer.</p>
   </section>:<section className="panel">
    <div className="panel-heading"><div><h2>Approved baseline finance terms</h2></div></div>
    {rates.map(rate=>rate.audience_role==='tutor'
