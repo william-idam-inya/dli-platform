@@ -1,44 +1,33 @@
 # DLI-ONLINE testing and release report
 
-Updated: 2026-12-06 (Africa/Lagos). Production release: PR #130, merge commit `f9912426037df179b9535325f65684449988f902`.
+Updated: 2026-12-07 (Africa/Lagos). Existing Q82 production release: PR #130, merge commit `f9912426037df179b9535325f65684449988f902`.
 
-## Release verification
+## Current release candidate checks
 
 | Check | Result | Evidence and limit |
 |---|---|---|
-| GitHub CI for release candidate | Passed | TypeScript, source guards, browser bundle, migration integrity, and configured build checks passed on the release candidate before merge. |
-| Cloudflare Pages production deployment | Passed | Project `dli-platform-prod` published deployment `ddc10ab9-3da8-4fb9-b3ed-78ae12f7a144` from `main` at the merge commit. |
-| Follow-up terminology correction | Passed | Commit `d28353d1c10816c9a02b57f74a9cc650e9f96859` deployed as `e915eb5a-04bc-42de-a303-3ff0300fb032`; Timetable and Attendance now label offering counts accurately. Cloudflare build/deploy stages passed. |
-| Production page delivery | Passed | `https://dli-platform-prod.pages.dev/academics` returned HTTP 200. |
-| Production Admin visual check | Passed | Authenticated Admin reviewed Overview, People, Academics, Timetable, Finance, Messages & Support, Activity Log, and Study resources. Pages shared the single sidebar, compact header, and announcement ticker; the Messages view displayed the split-pane layout. Desktop Admin only; not a full accessibility or role audit. |
-| Production migration history | Passed | 141 migrations through Q90, with Q10/Q10A and Q33–Q35 also present. `teaching_classes.offering_id` references `course_offerings.id`; this verifies the schema link, not populated class flows. |
-| Production schema/function checks | Passed | Confirmed Drive-folder resources and urgent-announcement field, retired conference RPC permission, external-meeting RPC access, attachment cleanup correlation, and protected timetable save. |\n| Notification function alignment | Passed | Redeployed `send-call-push` as version 9 from current `main` source. Seven scheduled requests after deployment returned HTTP 200; no new calls to the retired conference-reminder RPC failed. |\n| Q90 media-index repair | Passed | Production migration `20261206193529` removes `dli_conference_rooms` and `dli_notices` from the security-invoker media view, drops their obsolete revision triggers, and resolves the `platform_media_facets()` permission error. No matching permission errors were logged after application. |
-| Supabase critical security issues | Passed | No critical findings reported. Two warning-level findings are listed below. |
-| Backup restore | Passed with limits | Restored schema, rows, Auth identities and Storage metadata into an isolated local Supabase stack. All 135 SQL-table counts matched the backup there. The local Auth image lacked two columns for the empty `auth.custom_oauth_providers` table, so that empty table's COPY block was omitted. |
-| Private Storage recovery | Passed | All 10 private objects were retrieved and verified by size and MD5 against R2 ETags; total 1,726,007 bytes. |
-| Production/backup row comparison | Reviewed | 131 of 135 table counts match. Expected ephemeral differences: sessions 4→3; MFA AMR claims 4→3; refresh tokens 90→12; push outbox 33→0. |
-| Source role matrix | Passed | 26 role cases and 27 guarded routes. This is source-level checking, not live database RLS impersonation. |
-| Targeted mobile QA | Passed | Prior authenticated QA Admin checks verified the drawer and class form at 390 × 844 without horizontal overflow, plus Finance plan copy. This was targeted QA review, not a full device/accessibility audit. |
+| Q90/Q91/Q92 migration integrity | Passed locally | Manifest covers 143 migration files; `check:migration-integrity-tests`, `check:migration-integrity`, and `prebuild` passed. |
+| Production-configured frontend build | Passed locally | K4 accepted the production Supabase project/origin; TypeScript, Vite, and K3 bundle inspection passed. No production deployment occurred in this build. |
+| Q91 Admin class link | Passed in QA | Rollback-only authenticated-role transaction linked a paid teaching class to its exact approved offering. |
+| Q91 Assistant Admin negatives | Passed in QA | Both direct `offering_id` update and the Q10 RPC were denied. Table-wide UPDATE remains false; only the column grant is present. |
+| Q10 mismatch and Q10A roster reconciliation | Passed in QA | Programme/subject mismatch was rejected. Q92 column grants enabled paid roster repair (one reactivation and one stale-enrolment revocation) and a second run was idempotent. No table-wide enrolment DML grant was added. |
+| Role-scoped learning access | Passed in QA SQL simulation | Admin, Owner, Assistant Admin, assigned Tutor, and enrolled Paid Student saw permitted content; unassigned Tutor, Free Student, unrelated Paid Student, and revoked Student were denied. Lesson, internal quiz, external quiz, and class archive behavior were checked. This does not test GoTrue/browser sessions. |
+| Fixture rollback | Passed in QA | Synthetic auth users, classes, offerings, lessons, quizzes and enrolments are absent after rollback. QA row counts returned to their starting values. |
+| Production database untouched | Passed | Production remains at Q90; Q91/Q92 have not been applied and no production records changed. |
+| GitHub PR checks / Cloudflare deployment | Pending | Latest main Pages deployment failed the K6 gate because Q90 was missing from the integrity manifest. The local candidate now covers Q90-Q92. |
 
-## Production security warnings
+## Prior release and recovery evidence
 
-The production Supabase advisor reported no critical findings and two warning-level findings:
+The Q82 UI redesign was previously released and visually checked in the authenticated desktop Admin workspace. The source guards cover the shared sidebar/header/ticker, role themes, Drive routing, announcements, external Meet links, retired LMS UI and responsive navigation. The current Q91/Q92 candidate contains no runtime UI changes.
 
-1. **Leaked Password Protection disabled.** Auth is not checking new passwords against known compromised-password lists. See the [Supabase Auth password security guide](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection).
-2. **Authenticated SECURITY DEFINER function.** Signed-in users can execute `public.dli_register_push_subscription(...)`. Its implementation scopes writes to `auth.uid()`, validates payloads, and prevents modifying another user's subscription. Review the [database linter guidance](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable) before changing the grant or function mode.
+A disposable local Supabase restore matched all 135 SQL-table counts to the R2 backup; 10 private Storage objects were verified by size and MD5. Production/backup counts matched in 131 of 135 tables, with expected differences limited to ephemeral Auth sessions/tokens and the push outbox. Dashboard Auth settings were not part of the backup.
 
-## Acceptance work not completed
+## Security findings
 
-- Production has active authorized accounts for owner, admin, assistant_admin and student (one each), but no tutor account or paid entitlement. Approved non-Admin credentials were unavailable, so live sessions for those roles were not tested.
-- Production contains 0 teaching classes, 0 class members, 0 student enrolments, 0 tutor assignments, and 1 active course offering. No synthetic records were created. The schema link exists, but positive/negative class, Drive-folder, broadcast and cross-class RLS flows remain unverified under Issue #36.
-- The production Admin dashboard was reviewed; not every authenticated page, device size, or accessibility path was reviewed.
-- Supabase Dashboard Auth settings were not included in the R2 backup and were not independently exported/restored.
-- Owner-managed class rosters, schedule, Drive folders, content, attendance, and live Meet operations were not verified as production business workflows.
+The production Supabase advisor reported no critical findings. Two warnings remain: leaked password protection is disabled, and authenticated users can execute the user-scoped `dli_register_push_subscription` SECURITY DEFINER RPC. The RPC binds records to `auth.uid()` and validates subscription data.
 
-## QA evidence
+## Remaining limits
 
-Before release, the candidate's configured GitHub checks and Cloudflare Pages QA deployment passed. Existing source guards covered the shared shell, role routing, external Drive resources, announcements, meeting links, retired LMS UI, responsive sidebar, and migration integrity. QA had no authorized identities for all six roles and lacked live teaching fixtures, so QA source checks were not treated as live cross-role acceptance.
-
-## Conclusion
-
-The Q82 release and its Q90 follow-up repair are live in production. The available delivery, Admin visual, migration, database, and recovery checks passed, and the push notification health alert cleared. Role-specific live acceptance and the security warnings above remain explicitly unverified or unresolved.
+- QA acceptance above uses database role simulation with rollback-only synthetic identities, not separate live browser/GoTrue sessions.
+- Issue #36 remains open for broader live role acceptance, concurrent changes/orphan cleanup, and real owner-managed teaching operations.
+- Production Q91/Q92 migrations and the refreshed Pages deployment are pending GitHub checks and release publication.
