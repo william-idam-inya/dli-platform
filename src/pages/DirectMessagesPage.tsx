@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { createPortal } from 'react-dom';
 import { Check, CheckCheck, ChevronLeft, Copy, Download, Flag, Forward, LockKeyhole, MessageCircle, Pencil, Pin, Plus, RefreshCw, Reply, Search, ShieldCheck, Trash2, X } from 'lucide-react';
 import { useAuth } from '../auth/AuthProvider';
+import { displayRoleLabel } from '../auth/permissions';
 import { supabase } from '../lib/supabase';
 import DirectMessageComposer from '../components/DirectMessageComposer';
 import {useDirectRealtime} from '../lib/useDirectRealtime';
@@ -703,7 +704,7 @@ export default function DirectMessagesPage({initialCompose=false}:{initialCompos
               onClick={()=>{setComposeOpen(false);setSearch('');}}><X size={18}/></button>
           </div>
           {mode==='inbox'&&<section className="dli-direct-contacts">
-          {(account?.role==='owner'||account?.role==='admin'||account?.role==='assistant_admin')&&<p className="dli-direct-empty">Only active accounts registered in the live DLI Platform appear here. To add students or tutors, invite them through the production user register.</p>}
+          {(account?.role==='owner'||account?.role==='admin'||account?.role==='assistant_admin')&&<p className="dli-direct-empty">Only active DLI accounts appear here. Invite students or tutors from People to start a conversation.</p>}
           {chatRoles.map(group=>{
             const people=newConversationContacts.filter(c=>memberGroup(c.user_id)===group.id&&
               c.full_name.toLowerCase().includes(search.trim().toLowerCase()));
@@ -725,7 +726,7 @@ export default function DirectMessagesPage({initialCompose=false}:{initialCompos
                 aria-label={'Start a private chat with '+c.full_name}
                 aria-busy={openingContactId===c.user_id}>
                 <span><strong>{c.full_name}</strong>
-                  <small>{openingContactId===c.user_id?'Opening conversation…':c.member_role.replaceAll('_',' ')}</small>
+                  <small>{openingContactId===c.user_id?'Opening conversation…':displayRoleLabel(c.member_role)}</small>
                 </span>
               </button>
             </div>)}
@@ -753,7 +754,7 @@ export default function DirectMessagesPage({initialCompose=false}:{initialCompos
                 aria-label={'View '+person.full_name+' class profile'}>
                 <ChatMemberAvatar userId={person.user_id} name={person.full_name}/>
                 <span><strong>{person.full_name}</strong>
-                  <small>{person.subjects?.join(', ')||person.member_role.replaceAll('_',' ')}</small>
+                  <small>{person.subjects?.join(', ')||displayRoleLabel(person.member_role)}</small>
                 </span>
               </button>)}
             {!classProfiles.length&&!classProfilesError&&

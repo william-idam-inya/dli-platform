@@ -16,6 +16,14 @@ type Slot = {id:string;student_id:string;student_name:string;subject_id:string;s
 type Bank = {id:boolean;bank_name:string;account_name:string;account_number:string;is_active:boolean};
 const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const formatNGN=(v:string|number)=>new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:2}).format(Number(v));
+const localDateLabel=(value:string)=>{
+ const date=new Date(value.length===10?value+'T12:00:00+01:00':value);
+ return Number.isNaN(date.getTime())?'Date unavailable':new Intl.DateTimeFormat('en-NG',{timeZone:'Africa/Lagos',day:'numeric',month:'short',year:'numeric'}).format(date);
+};
+const billingMonthLabel=(value:string)=>{
+ const date=new Date(value.slice(0,7)+'-01T12:00:00+01:00');
+ return Number.isNaN(date.getTime())?'Month unavailable':new Intl.DateTimeFormat('en-NG',{timeZone:'Africa/Lagos',month:'long',year:'numeric'}).format(date);
+};
 const roleStaff=new Set(['owner','admin','assistant_admin']);
 const planOptions=[
   {id:'group_5_science',name:'Group of 5 Students'},
@@ -319,10 +327,10 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false}:{b
       </div></div>
       {selectedRenewal&&<div className="private-bank-card">
         <strong>Existing monthly tuition cycle</strong>
-        <p>Last confirmed bank credit: {selectedRenewal.last_credit_on}</p>
-        <p>Next due: <strong>{selectedRenewal.next_due_on}</strong></p>
+        <p>Last confirmed bank credit: {localDateLabel(selectedRenewal.last_credit_on)}</p>
+        <p>Next due: <strong>{localDateLabel(selectedRenewal.next_due_on)}</strong></p>
         <p>Plan: {selectedRenewal.plan_label} · {formatNGN(selectedRenewal.monthly_amount_ngn)} per month</p>
-        <p>Enrolment status: {selectedRenewal.state}</p>
+        <p>Enrolment status: {selectedRenewal.state==='active'?'Active':selectedRenewal.state==='paused'?'Paused':'Completed'}</p>
         <button type="button" className="user-outline-button" onClick={()=>{
           setMonth(selectedRenewal.next_due_on.slice(0,7));
           setAmount(String(selectedRenewal.monthly_amount_ngn));
@@ -371,19 +379,19 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false}:{b
       {(isStudent?renewals:renewals.filter(r=>r.student_id===chosenStudent)).map(r=>
         <div className="private-bank-card" key={r.student_id}>
           <strong>Current tuition renewal</strong>
-          <p>Last confirmed bank credit: {r.last_credit_on}</p>
-          <p>Next payment due: <strong>{r.next_due_on}</strong></p>
-          <p>Cycle status: {r.state}{r.state==='active'&&new Date(r.next_due_on+'T23:59:59+01:00')<new Date()?' · Overdue for review':''}</p>
+          <p>Last confirmed bank credit: {localDateLabel(r.last_credit_on)}</p>
+          <p>Next payment due: <strong>{localDateLabel(r.next_due_on)}</strong></p>
+          <p>Cycle status: {r.state==='active'?'Active':r.state==='paused'?'Paused':'Completed'}{r.state==='active'&&new Date(r.next_due_on+'T23:59:59+01:00')<new Date()?' · Overdue for review':''}</p>
           <small>An overdue date does not automatically revoke admission. DLI administration determines continuation or completion.</small>
         </div>)}
       {!selectedFees.length&&!loading&&<p className="academic-empty">No individual monthly fee has been assigned yet.</p>}
       <div className="private-fee-list">
         {selectedFees.map(f=><article className="private-fee-item" key={f.id}>
           <div className="private-fee-header"><div><strong>{isStaff?f.student_name+' · ':''}{f.plan_label}</strong>
-            <small>Reference month: {f.billing_month.slice(0,7)}</small></div>
+            <small>Reference month: {billingMonthLabel(f.billing_month)}</small></div>
             <span className={'private-pill private-'+f.payment_status}>{billingStatus[f.payment_status]}</span></div>
           <p className="private-fee-amount">{formatNGN(f.amount_ngn)}</p>
-          {f.period_starts_on&&f.next_due_on&&<p className="academic-code-hint">Actual bank credit: {f.period_starts_on} · Next monthly due: <strong>{f.next_due_on}</strong></p>}
+          {f.period_starts_on&&f.next_due_on&&<p className="academic-code-hint">Actual bank credit: {localDateLabel(f.period_starts_on)} · Next monthly due: <strong>{localDateLabel(f.next_due_on)}</strong></p>}
           {isStudent&&['assigned','rejected'].includes(f.payment_status)&&<div className="private-upload">
             <label htmlFor={'l1-proof-'+f.id}>Payment evidence (PDF, JPEG or PNG; maximum 5 MB)</label>
             <input id={'l1-proof-'+f.id} type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"

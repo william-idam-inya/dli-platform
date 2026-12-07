@@ -2,6 +2,7 @@ import {useCallback,useEffect,useMemo,useState,type FormEvent} from 'react';
 import {confirmAction} from '../components/ConfirmationDialogService';
 import {CalendarClock,ExternalLink,Plus,RefreshCw,XCircle} from 'lucide-react';
 import {useAuth} from '../auth/AuthProvider';
+import {displayRoleLabel} from '../auth/permissions';
 import {supabase} from '../lib/supabase';
 import './MeetingsPage.css';
 
@@ -62,7 +63,7 @@ export default function MeetingsPage(){
     <label>Google Meet link<input required type="url" placeholder="https://meet.google.com/…" value={url} onChange={e=>setUrl(e.target.value)}/></label>
     <label>Details (optional)<textarea rows={3} maxLength={3500} value={description} onChange={e=>setDescription(e.target.value)}/></label>
     <div className="meetings-time-grid"><label>Start date &amp; time (WAT)<input type="datetime-local" required value={starts} onChange={e=>setStarts(e.target.value)}/></label><label>End date &amp; time (WAT)<input type="datetime-local" required value={ends} onChange={e=>setEnds(e.target.value)}/></label></div>
-    <fieldset><legend>Invite active students and tutors ({selected.length} selected)</legend><input type="search" placeholder="Filter by name or role" value={search} onChange={e=>setSearch(e.target.value)}/><div className="meeting-people-list">{filtered.map(p=><label className="meeting-check" key={p.auth_user_id}><input type="checkbox" checked={selected.includes(p.auth_user_id)} onChange={e=>setSelected(s=>e.target.checked?[...new Set([...s,p.auth_user_id])]:s.filter(x=>x!==p.auth_user_id))}/>{p.full_name} <small>{p.role}</small></label>)}{!filtered.length&&<p>No active accounts found.</p>}</div></fieldset>
+    <fieldset><legend>Invite active students and tutors ({selected.length} selected)</legend><input type="search" placeholder="Filter by name or role" value={search} onChange={e=>setSearch(e.target.value)}/><div className="meeting-people-list">{filtered.map(p=><label className="meeting-check" key={p.auth_user_id}><input type="checkbox" checked={selected.includes(p.auth_user_id)} onChange={e=>setSelected(s=>e.target.checked?[...new Set([...s,p.auth_user_id])]:s.filter(x=>x!==p.auth_user_id))}/>{p.full_name} <small>{displayRoleLabel(p.role)}</small></label>)}{!filtered.length&&<p>No active accounts found.</p>}</div></fieldset>
     <p className="user-caption">Waiting-room applicants are not selectable until they have an active DLI account.</p>
     <button className="academic-submit" disabled={saving||loading||!people.length}><Plus size={16}/>{saving?'Scheduling…':'Schedule meeting'}</button>
    </form>

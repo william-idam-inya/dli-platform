@@ -121,7 +121,7 @@ export default function PaidEnrollmentPage(){
      }
    }
    setError(null);
-  }catch{setError('The enrolment service is temporarily unreachable.');}
+  }catch(cause){console.error('Student plan data load failed',cause);setError('Student plan information could not be loaded right now. Please try again.');}
   finally{setLoading(false);}
  },[account?.id,isStudent,isManager,canManageBank]);
  useEffect(()=>()=>{if(previewUrl.current)URL.revokeObjectURL(previewUrl.current);},[]);
@@ -209,7 +209,7 @@ export default function PaidEnrollmentPage(){
     p_bank_reference:decision==='approved'?reference:null,
    });
    if(res.error||res.data!==true){setError('Review was not confirmed. Verify the application status and bank receipt before retrying.');return;}
-   setNotice(decision==='approved'?'Paid access granted by the database. Class assignment may now proceed.':'Request rejected and recorded.');
+   setNotice(decision==='approved'?'Paid access approved. Class assignment may now proceed.':'Request rejected and recorded.');
    await load();
   }catch{setError('The review result could not be confirmed. Refresh before retrying.');}
   finally{setBusy(false);}
@@ -339,10 +339,12 @@ export default function PaidEnrollmentPage(){
     <strong>Monthly learner fee: {monthlyRate===null?'Unavailable':money(monthlyRate)}</strong>
     <div className="upgrade-programme-details">
      <h3>Programme timetable</h3>
-     <p>Classes begin 1 December 2026. The programme window is Tuesday, Wednesday and Friday, 7–10 PM WAT. Friday includes a one-hour assessment. Saturday classes are free.</p>
-     <p>English Language, Physics and Chemistry use shared classes. Mathematics and Biology are proposed simultaneous breakout tracks with separate class links. The working timetable gives each subject two hours weekly; administrators can configure it after timetable review.</p>
-     <p>Daily learning is planned around one past-question video and a five-question quiz, with subject rotation. Tutor selection includes theory and practical LIVEBOARD assessment. Subject lessons, quizzes and assignment instructions are provided through each class's authorised Google Drive folder.</p>
-     <p className="academic-code-hint">The 2-hour subject allocation is a proposed, configurable timetable and remains subject to DLI administration review.</p>
+     <ul>
+      <li><strong>Schedule Window:</strong> Classes begin 1 December 2026. The schedule is Tuesday, Wednesday and Friday, 7–10 PM WAT. Friday includes a one-hour assessment; Saturday classes are free.</li>
+      <li><strong>Subject Tracks:</strong> English Language, Physics and Chemistry use shared classes. Mathematics and Biology are proposed simultaneous breakout tracks with separate class links. Each subject is planned for two hours weekly.</li>
+      <li><strong>Daily Structure:</strong> One past-question video and a five-question quiz, with subject rotation. Tutor selection includes theory and practical LIVEBOARD assessment. Lessons, quizzes and assignment instructions are provided through each class's authorised Google Drive folder.</li>
+      <li><strong>Review Policy:</strong> The two-hour subject allocation is a proposed, configurable timetable and remains subject to DLI administration review.</li>
+     </ul>
     </div>
     <label htmlFor="upgrade-programme">Programme</label>
     <select id="upgrade-programme" required value={programme} onChange={e=>{
@@ -371,7 +373,7 @@ export default function PaidEnrollmentPage(){
 
   {isStudent&&current&&<section className="panel">
    <div className="panel-heading"><div>
-    <h2>{plans.find(p=>p.id===current.plan_code)?.name??current.plan_code}</h2>
+    <h2>{plans.find(p=>p.id===current.plan_code)?.name??'DLI-ONLINE Comprehensive JAMB / WAEC / NECO Tutorial'}</h2>
     <p className="user-caption">{statusText[current.status]}</p>
    </div></div>
    <p className="upgrade-amount">{money(current.amount_ngn)} / month</p>
@@ -425,7 +427,7 @@ export default function PaidEnrollmentPage(){
    </div></div>
    {!requests.length&&!loading&&<p className="academic-empty">No paid-enrolment applications have been received.</p>}
    <div className="upgrade-requests">{requests.map(req=><article key={req.id}>
-    <div><strong>{req.plan_code.replaceAll('_',' ')} · {money(req.amount_ngn)}</strong>
+     <div><strong>{plans.find(p=>p.id===req.plan_code)?.name??'DLI learning plan'} · {money(req.amount_ngn)}</strong>
      <small>Status: {statusText[req.status]}</small>
      <small>Student: <strong>{studentNames[req.student_id]||'Name unavailable'}</strong></small>
      <Link className="user-outline-button" to={'/members/'+encodeURIComponent(req.student_id)}>

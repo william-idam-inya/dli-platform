@@ -25,7 +25,7 @@ export default function RoleProfileFields(){
    const row=(result.data as RoleProfile|null)??emptyRoleProfile(id);
    setProfile(result.data?row:null);setDraft(row);
    setSubjectsText(row.specializations.join(', '));
-  }catch(e){setError(e instanceof Error?e.message:'Profile service is unavailable.');}
+  }catch(cause){console.error('Role profile load failed',cause);setError('Your profile could not be loaded right now. Please try again.');}
   finally{setLoading(false);}
  },[account?.id]);
  useEffect(()=>{void load();},[load]);
@@ -56,7 +56,7 @@ export default function RoleProfileFields(){
    if(verified.error||!verified.data||verified.data.city!==payload.city)
      throw new Error('Profile was saved, but confirmation failed. Refresh before trying again.');
    setProfile({...draft,...payload});setNotice('Your '+profileRoleLabel(account?.role??'').toLowerCase()+' has been saved and verified.');
-  }catch(cause){setError(cause instanceof Error?cause.message:'Could not save your profile.');}
+  }catch(cause){console.error('Role profile save failed',cause);setError('Your profile could not be saved right now. Please try again.');}
   finally{setSaving(false);}
  }
  return <section className="panel dli-role-profile">

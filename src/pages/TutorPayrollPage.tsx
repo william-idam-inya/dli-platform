@@ -175,7 +175,7 @@ export default function TutorPayrollPage(){
      ?<p key={rate.audience_role}><strong>Tutor:</strong> {money(rate.tutor_per_class_ngn??0)} per class taught plus {money(rate.tutor_data_allowance_monthly_ngn??0)} monthly data allowance.</p>
      :<p key={rate.audience_role}><strong>Student:</strong> {rate.plan_label} — {money(rate.student_monthly_ngn??0)} per month.</p>)}
    {!rates.length&&!loading&&<p role="status">Current compensation terms could not be loaded.</p>}
-   <p className="academic-code-hint">The class-count definition and payout timing are not configured. DLI does not calculate amounts owed or future payment dates here.</p>
+     <p className="academic-code-hint">Class-count rules and payout dates have not been set. This page does not calculate amounts owed or future payment dates.</p>
   </section>
   {canManage&&<section className="panel">
    <div className="panel-heading"><div><h2>Record an actual manual transfer</h2>

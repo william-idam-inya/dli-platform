@@ -219,11 +219,10 @@ export default function AttendancePage(){
           const existing=currentMark(e.student_id);
           const chosen=pending[e.student_id]??existing?.status??'';
           const name=profiles.find(p=>p.id===e.student_id)?.display_name
-            ||'Student · '+e.student_id.slice(0,8);
+            ||'Student';
           return <div className="attendance-roster-row" key={e.student_id}>
             <div className="attendance-learner">
               <strong>{name}</strong>
-              <small>Student ID: {e.student_id.slice(0,8)}…</small>
               <span className={existing
                 ?existing.status==='present'?'academic-badge active':'academic-badge inactive'
                 :'attendance-not-recorded'}>

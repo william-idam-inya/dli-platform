@@ -56,7 +56,11 @@ export default function GeoMapPicker({value,onPick,disabled}:{
      const selected={lat,lon};setCenter(selected);setPin(selected);setZoom(11);
      setStatus('Map centred. Click anywhere on the map to change the suggested pin.');
    }
-  }catch(cause){setStatus(cause instanceof Error?cause.message:'The map lookup was unavailable.');}
+  }catch(cause){
+   const expected=['No mapped locality was found for this point. Choose another point.','Could not find the selected city on the map.'];
+   if(cause instanceof Error&&expected.includes(cause.message))setStatus(cause.message);
+   else{console.error('Map location lookup failed',cause);setStatus('Location lookup could not be completed. Please try again.');}
+  }
   finally{setBusy(false);}
  }
  function clickMap(e:MouseEvent<HTMLDivElement>){

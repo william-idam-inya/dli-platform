@@ -56,7 +56,7 @@ export default function CommunicationDraftsPage() {
   const [error,setError] = useState<string|null>(null);
   const [notice,setNotice] = useState<string|null>(null);
   const refresh = useCallback(async () => {
-    if(!supabase){setError('Supabase is not configured.');setLoading(false);return;}
+    if(!supabase){setError('Message drafts are temporarily unavailable. Please try again later.');setLoading(false);return;}
     setLoading(true);
     const {data,error:readError} = await supabase.from('communication_drafts')
       .select('id,title,body,intended_audience,intended_channel,status,author_id,last_edited_by,created_at,updated_at')

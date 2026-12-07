@@ -84,7 +84,7 @@ export default function InstitutionalSettingsPage(){
       setEnrolmentOpen(enrolmentResult.error||!enrolmentResult.data?null:Boolean(enrolmentResult.data.is_enabled));
     }catch{
       setLinks([]);setEnrolmentOpen(null);
-      setError('Unable to reach Supabase. Governance status cannot be verified.');
+      setError('Institutional settings could not be verified right now. Please try again.');
     }finally{setLoading(false);}
   },[canView,mayViewGroupLinks]);
 
@@ -123,7 +123,7 @@ export default function InstitutionalSettingsPage(){
         ?'Group invitation saved to the private institutional settings register. No invitation was sent.'
         :'Group invitation cleared from the institutional settings register.');
     }catch{
-      setError('Could not contact the database. No update has been verified.');
+      setError('The setting could not be updated or verified. Please refresh and try again.');
     }finally{setSaving(null);}
   }
 
@@ -203,7 +203,7 @@ export default function InstitutionalSettingsPage(){
           <input id={item.key} type="url" value={inputs[item.key]}
             autoComplete="off" spellCheck={false}
             maxLength={512}
-            placeholder={isFounder?'https://chat.whatsapp.com/…':'Not configured'}
+            placeholder={isFounder?'https://chat.whatsapp.com/…':'Add an approved invitation link'}
             disabled={!isFounder||loading||saving!==null||!record}
             onChange={event=>setInputs(previous=>({...previous,[item.key]:event.target.value}))}/>
           <div className="institutional-settings-link-bottom">

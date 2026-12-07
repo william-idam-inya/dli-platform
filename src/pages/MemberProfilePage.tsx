@@ -131,7 +131,8 @@ export default function MemberProfilePage(){
      void client.storage.from('dli-member-avatars').remove([profile.avatar_path]);
   }catch(cause){
    if(uploaded&&!linked)await client.storage.from('dli-member-avatars').remove([path]);
-   const message=cause instanceof Error?cause.message:'Photo could not be uploaded. Please retry.';
+   console.error('Profile photo save failed',cause);
+   const message='Photo upload was not completed. Refresh your profile and try again.';
    setPhotoStatus(linked?'Saved to your account, but final verification needs a refresh.':'Photo upload was not completed.');
    setError(message);
    // The editor stays open on a failed pre-link upload, so cropping is not lost.

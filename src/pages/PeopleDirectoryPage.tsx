@@ -25,7 +25,7 @@ export default function PeopleDirectoryPage({studentsOnly=false}:{studentsOnly?:
  const [collapsed,setCollapsed]=useState<string[]>([]);
  const staff=account?.role==='owner'||account?.role==='admin'||account?.role==='assistant_admin';
  const load=useCallback(async()=>{
-  if(!supabase){setLoading(false);setError('DLI people directory is not configured.');return;}
+  if(!supabase){setLoading(false);setError('The people list is temporarily unavailable. Please try again later.');return;}
   setLoading(true);
   try{
    const [response,auth]=await Promise.all([supabase.rpc('dli_people_directory'),supabase.auth.getUser()]);

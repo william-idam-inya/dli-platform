@@ -66,7 +66,17 @@ function TimetableWorkspace(){const [params]=useSearchParams();const view=params
  {id:'weekly',label:'Weekly Schedule',to:'/timetable?tab=weekly',sourcePath:view==='classes'?'/classes':'/schedule',content:view==='classes'?<ClassesWorkspacePage/>:<SchedulePage/>},
  {id:'meet',label:'Live Meet Links',to:'/timetable?tab=meet',sourcePath:'/meetings',content:<MeetingsPage/>},
 ]}/>;}
-function FinanceWorkspace(){return <WorkspacePage title="Finance" description="Review tutorial plans, tutor payroll and payment approvals." views={[
+function FinanceWorkspace(){
+ const {account}=useAuth();
+ const isAdminOwner=account?.role==='owner'||account?.role==='admin';
+ const description=isAdminOwner
+  ?'Review tutorial plans, tutor payroll and payment approvals.'
+  :account?.role==='student'
+   ?'Review your learning plan options and application status.'
+   :account?.role==='tutor'
+    ?'View the finance information available to your account.'
+    :'Review enrolment information available to your role.';
+ return <WorkspacePage title="Finance" description={description} views={[
  {id:'overview',label:'Overview',to:'/finance?tab=overview',sourcePath:'/finance',content:<FinancePage/>},
  {id:'plans',label:'Student Plans',to:'/finance?tab=plans',sourcePath:'/enrolment',content:<PaidEnrollmentPage/>},
  {id:'payroll',label:'Tutor Payroll',to:'/finance?tab=payroll',sourcePath:'/payroll',content:<TutorPayrollPage/>},

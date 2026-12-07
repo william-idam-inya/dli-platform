@@ -6,7 +6,7 @@ import {
 import InviteUserPage from '../auth/InviteUserPage';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
-import { isDliRole, roleLabels, type DliRole } from '../auth/permissions';
+import { displayRoleLabel, isDliRole, roleLabels, type DliRole } from '../auth/permissions';
 import { supabase } from '../lib/supabase';
 import { availableLifecycleActions } from '../lib/userLifecycle';
 import UserActionDialog, {type RegistryAction} from '../components/UserActionDialog';
@@ -50,6 +50,16 @@ function time(value: string): string {
 const statusLabels: Record<UserStatus, string> = {
   active: 'Active', pending: 'Pending', suspended: 'Suspended', revoked: 'Revoked',
 };
+function historyEventLabel(type:string){
+  const value=type.toLowerCase();
+  if(value.includes('invitation')||value.includes('invite'))return 'Invitation update';
+  if(value.includes('role'))return 'Role update';
+  if(value.includes('status')||value.includes('archive')||value.includes('restore'))return 'Account status update';
+  return 'Account update';
+}
+function historyStatusLabel(value:string){
+  return statusLabels[value as UserStatus]??'Updated';
+}
 
 export default function UserManagementPage() {
   const { account } = useAuth();
@@ -423,7 +433,7 @@ export default function UserManagementPage() {
                     ? <p className="user-caption">No recent activity for this account.</p>
                     : audit.filter(event=>event.details?.registry_id===user.id).slice(0,6)
                       .map(event=><div key={event.id} className="user-history-event">
-                        <strong>{event.event_type.replaceAll('.',' · ').replaceAll('_',' ')}</strong>
+                        <strong>{historyEventLabel(event.event_type)}</strong>
                         <small>{time(event.created_at)}</small>
                         {typeof event.details?.reason==='string' && <p>Reason: {event.details.reason}</p>}
                       </div>)}
@@ -460,10 +470,10 @@ export default function UserManagementPage() {
             <div className="user-audit-item" key={event.id}>
               <ShieldCheck size={16}/>
               <div>
-                <strong>{event.event_type.replaceAll('.', ' · ').replaceAll('_', ' ')}</strong>
+                <strong>{historyEventLabel(event.event_type)}</strong>
                 <span>{time(event.created_at)}</span>
-                {typeof event.details?.new_role === 'string' && <small>New role: {event.details.new_role.replaceAll('_', ' ')}</small>}
-                {typeof event.details?.new_status === 'string' && <small>New status: {event.details.new_status}</small>}
+                {typeof event.details?.new_role === 'string' && <small>New role: {displayRoleLabel(event.details.new_role)}</small>}
+                {typeof event.details?.new_status === 'string' && <small>New status: {historyStatusLabel(event.details.new_status)}</small>}
               </div>
             </div>
           ))}

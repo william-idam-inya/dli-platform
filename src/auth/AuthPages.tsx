@@ -88,10 +88,10 @@ export function AuthTemporarilyUnavailable() {
 
 export function MissingConfiguration() {
   if (deploymentIdentity.mismatch) return <AuthLayout
-    title="Deployment configuration mismatch"
-    intro="This Cloudflare address is connected to the wrong DLI environment. Secure sign-in is blocked until DLI administration corrects the deployment.">
+    title="Sign-in temporarily unavailable"
+    intro="We could not securely verify this sign-in. Please try again or contact DLI support.">
     <p role="alert" className="auth-feedback error">
-      Changing your account password will not correct a database mismatch.
+      Your account has not been changed. Contact DLI support if this problem continues.
     </p>
   </AuthLayout>;
   return <AuthLayout title="Sign-in unavailable" intro="DLI sign-in is temporarily unavailable.">
@@ -151,13 +151,6 @@ export function LoginPage() {
     </form>
     <div className="auth-links"><Link to="/forgot-password">Forgot your password?</Link></div>
     <p className="auth-helper">There is no public registration. Contact DLI administration to request access.</p>
-    {deploymentIdentity.kind==='qa'&&<p className="auth-helper">
-      <strong>QA testing:</strong> This site uses a separate account directory and password
-      from production. If your production password does not work here,
-      select <Link to="/forgot-password">Forgot your password?</Link> to
-      recover this QA account. Resetting it will not change your production password.
-    </p>}
-
   </AuthLayout>;
 }
 
@@ -218,7 +211,7 @@ export function ConfirmLinkPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!supabase) { setError('Supabase is not configured.'); return; }
+    if (!supabase) { setError('Sign-in is temporarily unavailable. Please try again later.'); return; }
     const params = new URLSearchParams(window.location.search);
     const tokenHash = params.get('token_hash');
     const type = params.get('type');

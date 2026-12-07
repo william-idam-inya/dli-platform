@@ -214,7 +214,7 @@ export default function FeedbackPage() {
               <div>
                 <strong>{categoryName(item.category)}</strong>
                 <small>Reported {when(item.created_at)}
-                  {staff?' · '+(roleLabels[item.submitted_role]??'DLI member')+' · Member '+item.submitted_by.slice(0,8):''}
+                  {staff?' · '+(roleLabels[item.submitted_role]??'DLI member')+' · DLI member':''}
                   {item.class_id?' · '+(classes.find(c=>c.id===item.class_id)?.subject_name??'Linked class'):''}</small>
               </div>
               <span className={'feedback-status feedback-status-'+item.status}>
@@ -223,7 +223,6 @@ export default function FeedbackPage() {
               </span>
             </div>
             <p className="feedback-message">{item.message}</p>
-          {staff&&<small className="feedback-reporter-id">Report ID: {item.id} · Reporter: {item.submitted_by}</small>}
             {staff&&<div className="feedback-review-actions" aria-label="Manage feedback review status">
               {(['new','reviewing','resolved'] as Status[]).filter(value=>value!==item.status)
                 .map(value=><button type="button" key={value}

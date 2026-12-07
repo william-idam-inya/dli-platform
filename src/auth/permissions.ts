@@ -22,6 +22,12 @@ export const roleLabels: Record<DliRole, string> = {
   student: 'Student',
 };
 
+export function displayRoleLabel(value:unknown):string {
+  return typeof value==='string'&&Object.hasOwn(roleLabels,value)
+    ?roleLabels[value as DliRole]
+    :'DLI member';
+}
+
 // These are navigation/UI restrictions. PostgreSQL RLS enforces data permissions.
 const routeRoles: Record<string, readonly DliRole[]> = {
   '/': DLI_ROLES,

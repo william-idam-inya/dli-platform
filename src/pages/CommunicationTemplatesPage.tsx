@@ -77,7 +77,7 @@ export default function CommunicationTemplatesPage() {
   const [error,setError]=useState<string|null>(null);
 
   const refresh=useCallback(async()=>{
-    if(!supabase){setLoading(false);setError('Supabase is not configured.');return;}
+    if(!supabase){setLoading(false);setError('Message templates are temporarily unavailable. Please try again later.');return;}
     setLoading(true);
     const {data,error:readError}=await supabase.from('communication_templates')
       .select('id,template_name,category,template_body,intended_audience,intended_channel,author_id,updated_at')

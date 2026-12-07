@@ -113,13 +113,13 @@ export default function OperationalReportsPage(){
       const next = Object.fromEntries(entries) as Partial<Record<ReportId,ReportValue>>;
       setValues(next);
       if (entries.some(([,r]) => r.error || r.count === null)) {
-        setError('Some database counts were unavailable. Unavailable values are not treated as zero.');
+        setError('Some report totals could not be verified. Missing values are left blank.');
       }
       setCheckedAt(new Date().toISOString());
     } catch {
       setValues({});
       setCheckedAt(null);
-      setError('Could not reach the database. No report totals can be verified right now.');
+      setError('Reports are unavailable right now. Please refresh and try again.');
     } finally {
       setLoading(false);
     }

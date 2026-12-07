@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { GraduationCap, LockKeyhole, ShieldCheck, UserRound, X } from 'lucide-react';
+import {displayRoleLabel} from '../auth/permissions';
 import { supabase } from '../lib/supabase';
 import ChatMemberAvatar from './ChatMemberAvatar';
 import './ChatMemberProfileOverlay.css';
@@ -142,7 +143,7 @@ export default function ChatMemberProfileOverlay({
             <div>
               <h2 id="dli-chat-profile-title">{profile.full_name}</h2>
               <p id="dli-chat-profile-description">
-                {roleName[profile.member_role]??profile.member_role.replaceAll('_',' ')}
+                {roleName[profile.member_role]??displayRoleLabel(profile.member_role)}
               </p>
             </div>
           </div>

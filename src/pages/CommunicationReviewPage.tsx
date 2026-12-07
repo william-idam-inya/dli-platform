@@ -53,7 +53,7 @@ export default function CommunicationReviewPage() {
   const refresh = useCallback(async () => {
     if (!supabase) {
       setLoading(false);
-      setError('Supabase is not configured.');
+      setError('Message review is temporarily unavailable. Please try again later.');
       return;
     }
     setLoading(true);

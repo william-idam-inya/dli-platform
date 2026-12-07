@@ -53,6 +53,11 @@ const newLesson=():LessonRow=>({key:crypto.randomUUID(),subject_id:'',tutor_id:'
 const meetValid=(url:string)=>/^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}(?:[/?#][A-Za-z0-9_=&%-]*)?$/.test(url);
 const tier=(type:ClassType)=>CLASS_TYPES.find(t=>t.id===type)??CLASS_TYPES[0];
 const dayTime=(c:ClassRow)=>WEEKDAYS[c.weekday]+' · '+c.starts_at.slice(0,5)+'–'+c.ends_at.slice(0,5)+' WAT';
+const CLASS_DATE=new Intl.DateTimeFormat('en-NG',{timeZone:'Africa/Lagos',day:'numeric',month:'short',year:'numeric'});
+const classDateLabel=(value:string)=>{
+  const date=new Date(value+'T12:00:00+01:00');
+  return Number.isNaN(date.getTime())?'Date unavailable':CLASS_DATE.format(date);
+};
 
 function errorMessage(e:unknown){
   const code=(e as {code?:string;message?:string}|null)?.code;
@@ -65,7 +70,7 @@ function errorMessage(e:unknown){
     return 'Check programme, academic level, subjects, tutors, class times and student eligibility.';
   }
   if(code==='42501')return 'You do not have permission to change this class, or the group is no longer editable.';
-  if(code==='PGRST202')return 'The unified two-tutor class service has not been deployed to this environment.';
+  if(code==='PGRST202')return 'Class scheduling is temporarily unavailable. Please contact DLI support if this continues.';
   return 'The class operation could not be completed. Refresh and review your selections.';
 }
 
@@ -620,7 +625,7 @@ export default function ClassesWorkspacePage(){
                     .sort((a,b)=>a.position-b.position)
                     .map(p=>({id:p.topic_id,title:topics.find(t=>t.id===p.topic_id)?.title??'Topic'})),
                   lesson.topics_per_meeting).map(week=><div key={week.meeting}>
-                    <time dateTime={week.date}>{week.date}</time>
+                    <time dateTime={week.date}>{classDateLabel(week.date)}</time>
                     <span>Meeting {week.meeting}: {week.topics.map(t=>t.title).join(' · ')}</span>
                   </div>)}
               </div>
@@ -681,16 +686,17 @@ export default function ClassesWorkspacePage(){
         <div className="classes-cards">{groups.map(group=>{
           const activeRows=group.rows.filter(c=>c.state!=='archived');
           const roster=membersByClass.get(group.first.id)??[];
-          const groupName=group.first.class_group_name||'Class '+group.id.slice(0,8);
+          const groupName=group.first.class_group_name||'Class group';
+          const groupState=group.state==='published'?'Published':group.state==='archived'?'Archived':'Draft';
           const canEdit=staff&&draftGroups.some(g=>g.id===group.id);
           return <article className="classes-card" key={group.id}>
             <div className="classes-card-heading">
               <div><h3><Users size={18}/>{groupName}</h3>
                 <small>{tier(group.first.class_type).label} · {group.rows.length} subject{group.rows.length===1?'':'s'}</small>
               </div>
-              <span className={'classes-state '+group.state}>{group.state}</span>
+              <span className={'classes-state '+group.state}>{groupState}</span>
             </div>
-            <p><CalendarClock size={15}/>Starts {group.first.class_start_date} · {activeRows.length} weekly subject sessions</p>
+            <p><CalendarClock size={15}/>Starts {classDateLabel(group.first.class_start_date)} · {activeRows.length} weekly subject sessions</p>
             {(staff||account?.role==='tutor')&&<p><GraduationCap size={15}/>Students: {roster.map(m=>m.student_name).join(', ')||'Not assigned yet'}</p>}
             <div className="ref-course-banner" aria-label="Class overview graphic">
               <div className="ref-course-banner-content">
@@ -724,7 +730,7 @@ export default function ClassesWorkspacePage(){
                       <summary>View all {deliveryByClass.get(c.id)?.length} scheduled meetings</summary>
                       {deliveryByClass.get(c.id)?.map(p=>
                         <span key={p.topic_id}>
-                          <time dateTime={p.meeting_date}>{p.meeting_date}</time>
+                          <time dateTime={p.meeting_date}>{classDateLabel(p.meeting_date)}</time>
                           <span>Meeting {p.meeting_number} · {topicsById.get(p.topic_id)??'Topic details unavailable'}</span>
                         </span>)}
                     </details>

@@ -60,8 +60,9 @@ export default function BrowserAlertPermission(){
       else{await enableDliDevicePush();setEnabled(true);}
       setPermission(typeof Notification==='undefined'?'unsupported':Notification.permission);
     }catch(problem){
-      const message=problem instanceof Error?problem.message:'Could not change device notification settings.';
-      setError(message+' '+(typeof navigator!=='undefined'&&/Android|iPhone|iPad/i.test(navigator.userAgent)?setupGuidance():''));
+      console.error('Device notification settings update failed',problem);
+      setError('Device alert settings could not be updated. Check your browser permissions and try again. '+
+        (typeof navigator!=='undefined'&&/Android|iPhone|iPad/i.test(navigator.userAgent)?setupGuidance():''));
     }finally{setBusy(false);}
   }
   return <section className="panel member-profile-alerts">

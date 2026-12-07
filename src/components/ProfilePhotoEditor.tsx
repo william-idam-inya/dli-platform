@@ -80,7 +80,9 @@ export default function ProfilePhotoEditor({file,disabled,onUpload,onCancel}:{
         'image/jpeg',.88));
       await onUpload(blob);
     }catch(cause){
-      setError(cause instanceof Error?cause.message:'The photo could not be uploaded.');
+      const expected=['Cropping is unavailable on this device. Try another browser.','Could not prepare the cropped image.'];
+      if(cause instanceof Error&&expected.includes(cause.message))setError(cause.message);
+      else{console.error('Profile photo crop or upload failed',cause);setError('The photo could not be uploaded. Please try again.');}
     }finally{setUploading(false);}
   }
   return <section className="member-photo-editor" aria-label="Crop and upload profile picture">

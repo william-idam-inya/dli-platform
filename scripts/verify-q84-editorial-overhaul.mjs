@@ -20,12 +20,11 @@ const q85=read('supabase/migrations/20261204153300_q85_drive_visibility_paid_cla
 const manifest=JSON.parse(read('scripts/migration-integrity-manifest.json'));
 
 assert.equal((shell.match(/<header className="redesign-topbar">/g)||[]).length,1,'App has one compact title/profile/notification header');
-assert.ok(shell.includes('<AnnouncementTicker/>')&&shell.includes('<ClassReminderBanner/>'),'Shared announcements and class reminder banners are mounted');
-assert.ok(shell.includes("location.pathname!=='/'&&<AnnouncementTicker/>"),
- 'The updates ticker is absent from every role dashboard and remains mounted on other routes');
+assert.ok(!shell.includes('AnnouncementTicker')&&shell.includes('<ClassReminderBanner/>'),
+ 'The dashboard updates ticker is removed while class reminders remain mounted');
 assert.ok(shell.includes('redesign-page-title')&&shell.includes('redesign-profile-label')&&shell.includes('WorkspaceNotificationBell'),'Header contains title, profile and bell');
 assert.ok(shell.includes('<GlobalSearch/>')&&
- !shell.slice(shell.indexOf('<header className="redesign-topbar">'),shell.indexOf('<AnnouncementTicker/>')).includes('GlobalSearch')&&
+ !shell.slice(shell.indexOf('<header className="redesign-topbar">'),shell.indexOf('<ClassReminderBanner/>')).includes('GlobalSearch')&&
  !shell.includes('DliMessageBadge'),'Global search lives in the sidebar, not the compact header');
 assert.ok(styles.includes('.dli-redesign.dli-sidebar-collapsed .desktop-sidebar { transform:none; visibility:visible; pointer-events:auto; }')&&
  styles.includes('.dli-redesign.dli-sidebar-collapsed .main-area { margin-left:var(--rd-sidebar-width); }'),

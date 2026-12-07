@@ -40,7 +40,7 @@ export default function CohortCurriculumPage(){
  const [notice,setNotice]=useState<string|null>(null);
 
  const refresh=useCallback(async()=>{
-  if(!supabase){setLoading(false);setError('DLI database is unavailable.');return;}
+  if(!supabase){setLoading(false);setError('Academic setup is temporarily unavailable. Please try again later.');return;}
   setLoading(true);
   try{
    const [p,l,c,s,h,o,t,plan]=await Promise.all([

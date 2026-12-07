@@ -2,12 +2,22 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, ShieldCheck, UserRound } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
-import { roleLabels, type DliRole } from '../auth/permissions';
+import { displayRoleLabel, type DliRole } from '../auth/permissions';
 import { supabase } from '../lib/supabase';
 import { profileRoleLabel, type RoleProfile } from '../lib/roleProfiles';
 import '../components/RoleProfileFields.css';
 type Basic={id:string;auth_user_id:string;full_name:string;email:string;role:DliRole;status:string};
 type Private={personal_name:string;date_of_birth:string;avatar_path:string;updated_at:string};
+const WAT_DATE=new Intl.DateTimeFormat('en-NG',{timeZone:'Africa/Lagos',day:'numeric',month:'short',year:'numeric'});
+function humanDate(value:string|null|undefined){
+ if(!value)return null;
+ const parsed=new Date(value.length===10?value+'T12:00:00+01:00':value);
+ return Number.isNaN(parsed.getTime())?null:WAT_DATE.format(parsed);
+}
+function statusLabel(value:string){
+ const labels:Record<string,string>={active:'Active',inactive:'Inactive',archived:'Archived',suspended:'Suspended',pending:'Pending'};
+ return labels[value]??'Status unavailable';
+}
 export default function MemberDetailPage(){
  const {userId}=useParams<{userId:string}>();
  const {account}=useAuth();
@@ -41,7 +51,10 @@ export default function MemberDetailPage(){
       if(!active)return;
       if(!img.error&&img.data){url=URL.createObjectURL(img.data);setPhoto(url);}
     }
-   }catch(e){if(active)setError(e instanceof Error?e.message:'Unable to open profile.');}
+   }catch(cause){
+    console.error('Member profile load failed',cause);
+    if(active)setError('This member profile could not be loaded. Refresh and try again.');
+   }
    finally{if(active)setLoading(false);}
   }
   void load();
@@ -62,17 +75,17 @@ export default function MemberDetailPage(){
     <div className="dli-member-detail-header">
       <div className="dli-member-detail-avatar">{photo?<img src={photo} alt="Member profile photograph"/>:<UserRound size={35}/>}</div>
       <div><h2>{personal?.personal_name||member.full_name}</h2>
-       <p>{roleLabels[member.role]||member.role} · {member.status}</p>
+       <p>{displayRoleLabel(member.role)} · {statusLabel(member.status)}</p>
        <small>{member.email}</small></div>
     </div>
     <h3>Institutional and personal details</h3>
     <dl className="dli-detail-grid">
       {field('Registered name',member.full_name)}
       {field('Personal name',personal?.personal_name)}
-      {field('Date of birth',personal?.date_of_birth)}
-      {field('Role',roleLabels[member.role])}
-      {field('Account status',member.status)}
-      {field('Last profile update',personal?.updated_at?.slice(0,10))}
+      {field('Date of birth',humanDate(personal?.date_of_birth))}
+      {field('Role',displayRoleLabel(member.role))}
+      {field('Account status',statusLabel(member.status))}
+      {field('Last profile update',humanDate(personal?.updated_at))}
     </dl>
     <h3>{profileRoleLabel(member.role)}</h3>
     {detail?<dl className="dli-detail-grid">

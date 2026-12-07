@@ -34,8 +34,13 @@ function displayDate(input:string):string {
   return Number.isNaN(d.getTime()) ? 'Date unavailable' : FORMAT_DATE.format(d)+' WAT';
 }
 function displayType(type:string):string {
-  // Event types are internal IDs, not untrusted display instructions.
-  return type.replaceAll('_',' ').replaceAll('.',' · ');
+  const family=type.split(/[._]/,1)[0];
+  const labels:Record<string,string>={
+    invitation:'Invitation activity',bootstrap:'Initial setup activity',
+    communications:'Communication activity',finance:'Finance activity',
+    academic:'Academic activity',learning:'Learning activity',attendance:'Attendance activity',
+  };
+  return labels[family]??'Institutional activity';
 }
 
 export default function AuditLogPage(){
@@ -71,7 +76,7 @@ export default function AuditLogPage(){
       .order('id',{ascending:false})
       .range(page*PAGE_SIZE,(page+1)*PAGE_SIZE-1);
     if(result.error){
-      setError('Audit events could not be loaded. Confirm the current database role and refresh.');
+      setError('Audit history could not be loaded. Check that you have permission to view it and refresh.');
       setEvents([]);setTotal(0);
     }else{
       setEvents((result.data??[]) as AuditEvent[]);
@@ -152,7 +157,7 @@ export default function AuditLogPage(){
           </div>
           <p><LockKeyhole size={13}/>
             {event.actor_id
-              ?'Actor reference: '+event.actor_id.slice(0,8)+'…'
+              ?'Recorded by an authorised DLI user'
               :'System action; no person recorded'}
           </p>
         </article>)}

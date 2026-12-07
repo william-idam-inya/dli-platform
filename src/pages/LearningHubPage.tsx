@@ -33,10 +33,14 @@ export default function LearningHubPage(){
  },[account?.id,account?.role]);
  useEffect(()=>{void refresh();},[refresh]);
  const classesByGroup=useMemo(()=>{
-  const groups=new Map<string,ClassRow[]>();
+  const groups=new Map<string,{key:string;label:string;rows:ClassRow[]}>();
   const wanted=params.get('class');
-  for(const row of classes.filter(item=>!wanted||item.id===wanted||item.class_group_id===wanted)){const key=row.class_group_name||row.id.slice(0,8);groups.set(key,[...(groups.get(key)??[]),row]);}
-  return [...groups.entries()];
+  for(const row of classes.filter(item=>!wanted||item.id===wanted||item.class_group_id===wanted)){
+   const key=row.class_group_id||row.id;
+   const group=groups.get(key)??{key,label:row.class_group_name||`${row.subject_name} classes`,rows:[]};
+   group.rows.push(row);groups.set(key,group);
+  }
+  return [...groups.values()];
  },[classes,params]);
  async function saveFolder(event:FormEvent<HTMLFormElement>,row:ClassRow){
   event.preventDefault();if(!supabase||!canEdit||saving)return;
@@ -49,6 +53,10 @@ export default function LearningHubPage(){
   setSaving('');
  }
  const roleTitle=account?.role==='student'?(account.studentTier==='paid'?'Paid student resources':'Free student resources'):account?.role==='tutor'?'Tutor resources':'Class resources';
+ const classTypeLabel=(value:string)=>({
+  free_demo:'Free Demo',group_5_science:'Group of 5 students',group_10:'Group of 10 students',private_1_to_1:'One-to-one class',
+ } as Record<string,string>)[value]??'DLI class';
+ const classStateLabel=(value:string)=>value==='published'?'Published':value==='archived'?'Archived':'Draft';
  if(account?.role==='assistant_admin'&&params.get('tab')==='attendance')return <Navigate to="/study" replace/>;
  if(params.get('tab')==='quizzes'){
   const classId=params.get('class');
@@ -60,12 +68,12 @@ export default function LearningHubPage(){
    <button className="user-outline-button" type="button" disabled={loading} onClick={()=>void refresh()}><RefreshCw size={15}/>Refresh</button>
   </header>
   {error&&<p role="alert" className="auth-feedback error">{error}</p>}{notice&&<p role="status" className="auth-feedback success">{notice}</p>}
-  {loading?<p className="dli-resource-empty" role="status">Loading your authorised subjects…</p>:classesByGroup.length===0?<section className="dli-resource-empty"><FolderOpen size={24}/><h3>No subject folders are assigned yet</h3><p>When DLI assigns you to a published class, its subject card and Google Drive folder will appear here.</p></section>:classesByGroup.map(([group,rows])=><section className="dli-resource-group" key={group}>
-   <header><div><p className="dli-eyebrow">{rows[0].class_type.replaceAll('_',' ')}</p><h3>{group}</h3></div><span>{rows.length} subject{rows.length===1?'':'s'}</span></header>
+  {loading?<p className="dli-resource-empty" role="status">Loading your authorised subjects…</p>:classesByGroup.length===0?<section className="dli-resource-empty"><FolderOpen size={24}/><h3>No subject folders are assigned yet</h3><p>When DLI assigns you to a published class, its subject card and Google Drive folder will appear here.</p></section>:classesByGroup.map(({key,label,rows})=><section className="dli-resource-group" key={key}>
+   <header><div><p className="dli-eyebrow">{classTypeLabel(rows[0].class_type)}</p><h3>{label}</h3></div><span>{rows.length} subject{rows.length===1?'':'s'}</span></header>
    <div className="dli-resource-grid">{rows.map(row=>{
     const current=drafts[row.id]??folders[row.id]??'';const isEditable=canEdit&&row.state!=='archived';const hasLink=Boolean(folders[row.id]);
     return <article className="dli-resource-card" key={row.id}>
-     <div className="dli-resource-card-heading"><span className="dli-resource-folder-icon"><FolderOpen size={18}/></span><span className={'dli-resource-state '+row.state}>{row.state}</span></div>
+     <div className="dli-resource-card-heading"><span className="dli-resource-folder-icon"><FolderOpen size={18}/></span><span className={'dli-resource-state '+row.state}>{classStateLabel(row.state)}</span></div>
      <p className="dli-eyebrow">Subject</p><h4>{row.subject_name}</h4>
      <p className="dli-resource-meta">{weekdays[row.weekday]} · {row.starts_at.slice(0,5)}–{row.ends_at.slice(0,5)} WAT</p>
      <p className="dli-resource-meta">Tutor · {row.tutor_name}</p>

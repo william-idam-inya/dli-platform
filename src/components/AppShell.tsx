@@ -9,7 +9,6 @@ import OfficialDliLogo from './OfficialDliLogo';
 import ProfileAvatar from './ProfileAvatar';
 import {disableDliDevicePush} from '../lib/pushNotifications';
 import WorkspaceNotificationBell from './WorkspaceNotificationBell';
-import AnnouncementTicker from './AnnouncementTicker';
 import ClassReminderBanner from './ClassReminderBanner';
 import GlobalSearch from './GlobalSearch';
 import {ConfirmationDialogHost} from './ConfirmationDialogService';
@@ -85,7 +84,7 @@ export default function AppShell({children}:{children:ReactNode}){
   window.addEventListener('keydown',key);
   return()=>{document.body.style.overflow=previous;window.removeEventListener('keydown',key);};
  },[mobileOpen]);
- async function signOut(){if(!supabase)return;setLogoutError(null);clearNotice();try{await disableDliDevicePush();}catch(error){setLogoutError(error instanceof Error?error.message:'Could not disable device alerts. Please retry before signing out.');return;}const {error}=await supabase.auth.signOut();if(error)setLogoutError('Could not sign out. Please retry.');}
+ async function signOut(){if(!supabase)return;setLogoutError(null);clearNotice();try{await disableDliDevicePush();}catch(error){console.error('Device alert cleanup failed during sign out',error);setLogoutError('Device alerts could not be turned off. Please try again before signing out.');return;}const {error}=await supabase.auth.signOut();if(error){console.error('Account sign out failed',error);setLogoutError('Could not sign out. Please retry.');}}
  async function toggleTheme(){if(themeBusy)return;const next=!dark;setDark(next);setThemeBusy(true);setThemeWarning(null);const result=await updatePreferredTheme(next?'dark':'light');if(!result.ok)setThemeWarning(result.warning??'Theme changed on this device but could not be saved.');setThemeBusy(false);}
  const activeItem=navigationItems.find(item=>item.path===location.pathname)||navigationItems.find(item=>item.path!=='/'&&location.pathname.startsWith(item.path));
  const tabName=new URLSearchParams(location.search).get('tab');
@@ -133,7 +132,6 @@ export default function AppShell({children}:{children:ReactNode}){
      </div>
     </div>
    </header>
-   {location.pathname!=='/'&&<AnnouncementTicker/>}
    <ClassReminderBanner/>
    <section className="page-content redesign-content">
     {logoutError&&<p role="alert" className="auth-feedback error">{logoutError}</p>}{themeWarning&&<p role="status" className="auth-feedback">{themeWarning}</p>}
