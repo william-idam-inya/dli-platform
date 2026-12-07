@@ -396,7 +396,7 @@ export default function PaidEnrollmentPage(){
   {canManageBank&&<section className="panel" id="enrolment-bank-settings">
    <div className="panel-heading"><div>
     <h2>Institutional bank details</h2>
-    <p className="user-caption">Owner, Admin and Assistant Admin may add or change the verified recipient account shown to applicants. Do not publish a personal or unconfirmed account.</p>
+    <p className="user-caption">Owner and Admin may add or change the verified recipient account shown to applicants. Do not publish a personal or unconfirmed account.</p>
    </div></div>
    <form className="upgrade-bank-form" onSubmit={e=>void saveBank(e)}>
     <label>Bank name<input required minLength={2} maxLength={120} value={bankDraft.bank_name}
