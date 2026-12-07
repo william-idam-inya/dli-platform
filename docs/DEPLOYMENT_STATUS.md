@@ -6,7 +6,7 @@ Last checked: 2026-12-07 (Africa/Lagos).
 
 - Cloudflare Pages project: `dli-platform-prod`; production branch: `main`; URL: https://dli-platform-prod.pages.dev.
 - The Q82 application redesign was merged in PR #130. Q91/Q92 production access fixes were merged in PR #134 at `cd110cf044decd90ce2bf85f75e59227659dc27f`.
-- The current successful Cloudflare Pages production deployment is `4c681663-5b7d-49b4-b7cc-94c3639b4a11`, built from PR #134's merge commit. The production URL `https://dli-platform-prod.pages.dev/academics` returned HTTP 200 with `text/html; charset=utf-8` after deployment.
+- The Q91/Q92 runtime release built from PR #134's merge commit as Cloudflare Pages deployment `4c681663-5b7d-49b4-b7cc-94c3639b4a11`. The follow-up docs-only PR #135 commit `20ce3f6f4edb773f0a900d384d7152373ebc7a9b` deployed successfully as `59bc90b6-488d-4baf-841d-bac330955674`; all deployment stages passed. The production URL `https://dli-platform-prod.pages.dev/academics` returned HTTP 200 with `text/html; charset=utf-8` after that build.
 - The Q82 UI redesign was already live; PR #134 changed database permissions and migration integrity metadata, not runtime UI components. No new visible UI elements were part of this release.
 - GitHub validation for PR #134 completed successfully. The release branch fixed the K6 migration-integrity gate by recording hashes for Q90-Q92.
 
