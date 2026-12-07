@@ -122,17 +122,6 @@
 .dli-redesign .mobile-backdrop { position:fixed; inset:0; z-index:80; background:rgb(15 23 42 / 45%); }
 .dli-redesign .redesign-mobile-drawer { position:fixed; inset:0 auto 0 0; z-index:81; box-sizing:border-box; width:min(310px,88vw); height:100dvh; max-height:100dvh; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; background:var(--rd-surface); color:var(--rd-text); border-right:1px solid var(--rd-border); box-shadow:0 10px 40px rgb(0 0 0 / 20%); }
 .dli-redesign .redesign-mobile-heading { position:sticky; top:0; z-index:5; height:56px; padding:0 15px; display:flex; align-items:center; justify-content:space-between; background:var(--rd-surface); border-bottom:1px solid var(--rd-border); }
-.dli-redesign .desktop-sidebar,
-.dli-redesign .redesign-topbar,
-.dli-redesign .redesign-mobile-drawer,
-.dli-redesign .redesign-mobile-heading,
-.dli-redesign .dli-dashboard-card {
- background-image:url('/assets/dli-background.png');
- background-size:cover;
- background-repeat:no-repeat;
- background-position:center;
- background-blend-mode:soft-light;
-}
 .dli-redesign .redesign-mobile-heading .icon-button { width:34px; height:34px; border:0; background:transparent; color:var(--rd-muted); }
 .dli-redesign .redesign-mobile-drawer :focus-visible { outline:2px solid var(--rd-brand); outline-offset:2px; }
 .dli-redesign .dli-announcement-ticker { position:sticky; top:var(--rd-header-height); z-index:24; min-height:38px; padding:0 clamp(16px,3vw,40px); display:flex; align-items:center; gap:11px; background:var(--rd-surface); border-bottom:1px solid var(--rd-border); color:var(--rd-muted); font-size:11.5px; }
@@ -171,20 +160,6 @@
 .dli-dashboard-card small { color:var(--rd-muted); font-size:12px; line-height:1.45; }
 .dli-dashboard-card>svg:last-child { color:var(--rd-muted); }
 .dli-dashboard-card-feature { border-color:color-mix(in srgb,var(--rd-brand) 32%,var(--rd-border)); }
-.dli-redesign .dli-dashboard-card {
- background-image:url('/assets/dli-background.png');
- background-size:cover;
- background-repeat:no-repeat;
- background-position:center;
- background-blend-mode:soft-light;
-}
-
-@media (max-width:700px) {
- .dli-redesign .redesign-mobile-drawer,.dli-redesign .redesign-mobile-heading { background-position:32% center; }
- .dli-redesign .redesign-topbar { background-position:68% 20%; }
- .dli-redesign .dli-dashboard-card { background-position:65% 78%; }
-}
-
 /* Study resources and their one-drive-link-per-subject cards. */
 .dli-study-page,.dli-broadcast-page { max-width:1180px; margin:0 auto; }
 .dli-study-intro { margin:0 0 26px; display:flex; align-items:flex-end; justify-content:space-between; gap:20px; }
@@ -306,4 +281,57 @@
  .dli-redesign .dli-ticker-all { display:none; }
  .dli-redesign .dli-ticker-message { flex:1; }
  .dli-broadcast-channels>button { min-width:116px; }
+}
+
+/* Keep the DLI artwork consistent on green work surfaces throughout every role route. */
+.dli-redesign .desktop-sidebar { --dli-art-position:0% 96%; }
+.dli-redesign .redesign-topbar,
+.dli-redesign .redesign-mobile-heading { --dli-art-position:52% 4%; }
+.dli-redesign .redesign-mobile-drawer { --dli-art-position:8% 70%; }
+.dli-redesign .dli-announcement-ticker { --dli-art-position:52% 8%; }
+.dli-redesign .page-content { --dli-art-position:65% 78%; }
+.dli-redesign .desktop-sidebar,
+.dli-redesign .redesign-topbar,
+.dli-redesign .redesign-mobile-drawer,
+.dli-redesign .redesign-mobile-heading,
+.dli-redesign .dli-announcement-ticker,
+.dli-redesign .dli-announcement-ticker.has-update,
+.dli-redesign .main-area .page-content :is(
+ .panel,
+ .section-block,
+ .ref-surface,
+ .module-card,
+ .dli-people-group,
+ .dli-dashboard-card,
+ .dli-resource-card,
+ .dli-direct-sidebar,
+ .dli-direct-thread,
+ .dli-direct-thread-head,
+ .dli-direct-message-list,
+ .dli-broadcast-composer,
+ .dli-broadcast-workspace,
+ .finance-summary-card,
+ .operational-report-card,
+ .audit-log-summary > div,
+ .audit-log-event,
+ .classes-card,
+ .meeting-card
+) {
+ background-image:
+  linear-gradient(135deg,
+   color-mix(in srgb,var(--rd-surface) 82%,transparent),
+   color-mix(in srgb,var(--rd-surface) 74%,transparent)),
+  url('/assets/dli-background.png');
+ background-size:100% 100%,cover;
+ background-repeat:no-repeat,no-repeat;
+ background-position:center,var(--dli-art-position);
+ background-blend-mode:normal,screen;
+}
+
+@media(max-width:767px) {
+ .dli-redesign .redesign-topbar,
+ .dli-redesign .redesign-mobile-heading { --dli-art-position:68% 5%; }
+ .dli-redesign .redesign-mobile-drawer { --dli-art-position:15% 76%; }
+ .dli-redesign .dli-announcement-ticker { --dli-art-position:66% 6%; }
+ .dli-redesign .page-content { --dli-art-position:66% 80%; }
 }
