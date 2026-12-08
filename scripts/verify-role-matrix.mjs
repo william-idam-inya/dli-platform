@@ -60,6 +60,7 @@ for (const path of ['/users','/finance/reviews','/payroll','/settings','/reports
 }
 assert.equal(canAccessPath('student','/finance/overview',false),false,'Unapproved student cannot see finance overview');
 assert.equal(canAccessPath('student','/study',false),false,'Unapproved student cannot see class content');
-for (const role of DLI_ROLES) assert.equal(canAccessPath(role,'/communications'),true,role+' can reach restricted direct-chat screen');
+for (const role of DLI_ROLES) assert.equal(canAccessPath(role,'/communications',role==='student'),true,role+' can reach restricted direct-chat screen');
+assert.equal(canAccessPath('student','/communications',false),false,'Pre-approval Student cannot reach messaging');
 assert.equal(accountRoleLabel({role:'student'}),'Student');
 console.log('Student access role-matrix regressions passed: '+matrix.length+' cases and '+guardedRoutes.length+' app-guarded routes.');
