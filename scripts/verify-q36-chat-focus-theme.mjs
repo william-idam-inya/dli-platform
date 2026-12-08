@@ -26,7 +26,7 @@ assert.ok(!existsSync(new URL('../src/components/WorkspaceFocus.tsx',import.meta
 assert.ok(theme.includes('position: relative')&&theme.includes('isolation: isolate')&&
  theme.includes('.dli-redesign .page-content :is(.panel,.ref-surface,.module-card)'),
  'Editorial shell must own stacking and role-aware card surfaces');
-for(const role of ['free-student','paid-student','tutor','admin','assistant-admin','founder'])
+for(const role of ['student','tutor','admin','assistant-admin','founder'])
  assert.ok(theme.includes(`data-dli-theme="${role}"`),'Role canvas missing: '+role);
 assert.ok(theme.includes(':root[data-theme="dark"] .dli-redesign')&&theme.includes('.redesign-mobile-drawer'),
  'Editorial shell must retain dark mode and mobile drawer styling');
