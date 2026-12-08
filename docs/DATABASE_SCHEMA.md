@@ -1,15 +1,15 @@
 # DLI-ONLINE database and migration status
 
-Updated: 2026-12-07 (Africa/Lagos).
+Updated: 2026-12-08 (Africa/Lagos).
 
 ## Environments
 
 | Environment | Project reference | Health | Applied migrations | Latest relevant migration |
 |---|---|---|---:|---|
 | Development / QA | `pbepbcdkrdqnepvcwtyw` | `ACTIVE_HEALTHY` | 143 | Q92 reconcile paid-roster column privileges (`20261207090105`) |
-| Production | `thoinmwqxmqxrnywjuxq` | `ACTIVE_HEALTHY` | 146 | Student-only access (`20261208071534`) |
+| Production | `thoinmwqxmqxrnywjuxq` | `ACTIVE_HEALTHY` | 147 | Q93 permanent-delete controls (`20261208115431`) |
 
-Migration ledgers are environment-specific: QA has Q91/Q92 acceptance patches and does not have Q90; production has Q90, Q91, Q92, the finance and tutor compensation migrations, and the student-only access migration. Production recorded Q91 at `20261207091416` and Q92 at `20261207091435`. The repository contains 147 migration source files, and the integrity manifest covers all 147 reviewed Git blobs. Q93 permanent-delete controls are source-only and have not been applied to QA or production. Do not infer schema equivalence from counts alone.
+Migration ledgers are environment-specific: QA has Q91/Q92 acceptance patches and does not have Q90 or Q93; production has Q90, Q91, Q92, the finance and tutor compensation migrations, student-only access, and Q93. Production recorded Q91 at `20261207091416`, Q92 at `20261207091435`, and Q93 at `20261208115431`. The repository contains 147 migration source files, and the integrity manifest covers all 147 reviewed Git blobs. Do not infer schema equivalence from counts alone.
 
 ## Programme tutor compensation
 

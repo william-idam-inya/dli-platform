@@ -1,6 +1,6 @@
 # DLI-ONLINE deployment and recovery status
 
-Last checked: 2026-12-07 (Africa/Lagos).
+Last checked: 2026-12-08 (Africa/Lagos).
 
 ## Student-only access release
 
@@ -13,11 +13,11 @@ The app uses one Student role label. Student workspace routes and data require a
 - The Q91/Q92 runtime release built from PR #134's merge commit as Cloudflare Pages deployment `4c681663-5b7d-49b4-b7cc-94c3639b4a11`. The follow-up docs-only PR #135 commit `20ce3f6f4edb773f0a900d384d7152373ebc7a9b` deployed successfully as `59bc90b6-488d-4baf-841d-bac330955674`; all deployment stages passed. The production URL `https://dli-platform-prod.pages.dev/academics` returned HTTP 200 with `text/html; charset=utf-8` after that build.
 - The Q82 UI redesign was already live; PR #134 changed database permissions and migration integrity metadata, not runtime UI components. No new visible UI elements were part of this release.
 - GitHub validation for PR #134 completed successfully. The release branch fixed the K6 migration-integrity gate by recording hashes for Q90-Q92.
-- Q93 permanent-delete controls are implemented in the current source workspace only. They have not been applied to Supabase or deployed to Pages because the outstanding P0 recovery gate requires a verified full database, Auth-configuration and private-Storage recovery package before production changes. No existing records were deleted.
+- Q93 permanent-delete controls were applied to production at migration `20261208115431`; `admin-manage-users` is deployed as version 11 with JWT verification enabled. The migration changed schema and added guarded operations but deleted no existing records. The matching frontend is in PR #137 and remains pending the release checks.
 
 ## Database status
 
-- Production Supabase `thoinmwqxmqxrnywjuxq` is healthy at 146 migration records through `student_only_paid_access` (`20261208071534`). Production has 1 active course offering and zero teaching classes, class members, student enrolments, or tutor assignments.
+- Production Supabase `thoinmwqxmqxrnywjuxq` is healthy at 147 migration records through `q93_admin_permanent_delete_controls` (`20261208115431`). Production has 1 active course offering and zero teaching classes, class members, student enrolments, or tutor assignments.
 - QA Supabase `pbepbcdkrdqnepvcwtyw` is healthy at 143 records through Q92. Its ledger differs from production: QA contains Q91/Q92 but not Q90, while production contains Q90/Q91/Q92.
 - Q91 grants UPDATE on only `teaching_classes.offering_id` and uses an Admin-only trigger for initial linking. Q92 grants only the `student_enrolments` columns used by the Q10A roster-reconcile RPC; table-wide INSERT/UPDATE remains false. Q10A remains SECURITY INVOKER.
 - Both migrations passed rollback-only QA acceptance and were applied to production. Production verification confirmed the column grants, trigger, RPC privileges, healthy status, and unchanged academic data; no production test records were created.
@@ -37,4 +37,4 @@ The app uses one Student role label. Student workspace routes and data require a
 
 ## Release gate
 
-PR #134 completed the Q91/Q92 production release. The current production Pages deployment is `4c681663-5b7d-49b4-b7cc-94c3639b4a11`; the `/academics` route returned HTTP 200. SQL role simulation passed, but live GoTrue/browser role acceptance in Issue #36 remains open.
+PR #137 is the pending frontend release. The student-only access and Q93 schema/function changes are already in production; Cloudflare Pages still serves the prior frontend until PR #137 passes CI and merges. The full recovery package remains incomplete because Supabase Auth configuration was not included in the verified restore. No permanent deletion has been performed.
