@@ -16,6 +16,8 @@ const users=read('src/pages/UserManagementPage.tsx');
 const shell=read('src/components/AppShell.tsx');
 const chat=read('src/pages/DirectMessagesPage.tsx');
 const finance=read('src/pages/FinancePage.tsx');
+const enrollment=read('src/pages/PaidEnrollmentPage.tsx');
+const payroll=read('src/pages/TutorPayrollPage.tsx');
 const classes=read('src/pages/ClassesWorkspacePage.tsx');
 const auth=read('src/auth/AuthPages.tsx');
 const policies=read('src/auth/permissions.ts');
@@ -37,8 +39,10 @@ assert.ok(shell.includes('<GlobalSearch/>')&&
  'Keep the compact title/profile/alerts shell and remove redundant shortcuts and the replay tour');
 assert.ok(chat.includes('dli_direct_messages')&&policies.includes('assistant_admin'),
  'Keep chat and role permissions');
-assert.ok(finance.includes('<PaidPlanSettings/>')&&finance.includes('<TutorPayrollPage/>')&&
- finance.includes('Proposals cannot collect funds'),'Keep manual money-handling guidance');
+assert.ok(finance.includes('if(isTutor)return <TutorPayrollPage/>')&&
+ finance.includes('Proposals cannot collect funds')&&enrollment.includes("rpc('dli_apply_paid_v2'")&&
+ payroll.includes('Record an actual manual transfer')&&payroll.includes('Confirm transfer received'),
+ 'Keep role-specific student applications, tutor transfers and manual money-handling guidance');
 assert.ok(classes.includes('groups.map(group=>')&&app.includes("id:'weekly',label:'Weekly Schedule'")&&
  app.includes("view==='classes'?<ClassesWorkspacePage/>"),
  'Keep authorized class records in the timetable');
