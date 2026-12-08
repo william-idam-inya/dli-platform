@@ -10,6 +10,7 @@ import ProfileAvatar from './ProfileAvatar';
 import {disableDliDevicePush} from '../lib/pushNotifications';
 import WorkspaceNotificationBell from './WorkspaceNotificationBell';
 import ClassReminderBanner from './ClassReminderBanner';
+import AnnouncementTicker from './AnnouncementTicker';
 import GlobalSearch from './GlobalSearch';
 import {ConfirmationDialogHost} from './ConfirmationDialogService';
 
@@ -33,6 +34,7 @@ function Sidebar({onNavigate,collapsed,onToggle}:{onNavigate?:()=>void;collapsed
 
 export default function AppShell({children}:{children:ReactNode}){
  const location=useLocation();
+ const isDashboard=location.pathname==='/';
  const {account,clearNotice,preferredTheme,updatePreferredTheme}=useAuth();
  const workspaceAccess=account?.role!=='student'||account.hasStudentAccess===true;
  const [logoutError,setLogoutError]=useState<string|null>(null);
@@ -134,6 +136,7 @@ export default function AppShell({children}:{children:ReactNode}){
     </div>
    </header>
    {workspaceAccess&&<ClassReminderBanner/>}
+   {!isDashboard&&<AnnouncementTicker/>}
    <section className="page-content redesign-content">
     {logoutError&&<p role="alert" className="auth-feedback error">{logoutError}</p>}{themeWarning&&<p role="status" className="auth-feedback">{themeWarning}</p>}
     {children}

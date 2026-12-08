@@ -15,8 +15,11 @@ for(const phrase of ['navigationItems.filter','aria-label="Main navigation"','ar
 }
 for(const phrase of ['dli-dashboard-grid','Your workspace','Study resources',
  'Google Drive folder for each assigned subject','communications?tab=messages',
- 'communications?tab=broadcasts',"canAccessPath(account.role,'/study',account.studentTier)"])
+ 'communications?tab=broadcasts',"canAccessPath(account.role,'/study',account.hasStudentAccess)"])
   assert.ok(dash.includes(phrase),'Q15 dashboard missing: '+phrase);
+assert.ok(shell.includes("const isDashboard=location.pathname==='/'")&&
+ shell.includes('{!isDashboard&&<AnnouncementTicker/>}'),
+ 'Hide Platform Updates on all role dashboards while retaining the ticker on other pages');
 for(const phrase of ['id="login-email" name="username"','id="login-password" name="password"',"new FormData(event.currentTarget)",'PasswordInput'])
   assert.ok(auth.includes(phrase),'Q15 login/autofill regression: '+phrase);
 for(const phrase of ["type={visible ? 'text' : 'password'}",'aria-pressed={visible}','type="button"'])
@@ -34,8 +37,8 @@ assert.ok(classSource.includes("label:'Group of 5 Students'"),
   'Q15 class tier must display the approved Group of 5 Students label');
 assert.ok(!read('src/pages/ClassesWorkspacePage.tsx').includes('Group of 5 · Science'));
 assert.ok(read('src/pages/AcademicSetupPage.tsx').includes('Choose an academic level'));
-assert.ok(read('src/auth/permissions.ts').includes("Free and Paid Students use the same academic routes"),
-  'Q35 opens assigned coursework to both Free and Paid Students');
+assert.ok(read('src/auth/permissions.ts').includes("role==='student'&&!hasStudentAccess"),
+  'Student workspace routes must require approved access');
 assert.doesNotMatch(shell,/https?:\/\/localhost/);
 assert.doesNotMatch(dash,/SUPABASE_SERVICE_ROLE_KEY|SUPABASE_SECRET_KEY/);
 console.log('Q15 safe UI parity verified: mobile navigation, role scoping, learning, profile, login, enrolment and neutral class label.');

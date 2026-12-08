@@ -24,7 +24,7 @@ assert.ok(!shell.includes('QuickMenu')&&!shell.includes('FloatingMessenger')&&
 assert.ok(nav.includes("path:'/activity'")&&nav.includes("path:'/timetable'"),'Canonical workspaces missing');
 for(const view of ['students','staff','invites','classes','setup','weekly','meet','overview','plans','payroll','approvals','messages','broadcasts','support','reports','changes'])
  assert.ok(app.includes("id:'"+view+"'"),'Missing role-filtered workspace view '+view);
-for(const token of ['canAccessPath(account.role,view.sourcePath,account.studentTier)',
+for(const token of ['canAccessPath(account.role,view.sourcePath,account.hasStudentAccess)',
  'selected.to','replace'])assert.ok(workspace.includes(token),'Tab permissions/legacy selection missing '+token);
 for(const token of ['.dli-dashboard-grid','grid-template-columns:repeat(2,minmax(0,1fr))',
  '@media(max-width:767px)','background:var(--rd-surface)',
