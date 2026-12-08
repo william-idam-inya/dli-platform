@@ -8,11 +8,11 @@ import SearchBarWithMediaScope,{type NavigationHit} from './SearchBarWithMediaSc
 const clean=(s:string)=>s.trim().replace(/[^\p{L}\p{N}\s-]/gu,'').slice(0,70);
 export default function GlobalSearch(){
  const {account}=useAuth();
- const role=account?.role,tier=account?.studentTier??'free';
+ const role=account?.role,hasStudentAccess=account?.hasStudentAccess??false;
  const loadNavigationMatches=useCallback(async(term:string):Promise<NavigationHit[]>=>{
   if(!supabase||!role||clean(term).length<2)return [];
   const q=clean(term),like='%'+q+'%';
-  const permitted=(path:string)=>canAccessPath(role,path,tier);
+  const permitted=(path:string)=>canAccessPath(role,path,hasStudentAccess);
   const jobs:PromiseLike<NavigationHit[]>[]=[];
   if(permitted('/people'))jobs.push(supabase.rpc('dli_people_directory').then(({data,error})=>
    error||!Array.isArray(data)?[]:data.filter(row=>
@@ -40,6 +40,6 @@ export default function GlobalSearch(){
   for(const item of settled)if(item.status==='fulfilled')
    for(const hit of item.value)unique.set(hit.kind+':'+hit.id,hit);
   return [...unique.values()].slice(0,15);
- },[role,tier]);
+ },[role,hasStudentAccess]);
  return <SearchBarWithMediaScope loadNavigationMatches={loadNavigationMatches}/>;
 }

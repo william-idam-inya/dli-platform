@@ -584,6 +584,14 @@
     {
       "file": "20261207153431_programme_scoped_tutor_compensation.sql",
       "gitBlobSha1": "ccc14ae0538d63c75f7f7d2349fbc34b8003d6d4"
+    },
+    {
+      "file": "20261208115431_q93_admin_permanent_delete_controls.sql",
+      "gitBlobSha1": "81dc5c6ccb3d518ae092a96dc92540645bf8c293"
+    },
+    {
+      "file": "20261208071534_student_only_paid_access.sql",
+      "gitBlobSha1": "238ea224fd21c92d63d30d49705b494b925a2214"
     }
   ]
 }

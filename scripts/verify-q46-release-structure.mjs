@@ -15,10 +15,11 @@ const paths=[...nav.matchAll(/path:'([^']+)'/g)].map(m=>m[1]);
 assert.equal(paths.length,7,'Primary navigation must have exactly seven destinations');
 assert.equal(new Set(paths).size,7,'Workspace destinations must be unique');
 for(const path of paths)assert.ok(app.includes(`path="${path}"`),'Workspace route missing '+path);
-assert.ok(permissions.includes("account.studentTier==='paid'")&&permissions.includes("?'Paid Student':'Free Student'"),
- 'Keep free/paid student tier enforcement');
+assert.ok(permissions.includes("role==='student'&&!hasStudentAccess")&&
+ permissions.includes("student: 'Student'"),
+ 'Keep one Student role with approved-access enforcement');
 assert.ok(!permissions.includes("'finance_officer'"),'Retired Finance Officer role must not return');
-assert.ok(workspace.includes('canAccessPath(account.role,view.sourcePath,account.studentTier)'),
+assert.ok(workspace.includes('canAccessPath(account.role,view.sourcePath,account.hasStudentAccess)'),
  'Each tab must preserve its original access rule');
 for(const path of ['/study','/classes','/communications'])
  assert.ok(permissions.includes(`'${path}'`),'Preserve student access to '+path);
@@ -37,11 +38,12 @@ assert.ok(!shell.includes('DliNoticeCenter')&&!shell.includes('GuidedTour')&&
  !shell.includes('FloatingMessenger')&&!shell.includes('QuickMenu'),
  'Retired duplicate navigation and announcement/overlay surfaces must stay removed');
 for(const token of ['--rd-sidebar-width: 232px','--rd-header-height: 62px',
- '[data-theme="dark"]','[data-dli-theme="free-student"]',
+ '[data-theme="dark"]','[data-dli-theme="student"]','[data-dli-theme="tutor"]',
+ '[data-dli-theme="admin"]','[data-dli-theme="assistant-admin"]','[data-dli-theme="founder"]',
  '@media(max-width:767px)','@media(max-width:390px)'])
  assert.ok(css.includes(token),'Responsive design contract missing '+token);
 assert.ok(baseCss.includes('attr(data-label)'), 'Retain mobile data labels on responsive tables');
 assert.ok(calls.includes('v_sender_name:=v_sender_role_label')&&
  calls.includes("v_recipient_role IN ('tutor','student')"),
  'Server-side role masking on call-related records must remain in place');
-console.log('Q46 unified workspace routes, student-tier permissions, legacy redirects, responsive shell and server identity safeguards verified.');
+console.log('Q46 unified routes, approved Student access, legacy redirects, responsive role themes and server identity safeguards verified.');

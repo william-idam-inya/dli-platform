@@ -52,9 +52,9 @@ export default function LearningHubPage(){
   else{setFolders(current=>({...current,[row.id]:url}));setDrafts(current=>({...current,[row.id]:url}));setNotice(`${row.subject_name} Drive folder saved.`);}
   setSaving('');
  }
- const roleTitle=account?.role==='student'?(account.studentTier==='paid'?'Paid student resources':'Free student resources'):account?.role==='tutor'?'Tutor resources':'Class resources';
+ const roleTitle=account?.role==='student'?'Student resources':account?.role==='tutor'?'Tutor resources':'Class resources';
  const classTypeLabel=(value:string)=>({
-  free_demo:'Free Demo',group_5_science:'Group of 5 students',group_10:'Group of 10 students',private_1_to_1:'One-to-one class',
+  group_5_science:'Group of 5 students',group_10:'Group of 10 students',private_1_to_1:'One-to-one class',
  } as Record<string,string>)[value]??'DLI class';
  const classStateLabel=(value:string)=>value==='published'?'Published':value==='archived'?'Archived':'Draft';
  if(account?.role==='assistant_admin'&&params.get('tab')==='attendance')return <Navigate to="/study" replace/>;

@@ -25,7 +25,7 @@ for(const token of ['authUserId: string | null','hasCompletedProfile: boolean | 
  'supabase.auth.getUser()',"from('authorised_users')","from('dli_member_profiles')",
  "from('dli_student_entitlements')"])
  assert.ok(auth.includes(token),'Verified identity/profile guard missing '+token);
-assert.ok(app.includes('canAccessPath(account.role,path,account.studentTier)')&&
+assert.ok(app.includes('canAccessPath(account.role,path,account.hasStudentAccess)')&&
  app.includes('<Route path="/academics"')&&app.includes('<Route path="/timetable"'),
  'Routes must remain protected and include approved workspaces');
 assert.equal((nav.match(/path:'\//g)||[]).length,7,'Use seven primary workspaces');
@@ -41,7 +41,7 @@ assert.ok(shell.includes('<GlobalSearch/>')&&
 assert.ok(!shell.includes('DliNoticeCenter')&&!shell.includes('GuidedTour')&&
  !shell.includes('FloatingMessenger')&&!shell.includes('QuickMenu'),
  'Retired in-app announcements, Replay tour and overlays must not return');
-assert.ok(workspace.includes('canAccessPath(account.role,view.sourcePath,account.studentTier)'),
+assert.ok(workspace.includes('canAccessPath(account.role,view.sourcePath,account.hasStudentAccess)'),
  'Workspace tabs retain their specific role restrictions');
 assert.ok(home.includes('dli-dashboard-grid')&&home.includes('Study resources')&&
  home.includes('communications?tab=broadcasts')&&!home.includes('metrics.map(item=>'),
@@ -62,8 +62,8 @@ for(const token of ['role="dialog"','aria-modal="true"','onClose',
  assert.ok(modal.includes(token),'Accessible modal contract missing '+token);
 assert.ok(alerts.includes("from('dli_enrollment_requests')")&&
  alerts.includes("from('dli_tutor_payout_proofs')"),'Keep operational finance alerts');
-assert.ok(policies.includes('Free and Paid Students use the same academic routes'),
- 'Keep student tier permission parity');
+assert.ok(policies.includes("role==='student'&&!hasStudentAccess"),
+ 'Keep approved-access enforcement for the single Student role');
 for(const token of ['--rd-canvas:','--rd-surface:','--rd-text:','--rd-muted:',
  '[data-theme="dark"]','@media(max-width:767px)'])
  assert.ok(css.includes(token),'Unified responsive theme token missing '+token);

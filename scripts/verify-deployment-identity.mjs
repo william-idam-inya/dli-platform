@@ -35,9 +35,11 @@ const login=readFileSync(new URL('../src/auth/AuthPages.tsx',import.meta.url),'u
 assert.match(supabase,/!deploymentIdentity\.mismatch/);
 assert.doesNotMatch(appShell,/deploymentIdentity\.label|dli-utility-environment|Production · Restricted/);
 assert.doesNotMatch(appShell,/Development access/);
-assert.match(login,/deploymentIdentity\.kind==='qa'/);
+assert.match(login,/state === 'config-error'\) return <MissingConfiguration \/>/);
+assert.match(login,/if \(deploymentIdentity\.mismatch\) return <AuthLayout/);
 assert.match(login,/Detailed Learning Institute/);
 assert.doesNotMatch(login,/Contacting Supabase Auth|Checking access…|>PRODUCTION</);
-assert.match(login,/separate account directory and password/);
+assert.match(login,/There is no public registration/);
+assert.match(login,/Only authorised students and staff can access this workspace/);
 assert.match(login,/Forgot your password\?/);
 console.log('DLI Cloudflare QA/production build and login identity checks passed.');

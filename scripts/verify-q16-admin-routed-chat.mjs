@@ -17,7 +17,7 @@ const oversight=read('supabase/migrations/20261113223204_stage_q16b_null_safe_me
 const manifest=JSON.parse(read('scripts/migration-integrity-manifest.json'));
 const adminRoles=new Set(['owner','admin','assistant_admin']);
 for(const sender of DLI_ROLES){
-  assert.equal(canAccessPath(sender,'/communications'),true,
+  assert.equal(canAccessPath(sender,'/communications',sender==='student'),true,
     sender+' must be able to see permitted administrator chats');
   for(const recipient of DLI_ROLES){
     if(sender===recipient)continue;
@@ -30,8 +30,10 @@ for(const sender of DLI_ROLES){
     }
   }
 }
-assert.equal(canAccessPath('student','/communications','free'),true,
-  'Free Student may privately contact DLI administrators');
+assert.equal(canAccessPath('student','/communications',true),true,
+  'An approved Student may privately contact DLI administrators');
+assert.equal(canAccessPath('student','/communications',false),false,
+  'A pre-approval Student cannot open private messages');
 for(const phrase of [
   "STAFF_CONTACT_ROLES=new Set(['owner','admin','assistant_admin'])",
   "canStartWithAnyone||STAFF_CONTACT_ROLES.has(c.member_role)",

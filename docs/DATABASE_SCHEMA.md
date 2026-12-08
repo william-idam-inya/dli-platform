@@ -1,15 +1,15 @@
 # DLI-ONLINE database and migration status
 
-Updated: 2026-12-07 (Africa/Lagos).
+Updated: 2026-12-08 (Africa/Lagos).
 
 ## Environments
 
 | Environment | Project reference | Health | Applied migrations | Latest relevant migration |
 |---|---|---|---:|---|
 | Development / QA | `pbepbcdkrdqnepvcwtyw` | `ACTIVE_HEALTHY` | 143 | Q92 reconcile paid-roster column privileges (`20261207090105`) |
-| Production | `thoinmwqxmqxrnywjuxq` | `ACTIVE_HEALTHY` | 144 | Programme-scoped tutor compensation (`20261207153431`) |
+| Production | `thoinmwqxmqxrnywjuxq` | `ACTIVE_HEALTHY` | 147 | Q93 permanent-delete controls (`20261208115431`) |
 
-Migration ledgers are environment-specific: QA has Q91/Q92 acceptance patches and does not have Q90; production has Q90, Q91, Q92, and the programme tutor compensation migration. Production recorded Q91 at `20261207091416` and Q92 at `20261207091435`. The repository contains 145 migration source files, and the integrity manifest covers all 145 reviewed Git blobs. Do not infer schema equivalence from counts alone.
+Migration ledgers are environment-specific: QA has Q91/Q92 acceptance patches and does not have Q90 or Q93; production has Q90, Q91, Q92, the finance and tutor compensation migrations, student-only access, and Q93. Production recorded Q91 at `20261207091416`, Q92 at `20261207091435`, and Q93 at `20261208115431`. The repository contains 147 migration source files, and the integrity manifest covers all 147 reviewed Git blobs. Do not infer schema equivalence from counts alone.
 
 ## Programme tutor compensation
 
@@ -28,6 +28,12 @@ Migration ledgers are environment-specific: QA has Q91/Q92 acceptance patches an
 ## Current data snapshot
 
 Production has one active course offering and zero teaching classes, class members, student enrolments, or tutor assignments. QA has zero cohorts, course offerings, teaching classes, enrolments, and tutor assignments. No production or QA test records from the rollback acceptance remain.
+
+## Student access model
+
+- The application has one `student` role. An active, verified Student may complete profile setup and submit a plan/payment request before workspace approval; a row in `dli_student_entitlements` is the single workspace access grant.
+- Migration `20261208071534_student_only_paid_access.sql` removes the `tier` column, retires Free Demo/Scholars Club access, and closes the original unscoped application RPC. It is applied to production only.
+- Historical Student identities, applications, receipts, class records and audits are retained. The old Free/Paid labels describe legacy data and reports only.
 
 ## Recovery and limits
 

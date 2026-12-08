@@ -1,8 +1,9 @@
 import {useCallback,useEffect,useMemo,useState,type FormEvent} from 'react';
 import {confirmAction} from '../components/ConfirmationDialogService';
-import {BellRing,Check,ChevronRight,Megaphone,Plus,Radio,Send} from 'lucide-react';
+import {BellRing,Check,ChevronRight,Megaphone,Plus,Radio,Send,Trash2} from 'lucide-react';
 import {useAuth} from '../auth/AuthProvider';
 import {supabase} from '../lib/supabase';
+import {permanentlyDeleteAdminRecord} from '../lib/adminRecordDeletion';
 
 type Role='owner'|'admin'|'assistant_admin'|'tutor'|'student';
 type Announcement={id:string;title:string;body:string;audience_role:Role;status:'draft'|'published';is_urgent:boolean;author_id:string;published_at:string|null;created_at:string};
@@ -20,6 +21,7 @@ export default function BroadcastChannelsPage(){
  const role=account?.role as Role|undefined;
  const canCreate=['owner','admin','assistant_admin','tutor'].includes(role??'');
  const canReview=role==='owner';
+ const canDelete=role==='owner'||role==='admin';
  const refresh=useCallback(async()=>{
   if(!supabase||!account){setItems([]);setLoading(false);return;}
   setLoading(true);
@@ -55,6 +57,15 @@ export default function BroadcastChannelsPage(){
   else{setNotice('Broadcast published.');await refresh();}
   setSaving(false);
  }
+ async function deleteDraft(item:Announcement){
+  if(!canDelete||item.status!=='draft'||saving)return;
+  setSaving(true);setError('');setNotice('');
+  const result=await permanentlyDeleteAdminRecord('broadcast_draft',item.id,item.title);
+  if(result.state==='deleted'){
+   setSelectedId('');setNotice(`“${item.title}” was permanently deleted.`);await refresh();
+  }else if(result.state==='failed')setError(result.message);
+  setSaving(false);
+ }
  return <main className="dli-broadcast-page">
   <header className="dli-broadcast-intro"><div className="dli-broadcast-symbol"><Radio size={21}/></div><div><p className="dli-eyebrow">DLI communications</p><h2>Broadcast channels</h2><p>Published updates are read-only and reach only their selected DLI role.</p></div></header>
   {error&&<p className="auth-feedback error" role="alert">{error}</p>}{notice&&<p className="auth-feedback success" role="status">{notice}</p>}
@@ -77,6 +88,7 @@ export default function BroadcastChannelsPage(){
      <div className="dli-broadcast-post-meta"><span>{selected.status==='published'?<><Check size={14}/> Published</>:'Draft awaiting approval'}</span>{selected.is_urgent&&<span className="dli-urgent-badge"><BellRing size={13}/> Urgent</span>}<time>{dateLabel(selected.published_at??selected.created_at)}</time></div>
      <h4>{selected.title}</h4><p className="dli-broadcast-post-body">{selected.body}</p>
      {selected.status==='draft'&&canReview&&selected.author_id!==account?.id&&<button className="academic-submit" type="button" disabled={saving} onClick={()=>void publish(selected)}><Check size={15}/> Publish broadcast</button>}
+     {selected.status==='draft'&&canDelete&&<button className="user-outline-button user-danger" type="button" disabled={saving} onClick={()=>void deleteDraft(selected)}><Trash2 size={15}/> Delete draft permanently</button>}
      {selected.status==='draft'&&canReview&&selected.author_id===account?.id&&<p className="dli-broadcast-approval">You created this draft. Another authorised staff member must prepare a draft for Founder publication.</p>}
     </article>}
     <nav className="dli-broadcast-post-list" aria-label="Channel updates">{visible.map(item=><button key={item.id} type="button" className={selected?.id===item.id?'selected':''} onClick={()=>setSelectedId(item.id)}><span className="dli-post-status" data-status={item.status}/><span><strong>{item.title}</strong><small>{item.status==='draft'?'Draft · ':''}{dateLabel(item.published_at??item.created_at)}</small></span></button>)}</nav>

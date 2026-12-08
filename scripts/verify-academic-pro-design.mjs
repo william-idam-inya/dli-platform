@@ -43,11 +43,10 @@ assert.ok(profile.includes('<AppearancePreferences/>'),'All roles must reach app
 assert.ok(profile.includes('preferred_theme'),'Preserve existing cloud-synced light/dark theme');
 assert.ok(dashboard.includes('accountRoleLabel(account)')&&
  dashboard.includes("isStudent?'Welcome back, '+firstName:'Good to see you, '+firstName")&&
- dashboard.includes('Your classes, subject folders')&&
- dashboard.includes("account?.role==='tutor'?'Your teaching schedule"),
- 'Role-aware welcome and descriptions must remain');
-assert.ok(dashboard.includes("canAccessPath(account.role,'/study',account.studentTier)"),
- 'Dashboard resource links must respect role and student-tier access');
+ dashboard.includes("isStudent?'My classes':'Classes & timetable'"),
+ 'Role-aware welcome and workspace links must remain');
+assert.ok(dashboard.includes("canAccessPath(account.role,'/study',account.hasStudentAccess)"),
+ 'Dashboard resource links must respect role and approved Student access');
 assert.ok(dashboard.includes('dli-dashboard-grid')&&dashboard.includes('Google Drive folder for each assigned subject')&&
  dashboard.includes('communications?tab=broadcasts')&&!dashboard.includes('ReferenceDashboard')&&
  !dashboard.includes('metrics.map(item=>'),
@@ -60,10 +59,12 @@ assert.ok(users.includes('canManageRole')&&users.includes('roles.includes(user.r
 assert.ok(artwork.includes('mathematics')&&artwork.includes('biology')&&artwork.includes('chemistry'),'Subject graphics must support core science subjects');
 assert.ok(classPage.includes('<SubjectArtwork subject={c.subject_name}/>'),'Decorate only real authorised class subjects');
 assert.ok(profile.includes('<AppearancePreferences/>')&&
- dashboard.includes("account?.role==='tutor'?'Your teaching schedule"),'Appearance remains in Profile with role-specific dashboard guidance');
+ dashboard.includes('accountRoleLabel(account)')&&
+ dashboard.includes("isStudent?'Welcome back, '+firstName:'Good to see you, '+firstName"),
+ 'Appearance remains in Profile and the dashboard keeps role-appropriate identity');
 assert.ok(shell.includes('OfficialDliLogo'),'Retain original institution logo');
 assert.ok(shell.includes('redesign-mobile-menu')&&shell.includes('redesign-mobile-drawer'),'Retain accessible responsive navigation');
-for(const roleTheme of ['free-student','paid-student','tutor','admin','assistant-admin','founder']){
+for(const roleTheme of ['student','tutor','admin','assistant-admin','founder']){
  assert.ok(editorial.includes(`[data-dli-theme="${roleTheme}"]`),
   'Missing full-canvas theme for '+roleTheme);
 }

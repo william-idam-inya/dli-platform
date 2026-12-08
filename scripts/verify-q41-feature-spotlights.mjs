@@ -18,7 +18,7 @@ assert.ok(shell.includes('<GlobalSearch/>')&&
  shell.includes('WorkspaceNotificationBell')&&shell.includes('redesign-page-title')&&
  shell.includes('redesign-account-dropdown')&&app.includes('to="/communications?tab=messages"'),
  'The compact title/profile/alerts header should keep communications reachable without duplicate shortcuts');
-assert.ok(workspace.includes('canAccessPath(account.role,view.sourcePath,account.studentTier)'),
+assert.ok(workspace.includes('canAccessPath(account.role,view.sourcePath,account.hasStudentAccess)'),
  'Workspace tabs must preserve their source role permissions');
 assert.ok(app.includes('path="/quizzes" element={<Navigate to="/study" replace/>}')&&
  classes.includes("'/study?class='+encodeURIComponent(group.id)")&&

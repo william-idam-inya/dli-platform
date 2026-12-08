@@ -16,7 +16,7 @@ const roles = new Set([
 ]);
 const actions = new Set([
   'list','audit','change_role','suspend','reactivate','revoke',
-  'restore_revoked','archive','unarchive',
+  'restore_revoked','archive','unarchive','delete_account',
 ]);
 const lifecycleActions = new Set(['restore_revoked','archive','unarchive']);
 const statuses = new Set(['pending','active','suspended','revoked']);
@@ -116,18 +116,11 @@ Deno.serve(async (req: Request) => {
       .range(page * size, page * size + size);
     if (listError) return reply(500, { error: 'Could not load authorised users.' }, origin);
 
-    const studentIds=(users??[]).filter(u=>u.role==='student'&&u.auth_user_id)
-      .map(u=>u.auth_user_id as string);
-    const entitlements=studentIds.length
-      ?await admin.from('dli_student_entitlements').select('student_id,tier')
-        .in('student_id',studentIds)
-      :{data:[],error:null};
-    if(entitlements.error)return reply(500,{error:'Student tiers could not be verified.'},origin);
-    const tiers=new Map((entitlements.data??[]).map(row=>[row.student_id,row.tier]));
     return reply(200, {
       users: (users ?? []).slice(0,size).map(({auth_user_id,...user})=>({
-        ...user,student_tier:user.role==='student'?
-          (tiers.get(auth_user_id as string)==='paid'?'paid':'free'):null,
+        ...user,
+        ...(['owner','admin'].includes(caller.role)
+          ?{has_auth_identity:Boolean(auth_user_id)}:{}),
       })),
       total: count ?? 0,
       has_more: (users ?? []).length > size,
@@ -155,6 +148,70 @@ Deno.serve(async (req: Request) => {
   const reason = typeof input.reason === 'string' ? input.reason.trim() : '';
   if (isLifecycle && (reason.length < 12 || reason.length > 500)) {
     return reply(400, { error: 'An administrative reason of 12–500 characters is required.' }, origin);
+  }
+  if (action === 'delete_account') {
+    if (!['owner', 'admin'].includes(caller.role)) {
+      return reply(403, { error: 'Only the Founder or Admin can permanently delete accounts.' }, origin);
+    }
+    if (reason.length < 12 || reason.length > 500) {
+      return reply(400, { error: 'A reason of 12–500 characters is required.' }, origin);
+    }
+    const confirmEmail = typeof input.confirm_email === 'string' ? input.confirm_email.trim() : '';
+    const { data: prepared, error: prepareError } = await admin.rpc(
+      'admin_prepare_dli_user_deletion', {
+        p_actor_uid: actor.id,
+        p_registry_id: userId,
+        p_confirm_email: confirmEmail,
+        p_reason: reason,
+      },
+    );
+    if (prepareError || !prepared || typeof prepared !== 'object') {
+      if (prepareError?.code === '42501') {
+        return reply(403, { error: 'You cannot permanently delete this account.' }, origin);
+      }
+      if (prepareError?.code === '23503') {
+        return reply(409, { error: 'This account has linked DLI history that must be retained. The account was not deleted.' }, origin);
+      }
+      if (prepareError?.code === '23514') {
+        return reply(409, { error: 'Revoke and archive access before permanently deleting this account.' }, origin);
+      }
+      if (prepareError?.code === '55000') {
+        return reply(409, { error: 'This account is already being processed. Refresh the registry before retrying.' }, origin);
+      }
+      return reply(500, { error: 'The account could not be prepared for permanent deletion. No deletion was confirmed.' }, origin);
+    }
+
+    const result = prepared as Record<string, unknown>;
+    if (result.deleted === true) {
+      return reply(200, { deleted: true, permanent: true }, origin);
+    }
+    const authUserId = typeof result.auth_user_id === 'string' ? result.auth_user_id : '';
+    const registryId = typeof result.registry_id === 'string' ? result.registry_id : '';
+    const targetEmail = typeof result.email === 'string' ? result.email : '';
+    const targetRole = typeof result.role === 'string' ? result.role : '';
+    if (!authUserId || !registryId || !targetEmail) {
+      return reply(500, { error: 'The account deletion details could not be verified.' }, origin);
+    }
+
+    const { error: authDeleteError } = await admin.auth.admin.deleteUser(authUserId, false);
+    if (authDeleteError) {
+      await admin.rpc('admin_abort_dli_user_deletion', {
+        p_actor_uid: actor.id,
+        p_registry_id: registryId,
+        p_reason: 'The sign-in identity could not be removed; the request was rolled back.',
+      });
+      return reply(409, { error: 'The sign-in identity could not be removed. The account remains revoked and archived; retry later.' }, origin);
+    }
+
+    const { error: auditError } = await admin.rpc('admin_finish_dli_user_deletion', {
+      p_actor_uid: actor.id,
+      p_registry_id: registryId,
+      p_email: targetEmail,
+      p_role: targetRole,
+      p_reason: reason,
+    });
+    if (auditError) console.error('Account was removed; completion audit needs follow-up.');
+    return reply(200, { deleted: true, permanent: true }, origin);
   }
   if (isLifecycle && !['owner','admin'].includes(caller.role)) {
     return reply(403, { error: 'Only the Founder or Admin can manage revoked account records.' }, origin);

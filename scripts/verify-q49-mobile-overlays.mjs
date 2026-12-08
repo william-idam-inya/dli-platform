@@ -9,7 +9,7 @@ const main=read('src/main.tsx');
 const forward=read('src/pages/DirectMessagesPage.tsx');
 const profile=read('src/components/ChatMemberProfileOverlay.tsx');
 const paid=read('src/pages/PaidEnrollmentPage.tsx');
-const payout=read('src/components/TutorPayoutWorkflow.tsx');
+const payroll=read('src/pages/TutorPayrollPage.tsx');
 assert.ok(main.includes("import './redesign.css'"),'Redesign stylesheet must load');
 for(const token of ['role="dialog"','aria-modal="true"','closeRef.current?.focus()',
  'event.key===\'Escape\'','event.key!==\'Tab\'','document.body.style.overflow=\'hidden\'',
@@ -20,6 +20,8 @@ for(const token of ['@media(max-width:767px)','display:flex; justify-content:spa
 assert.ok(!shell.includes('CallProvider')&&!shell.includes('dli-primary-tabs'),'Retired call and duplicate nav shells');
 assert.ok(forward.includes('forwardTarget&&createPortal('),'Message forward dialog is safely portalled');
 assert.ok(profile.includes('createPortal('),'Member profile dialog remains portalled');
-for(const source of [paid,payout])assert.ok(source.includes("import {createPortal} from 'react-dom'")&&source.includes('{preview&&createPortal(<div'),
- 'Payment evidence preview remains in a viewport layer');
-console.log('Q49 mobile drawer focus handling, responsive tables and private evidence dialogs verified at source level.');
+assert.ok(paid.includes("import {createPortal} from 'react-dom'")&&paid.includes('{preview&&createPortal(<div'),
+ 'Student payment evidence preview remains in a viewport layer');
+assert.ok(payroll.includes('Download transfer proof'),
+ 'Tutor transfer evidence remains available through the private download workflow');
+console.log('Q49 mobile drawer focus handling, responsive tables and current payment evidence workflows verified at source level.');

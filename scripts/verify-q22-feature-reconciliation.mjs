@@ -7,6 +7,8 @@ const user=read('src/pages/UserManagementPage.tsx');
 const operational=read('src/pages/OperationalReportsPage.tsx');
 const settings=read('src/pages/InstitutionalSettingsPage.tsx');
 const finance=read('src/pages/FinancePage.tsx');
+const enrollment=read('src/pages/PaidEnrollmentPage.tsx');
+const payroll=read('src/pages/TutorPayrollPage.tsx');
 const comm=read('src/pages/CommunicationDraftsPage.tsx');
 const templates=read('src/pages/CommunicationTemplatesPage.tsx');
 const academic=read('src/pages/AcademicSetupPage.tsx');
@@ -27,7 +29,10 @@ assert.ok(app.includes('to="/communications?tab=messages"')&&app.includes('to="/
 assert.ok(alerts.includes("from('dli_enrollment_requests')")&&alerts.includes("from('dli_tutor_payout_proofs')"),
  'Operational payment and tutor alerts remain available');
 assert.ok(!settings.includes("from('communication_feature_flags')"),'Legacy flag cannot represent active notices');
-assert.ok(finance.includes('<PaidPlanSettings/>')&&finance.includes('<TutorPayrollPage/>')&&finance.includes('Proposals cannot collect funds'), 'Manual payment workflows and transaction warnings must stay available');
+assert.ok(finance.includes('if(isTutor)return <TutorPayrollPage/>')&&finance.includes('Proposals cannot collect funds')
+ &&enrollment.includes("rpc('dli_apply_paid_v2'")&&enrollment.includes('submit payment evidence')
+ &&payroll.includes('Record an actual manual transfer')&&payroll.includes('Confirm transfer received'),
+ 'Student applications, manual tutor transfers and transaction warnings must stay available');
 assert.ok(comm.includes('manual preparation'),'Manual communication drafts unavailable');
 assert.ok(templates.includes('manual sharing'),'Reviewed template handoff unavailable');
 assert.ok(academic.includes('Catalogue subjects'),'Catalogue must not impersonate active course entitlement');

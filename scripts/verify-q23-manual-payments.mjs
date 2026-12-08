@@ -29,7 +29,8 @@ assert.ok(paid.includes("await supabase.rpc('dli_apply_paid_v2'"),'Payment appli
 assert.ok(!paid.includes("from('dli_student_entitlements').upsert("),'Client must not grant paid entitlement itself');
 assert.ok(settings.includes('Manage bank details and review uploaded receipts'));
 assert.ok(bell.includes("from('dli_enrollment_requests')")&&bell.includes("eq('status','submitted')"));
-assert.ok(bell.includes('student payment')&&bell.includes('to="/finance?tab=approvals"'));
+assert.ok(bell.includes('student payment{payments===1?')&&bell.includes("'/finance?tab=approvals'")
+  &&bell.includes("account?.role==='assistant_admin'?'/finance?tab=plans'"));
 assert.ok(bell.includes("['owner','admin','assistant_admin'].includes(account.role)"),
   'Payment alerts must be role-restricted');
 for(const marker of [

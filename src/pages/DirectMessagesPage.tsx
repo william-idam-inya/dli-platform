@@ -11,15 +11,16 @@ import ChatPrivateMedia from '../components/ChatPrivateMedia';
 import ChatMemberAvatar from '../components/ChatMemberAvatar';
 import ChatMemberProfileOverlay from '../components/ChatMemberProfileOverlay';
 import {ConfirmDialog,type ConfirmChoice} from '../components/ModalDialog';
+import {permanentlyDeleteAdminRecord} from '../lib/adminRecordDeletion';
 import { useSearchParams } from 'react-router-dom';
 import './DirectMessagesPage.css';
 
 type Contact={user_id:string;full_name:string;member_role:string};
-type RolePerson=Contact&{student_tier:string|null};
+type RolePerson=Contact;
 const chatRoles=[
  {id:'owner',label:'Owner'}, {id:'admin',label:'Admin'},
  {id:'assistant_admin',label:'Assistant Admin'}, {id:'tutor',label:'Tutors'},
- {id:'free',label:'Free Students'}, {id:'paid',label:'Paid Students'},
+ {id:'student',label:'Students'},
 ] as const;
 type ClassProfile=Contact&{subjects:string[]};
 type Thread={id:string;participant_a:string;participant_b:string;created_at:string};
@@ -143,7 +144,7 @@ export default function DirectMessagesPage({initialCompose=false}:{initialCompos
   const memberGroup=(id:string)=>{
     const person=rolePeople.find(x=>x.user_id===id);
     const role=person?.member_role??memberRole(id);
-    return role==='student'?(person?.student_tier==='paid'?'paid':'free'):role;
+    return role;
   };
   const roleName=(id:string)=>chatRoles.find(g=>g.id===memberGroup(id))?.label??'Members';
   const openMemberProfile=(id:string,name:string)=>setProfileTarget({id,name});
@@ -537,6 +538,17 @@ export default function DirectMessagesPage({initialCompose=false}:{initialCompos
     }catch{setError('Could not confirm message removal.');}
     finally{setBusy(false);}
   }
+  async function permanentlyDeleteRemovedMessage(m:DirectMessage){
+    if(!moderator||mode!=='oversight'||busy||m.body!=='Message deleted')return;
+    setBusy(true);setError(null);setNotice(null);
+    const result=await permanentlyDeleteAdminRecord('removed_message',m.id,'Removed message');
+    if(result.state==='deleted'){
+      setNotice('The removed message was permanently deleted. Its administrative audit history remains.');
+      await loadThread(m.thread_id);
+      await load();
+    }else if(result.state==='failed')setError(result.message);
+    setBusy(false);
+  }
   async function forwardMessage(message:DirectMessage,destination:Thread){
     if(!supabase||busy||mode!=='inbox')return;
     setBusy(true);setError(null);setNotice(null);
@@ -869,6 +881,11 @@ export default function DirectMessagesPage({initialCompose=false}:{initialCompos
               </div>}
               {m.deleted_at?<p className="dli-telegram-deleted-message">Message deleted</p>:
                 !(m.file_id&&(m.body==='🎙️ Voice note'||m.body==='🎥 Video note'))&&<p>{m.body}</p>}
+              {mode==='oversight'&&moderator&&m.body==='Message deleted'&&
+                <button type="button" className="user-outline-button user-danger"
+                  disabled={busy} onClick={()=>void permanentlyDeleteRemovedMessage(m)}>
+                  <Trash2 size={14}/> Delete removed message permanently
+                </button>}
               {!m.deleted_at&&m.file_id&&files.filter(f=>f.id===m.file_id).map(f=>
                 <div key={f.id} className="dli-direct-media-item" onClick={e=>e.stopPropagation()}>
                   {mediaKind(f.mime_type)?<ChatPrivateMedia file={f} oversight={mode==='oversight'}/>:

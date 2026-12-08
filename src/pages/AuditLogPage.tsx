@@ -13,13 +13,17 @@ type AuditEvent = {
 };
 type WindowFilter = 'all' | '7d' | '30d';
 type EventFamily = 'all' | 'invitation' | 'bootstrap' |
-  'communications' | 'finance' | 'academic' | 'learning' | 'attendance';
+  'people' | 'communications' | 'support' | 'timetable' | 'finance' |
+  'academic' | 'learning' | 'attendance';
 const PAGE_SIZE = 25;
 const FAMILY_OPTIONS: {value:EventFamily;label:string;prefix:string}[] = [
   {value:'all',label:'All event types',prefix:''},
   {value:'invitation',label:'Invitations',prefix:'invitation'},
   {value:'bootstrap',label:'Initial setup',prefix:'bootstrap'},
+  {value:'people',label:'People and accounts',prefix:'user.'},
   {value:'communications',label:'Communications',prefix:'communications.'},
+  {value:'support',label:'Support',prefix:'support.'},
+  {value:'timetable',label:'Timetable',prefix:'timetable.'},
   {value:'finance',label:'Finance',prefix:'finance.'},
   {value:'academic',label:'Academic',prefix:'academic.'},
   {value:'learning',label:'Learning',prefix:'learning.'},
@@ -37,7 +41,8 @@ function displayType(type:string):string {
   const family=type.split(/[._]/,1)[0];
   const labels:Record<string,string>={
     invitation:'Invitation activity',bootstrap:'Initial setup activity',
-    communications:'Communication activity',finance:'Finance activity',
+    user:'Account activity',communications:'Communication activity',
+    support:'Support activity',timetable:'Timetable activity',finance:'Finance activity',
     academic:'Academic activity',learning:'Learning activity',attendance:'Attendance activity',
   };
   return labels[family]??'Institutional activity';

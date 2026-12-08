@@ -27,9 +27,11 @@ for(const r of ['owner','admin','assistant_admin','tutor','student'])
 assert.ok(!paths.includes('academic_coordinator')&&!paths.includes('finance_officer'),
  'Retired organisational roles must not be active UI roles');
 for(const p of ['/study','/learning','/assessments','/attendance'])
- assert.ok(permissions.includes("'"+p+"'"),'Free Student learning path not declared '+p);
+ assert.ok(permissions.includes("'"+p+"'"),'Student learning path not declared '+p);
 assert.ok(!hub.includes('freeStudent?')&&!hub.includes('private lessons, assignments, quizzes,'),
- 'Free Students cannot be blocked by a preview-only learning hub');
+ 'Learning access must not depend on a retired Free Student branch');
+assert.ok(permissions.includes("role==='student'&&!hasStudentAccess"),
+ 'Student learning routes must be gated by approved access');
 assert.ok(hub.includes('dli_class_drive_folders')&&hub.includes('assistant_admin')&&hub.includes("account?.role==='tutor'"),
  'Drive resources are available to Assistant Admins and assigned Tutors under class RLS');
 assert.ok(!existsSync(new URL('../src/pages/QuizPage.tsx',import.meta.url))&&
@@ -57,9 +59,11 @@ assert.ok(!existsSync(new URL('../src/components/WorkspaceFocus.tsx',import.meta
  !shell.includes('WorkspaceFocus')&&!shell.includes('dli-workspace-trigger-row')&&
  shell.includes('{children}'),
  'Keep page sections inline and remove the duplicate global panel-navigation layer');
-for(const t of ['Free Students','Paid Students','Assistant Admin','People directory',
+for(const t of ['Students','Assistant Admin','People directory',
  "rpc('dli_people_directory')",'/communications?compose='])
  assert.ok(people.includes(t),'Missing role-grouped People directory '+t);
+assert.doesNotMatch(people,/Free Students|Paid Students/,
+ 'The People directory must use one Students group');
 assert.ok(app.includes('<PeopleDirectoryPage studentsOnly')&&nav.includes("path:'/people'"),
  'People directory must be accessible in navigation');
 for(const t of ["role='student'::public.dli_role",'dli_people_directory',

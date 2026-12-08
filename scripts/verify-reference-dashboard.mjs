@@ -18,9 +18,9 @@ const baseCss=read('src/redesign.css');
 assert.ok(home.includes('dli-dashboard-grid')&&home.includes('Your workspace')&&
   home.includes('Study resources')&&home.includes('communications?tab=broadcasts'),
   'Overview should offer a small set of real class, resource and communication destinations');
-assert.ok(home.includes("canAccessPath(account.role,'/study',account.studentTier)")&&
+assert.ok(home.includes("canAccessPath(account.role,'/study',account.hasStudentAccess)")&&
   home.includes('classAccess'),
-  'Dashboard resource links must follow existing role and student-tier scope');
+  'Dashboard resource links must follow role and approved Student access');
 assert.doesNotMatch(home,/metrics\.map|redesign-kpis|68%|248 total users|18 active classes|DliDashboardAnnouncements/,
   'Overview must not show redundant or invented metrics');
 assert.ok(nav.includes("path:'/academics'")&&nav.includes("path:'/timetable'")&&
@@ -35,7 +35,7 @@ assert.ok(shell.includes('<GlobalSearch/>')&&
   'Compact shell should keep only the page title, account and alerts with responsive navigation');
 assert.doesNotMatch(shell,/DliNoticeCenter|GuidedTour|FloatingMessenger|QuickMenu/,
   'Retired announcements, tours and floating widgets must not be mounted');
-assert.ok(workspace.includes('canAccessPath(account.role,view.sourcePath,account.studentTier)'),
+assert.ok(workspace.includes('canAccessPath(account.role,view.sourcePath,account.hasStudentAccess)'),
   'Workspace tabs must enforce their original source permissions');
 assert.ok(app.includes("id:'classes',label:'Classes & Subjects'")&&
   app.includes('content:<CohortCurriculumPage/>')&&app.includes('<Route path="/academics"'),

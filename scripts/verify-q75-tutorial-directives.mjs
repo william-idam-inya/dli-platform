@@ -14,11 +14,12 @@ assert.ok(enrol.includes("useState('dli_online_comprehensive')"));
 assert.ok(enrol.includes("from('dli_current_finance_rates')")&&enrol.includes('student_monthly_ngn'));
 assert.ok(!enrol.includes('cost:7000'),'Current student price is not embedded in JavaScript');
 for(const phrase of ['1 December 2026','Tuesday, Wednesday and Friday, 7–10 PM WAT',
- 'Friday includes a one-hour assessment','Saturday classes are free',
+ 'Friday includes a one-hour assessment',
  'English Language, Physics and Chemistry','Mathematics and Biology',
  'two hours weekly','five-question quiz','practical LIVEBOARD assessment',
  "assignment instructions are provided through each class's authorised Google Drive folder"])
  assert.ok(enrol.includes(phrase),'Student programme details missing: '+phrase);
+assert.ok(!enrol.includes('Saturday classes are free'),'Retired free-class access is not advertised');
 assert.ok(finance.includes("from('dli_current_finance_rates')"));
 assert.ok(finance.toLowerCase().includes('class-count definitions and payout timing have not been set'));
 assert.ok(finance.toLowerCase().includes('historical group and private plan records'));

@@ -11,8 +11,8 @@ const nav=read('src/data/navigation.ts');
 const css=read('src/editorial-platform.css');
 const main=read('src/main.tsx');
 const manifest=JSON.parse(read('public/manifest.json'));
-assert.ok(shell.includes('navigationItems.filter(item=>account&&canAccessPath(account.role,item.path,account.studentTier)'),
- 'Primary sidebar links must follow role and student-tier access');
+assert.ok(shell.includes('navigationItems.filter(item=>account&&canAccessPath(account.role,item.path,account.hasStudentAccess)'),
+ 'Primary sidebar links must follow role and approved Student access');
 assert.equal((nav.match(/path:'\//g)||[]).length,7,'Seven approved workspace entries should remain');
 assert.ok(shell.includes('OfficialDliLogo')&&shell.includes('DLI Platform')&&
  shell.includes('redesign-sidebar-brand'),'Keep official brand in the responsive shell');

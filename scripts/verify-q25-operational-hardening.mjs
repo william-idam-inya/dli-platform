@@ -8,7 +8,7 @@ const profile=read('src/pages/MemberProfilePage.tsx');
 const notices=read('src/components/BrowserAlertPermission.tsx');
 const settings=read('src/pages/InstitutionalSettingsPage.tsx');
 const payment=read('src/pages/PaidEnrollmentPage.tsx');
-const payroll=read('src/components/TutorPayoutWorkflow.tsx');
+const payroll=read('src/pages/TutorPayrollPage.tsx');
 const docs=read('docs/q25-operational-completion-status-20261114.md');
 for(const name of ['dli_log_profile_view','dli_reserve_geocode_slot']){
  assert.ok(sql.includes('ALTER FUNCTION public.'+name),'Move privileged implementation: '+name);

@@ -100,10 +100,6 @@
 .classes-cohort-billing summary::-webkit-details-marker{display:none}
 .classes-cohort-billing summary svg{flex-shrink:0;color:var(--purple)}
 .classes-cohort-billing>p{font-size:.87rem;line-height:1.6;color:var(--muted);max-width:750px}
-.classes-free-billing-note{display:flex;align-items:center;gap:.5rem;font-size:.85rem;
-  padding:1rem;background:var(--surface-soft);border:1px solid var(--border);
-  color:var(--text);border-radius:10px;margin:1rem 0}
-.classes-free-billing-note svg{color:#10b981}
 .classes-pacing-control{display:grid;gap:.5rem;font-weight:700;font-size:.85rem;margin:.7rem 0}
 .classes-pacing-control select{min-height:44px;border:1px solid var(--border);
   background:var(--surface);color:var(--text);border-radius:9px;padding:.65rem}

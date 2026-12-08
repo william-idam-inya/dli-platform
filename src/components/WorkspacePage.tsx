@@ -11,7 +11,7 @@ export default function WorkspacePage({title,views,action}: {
 }) {
   const {account}=useAuth();
   const [params]=useSearchParams();
-  const permitted=views.filter(view=>account&&canAccessPath(account.role,view.sourcePath,account.studentTier));
+  const permitted=views.filter(view=>account&&canAccessPath(account.role,view.sourcePath,account.hasStudentAccess));
   if(!permitted.length)return <Navigate to="/" replace/>;
   const id=params.get('tab');
   const selected=permitted.find(view=>view.id===id)??permitted[0];
