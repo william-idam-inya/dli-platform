@@ -4,16 +4,17 @@ Last checked: 2026-12-08 (Africa/Lagos).
 
 ## Student-only access release
 
-The app uses one Student role label. Student workspace routes and data require an approved entitlement row; profile setup and plan/payment application remain available before approval. Migration `20261208071534_student_only_paid_access.sql` removed the legacy entitlement tier, disabled the retired Free Demo/Scholars Club paths and revoked the old unscoped application RPC in production. The matching frontend release is pending.
+The app uses one Student role label. Student workspace routes and data require an approved entitlement row; profile setup and plan/payment application remain available before approval. Migration `20261208071534_student_only_paid_access.sql` removed the legacy entitlement tier, disabled the retired Free Demo/Scholars Club paths and revoked the old unscoped application RPC in production. The matching frontend is live from PR #137.
 
 ## Production release
 
 - Cloudflare Pages project: `dli-platform-prod`; production branch: `main`; URL: https://dli-platform-prod.pages.dev.
+- PR #137 merged to `main` as `617a095bb3cdfddfa6e290ddb7ed934bd1aff5eb`; GitHub validation passed all 78 checks, including TypeScript and the production bundle build.
+- Cloudflare Pages production deployment `f3962980-39bd-4656-bfdd-4a5ae2394468` built and deployed successfully from that exact commit. Every deployment stage passed. The production site was opened in a signed-in Admin browser: the People view shows one `Students` category and the Overview dashboard has no Platform Updates strip. The DLI decorative image is visible on the navigation and workspace cards while the deep blue content canvas remains clear.
 - The Q82 application redesign was merged in PR #130. Q91/Q92 production access fixes were merged in PR #134 at `cd110cf044decd90ce2bf85f75e59227659dc27f`.
 - The Q91/Q92 runtime release built from PR #134's merge commit as Cloudflare Pages deployment `4c681663-5b7d-49b4-b7cc-94c3639b4a11`. The follow-up docs-only PR #135 commit `20ce3f6f4edb773f0a900d384d7152373ebc7a9b` deployed successfully as `59bc90b6-488d-4baf-841d-bac330955674`; all deployment stages passed. The production URL `https://dli-platform-prod.pages.dev/academics` returned HTTP 200 with `text/html; charset=utf-8` after that build.
-- The Q82 UI redesign was already live; PR #134 changed database permissions and migration integrity metadata, not runtime UI components. No new visible UI elements were part of this release.
 - GitHub validation for PR #134 completed successfully. The release branch fixed the K6 migration-integrity gate by recording hashes for Q90-Q92.
-- Q93 permanent-delete controls were applied to production at migration `20261208115431`; `admin-manage-users` is deployed as version 11 with JWT verification enabled. The migration changed schema and added guarded operations but deleted no existing records. The matching frontend is in PR #137 and remains pending the release checks.
+- Q93 permanent-delete controls were applied to production at migration `20261208115431`; `admin-manage-users` is deployed as version 11 with JWT verification enabled. The migration changed schema and added guarded operations but deleted no existing records. The matching frontend is included in PR #137.
 
 ## Database status
 
@@ -37,4 +38,4 @@ The app uses one Student role label. Student workspace routes and data require a
 
 ## Release gate
 
-PR #137 is the pending frontend release. The student-only access and Q93 schema/function changes are already in production; Cloudflare Pages still serves the prior frontend until PR #137 passes CI and merges. The full recovery package remains incomplete because Supabase Auth configuration was not included in the verified restore. No permanent deletion has been performed.
+The frontend release is live on Cloudflare Pages. Student-only access and Q93 schema/function changes are also in production. The full recovery package remains incomplete because Supabase Auth configuration was not included in the verified restore. No permanent deletion has been performed.
