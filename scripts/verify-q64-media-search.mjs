@@ -41,6 +41,6 @@ for(const token of ['.dli-media-scope-trigger','.dli-media-scope-menu',
 for(const token of [
  "rpc('dli_people_directory')","from('courses')","from('cohorts')",
  "from('teaching_classes')","from('dli_direct_messages')",
- 'canAccessPath(role,path,tier)','SearchBarWithMediaScope',
+ 'canAccessPath(role,path,hasStudentAccess)','SearchBarWithMediaScope',
 ])assert.ok(legacy.includes(token),'Existing global search lost: '+token);
 console.log('Q64: secure view source joins, private files, dynamic facets, input scope and legacy search verified.');
