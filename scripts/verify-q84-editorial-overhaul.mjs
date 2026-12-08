@@ -21,8 +21,9 @@ const studentAccess=read('supabase/migrations/20261208071534_student_only_paid_a
 const manifest=JSON.parse(read('scripts/migration-integrity-manifest.json'));
 
 assert.equal((shell.match(/<header className="redesign-topbar">/g)||[]).length,1,'App has one compact title/profile/notification header');
-assert.ok(!shell.includes('AnnouncementTicker')&&shell.includes('<ClassReminderBanner/>'),
- 'The dashboard updates ticker is removed while class reminders remain mounted');
+assert.ok(shell.includes('const isDashboard=location.pathname===\'/\'')&&
+ shell.includes('{!isDashboard&&<AnnouncementTicker/>}')&&shell.includes('<ClassReminderBanner/>'),
+ 'The updates ticker is hidden on dashboards while remaining available elsewhere and class reminders stay mounted');
 assert.ok(shell.includes('redesign-page-title')&&shell.includes('redesign-profile-label')&&shell.includes('WorkspaceNotificationBell'),'Header contains title, profile and bell');
 assert.ok(shell.includes('<GlobalSearch/>')&&
  !shell.slice(shell.indexOf('<header className="redesign-topbar">'),shell.indexOf('<ClassReminderBanner/>')).includes('GlobalSearch')&&
