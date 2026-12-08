@@ -133,7 +133,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         .select('user_id,preferred_theme').eq('user_id',user.id).maybeSingle(),
       record?.role==='student'
         ?supabase.from('dli_student_entitlements')
-          .select('tier').eq('student_id',user.id).maybeSingle()
+          .select('student_id').eq('student_id',user.id).maybeSingle()
         :Promise.resolve({data:null,error:null}),
     ]);
     if(run!==verification.current)return;
@@ -142,14 +142,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     const profile=checks[0].value,entitlement=checks[1].value;
     if(entitlement.error){setAccount(null);clearIdentity();setState('unavailable');return;}
-    const studentTier: 'free'|'paid'|undefined=record?.role==='student'
-      ?entitlement.data?.tier==='paid'?'paid':'free':undefined;
+    const hasStudentAccess=record?.role==='student'&&Boolean(entitlement.data);
     setAuthUserId(user.id);
     // null is deliberately NOT "complete": an unavailable read fails closed.
     setHasCompletedProfile(profile.error?null:Boolean(profile.data));
     const theme=profile.data?.preferred_theme;
     setPreferredTheme(theme==='dark'||theme==='light'?theme:'system');
-    setAccount({...record,studentTier} as Account);
+    setAccount({...record,hasStudentAccess} as Account);
     setNotice(null);
     setState('active');
   }, []);
@@ -208,8 +207,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   },[authUserId,account?.id]);
 
   useEffect(() => {
-    if (!supabase || account?.role !== 'student' ||
-        account.studentTier !== 'free' || !authUserId)return;
+    if (!supabase || account?.role !== 'student' || !authUserId)return;
     // The verified provider identity is sufficient; Realtime authorization
     // still enforces RLS, and every entitlement event triggers a new check.
     const client=supabase;
@@ -220,7 +218,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },()=>{void refresh();})
       .subscribe();
     return()=>{void client.removeChannel(channel);};
-  },[account?.id,account?.role,account?.studentTier,authUserId,refresh]);
+  },[account?.id,account?.role,authUserId,refresh]);
 
   return (
     <AuthContext.Provider value={{

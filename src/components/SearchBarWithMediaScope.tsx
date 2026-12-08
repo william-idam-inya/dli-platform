@@ -342,7 +342,7 @@ export default function SearchBarWithMediaScope({
         const external=httpsUrl(record.file_url);
         const privateFile=Boolean(record.storage_bucket&&record.storage_path);
         const internal=record.target_route.startsWith('/')&&
-          Boolean(account&&canAccessPath(account.role,record.target_route.split('?')[0],account.studentTier));
+          Boolean(account&&canAccessPath(account.role,record.target_route.split('?')[0],account.hasStudentAccess));
         const waiting=mediaLoading===record.id;
         return <article className="dli-media-hit-card" key={record.id}>
           <div className="dli-media-hit-head">

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { CheckCircle2, Clock3, MessageSquareText, RefreshCw, Send } from 'lucide-react';
+import { CheckCircle2, Clock3, MessageSquareText, RefreshCw, Send, Trash2 } from 'lucide-react';
 import { useAuth } from '../auth/AuthProvider';
 import { roleLabels, type DliRole } from '../auth/permissions';
 import { supabase } from '../lib/supabase';
+import { permanentlyDeleteAdminRecord } from '../lib/adminRecordDeletion';
 import { useSearchParams } from 'react-router-dom';
 import './FeedbackPage.css';
 
@@ -61,6 +62,7 @@ export default function FeedbackPage() {
   const {account}=useAuth();
   const [params]=useSearchParams();
   const staff=Boolean(account&&reviewers.has(account.role));
+  const canDelete=account?.role==='owner'||account?.role==='admin';
   const [items,setItems]=useState<Feedback[]>([]);
   const [category,setCategory]=useState<Category>('bug');
   const [classId,setClassId]=useState('');
@@ -147,6 +149,20 @@ export default function FeedbackPage() {
     }finally{setChanging(null);}
   }
 
+  async function deleteFeedback(item:Feedback){
+    if(!supabase||!canDelete||changing||saving)return;
+    setChanging(item.id);setError(null);setNotice(null);
+    try{
+      const result=await permanentlyDeleteAdminRecord('support_feedback',item.id,categoryName(item.category));
+      if(result.state==='deleted'){
+        setNotice('The support record was permanently deleted. Its administrative audit history remains.');
+        await refresh();
+      }else if(result.state==='failed')setError(result.message);
+    }catch{
+      setError('The support record was not deleted. Please refresh and try again.');
+    }finally{setChanging(null);}
+  }
+
   return <div className="module-page member-feedback-page">
     <div className="module-page-hero">
       <span className="module-page-icon"><MessageSquareText size={25}/></span>
@@ -230,6 +246,11 @@ export default function FeedbackPage() {
                   onClick={()=>{void changeStatus(item,value);}}>
                   {changing===item.id?'Saving…':statuses[value]}
                 </button>)}
+              {canDelete&&<button type="button" className="user-danger"
+                disabled={changing!==null||saving}
+                onClick={()=>{void deleteFeedback(item);}}>
+                <Trash2 size={15}/> Delete permanently
+              </button>}
             </div>}
           </article>)}
         </div>}

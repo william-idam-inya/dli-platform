@@ -41,7 +41,7 @@ function RequireWorkspace({children}:{children:ReactNode}){
 }
 function AllowedArea({path,children}:{path:string;children:ReactNode}){
  const {account}=useAuth();
- if(!account||!canAccessPath(account.role,path,account.studentTier))return <AccessDeniedPage/>;
+ if(!account||!canAccessPath(account.role,path,account.hasStudentAccess))return <AccessDeniedPage/>;
  return <>{children}</>;
 }
 function WorkspaceSkeleton(){return <section className="module-page dli-workspace-loading" role="status" aria-label="Loading DLI workspace"><div className="dli-skeleton dli-skeleton-title"/><div className="dli-skeleton dli-skeleton-line"/><div className="dli-skeleton dli-skeleton-panel"/><span className="sr-only">Loading your workspace…</span></section>;}
@@ -50,6 +50,13 @@ function ProfileSetupGate({children}:{children:ReactNode}){
  if(location.pathname==='/profile'||location.pathname==='/change-password')return <>{children}</>;
  if(hasCompletedProfile===null)return <section className="module-page" role="alert"><h1>Profile verification unavailable</h1><p>We could not verify your profile. Please refresh or contact DLI support.</p><button className="user-outline-button" type="button" onClick={()=>window.location.reload()}>Retry verification</button></section>;
  if(!hasCompletedProfile)return <Navigate to="/profile" replace/>;
+ return <>{children}</>;
+}
+function StudentAccessGate({children}:{children:ReactNode}){
+ const {account}=useAuth();const location=useLocation();
+ if(account?.role==='student'&&!account.hasStudentAccess&&
+   !canAccessPath(account.role,location.pathname,false))
+   return <Navigate to="/finance?tab=plans" replace/>;
  return <>{children}</>;
 }
 
@@ -67,7 +74,7 @@ function TimetableWorkspace(){const [params]=useSearchParams();const view=params
  {id:'meet',label:'Live Meet Links',to:'/timetable?tab=meet',sourcePath:'/meetings',content:<MeetingsPage/>},
 ]}/>;}
 function FinanceWorkspace(){return <WorkspacePage title="Finance" views={[
- {id:'overview',label:'Overview',to:'/finance?tab=overview',sourcePath:'/finance',content:<FinancePage/>},
+ {id:'overview',label:'Overview',to:'/finance?tab=overview',sourcePath:'/finance/overview',content:<FinancePage/>},
  {id:'plans',label:'Student Plans',to:'/finance?tab=plans',sourcePath:'/enrolment',content:<PaidEnrollmentPage/>},
  {id:'payroll',label:'Tutor Payroll',to:'/finance?tab=payroll',sourcePath:'/payroll',content:<TutorPayrollPage/>},
  {id:'approvals',label:'Approvals',to:'/finance?tab=approvals',sourcePath:'/finance/reviews',content:<FinanceReviewPage/>},
@@ -82,9 +89,9 @@ function ActivityWorkspace(){return <WorkspacePage title="Activity Log" views={[
  {id:'changes',label:'Change History',to:'/activity?tab=changes',sourcePath:'/reports/audit',content:<AuditLogPage/>},
 ]}/>;}
 function ProfileWorkspace(){return <main className="unified-workspace-page"><PageHeader title="My Profile" description="Update your DLI account details and preferences."/><section className="workspace-tab-content"><MemberProfilePage/></section></main>;}
-function SettingsEntry(){const {account}=useAuth();return account&&canAccessPath(account.role,'/settings',account.studentTier)?<main className="unified-workspace-page"><PageHeader title="Settings" description="Manage institutional links and access controls."/><section className="workspace-tab-content"><InstitutionalSettingsPage/></section></main>:<Navigate to="/profile#appearance" replace/>;}
+function SettingsEntry(){const {account}=useAuth();return account&&canAccessPath(account.role,'/settings',account.hasStudentAccess)?<main className="unified-workspace-page"><PageHeader title="Settings" description="Manage institutional links and access controls."/><section className="workspace-tab-content"><InstitutionalSettingsPage/></section></main>:<Navigate to="/profile#appearance" replace/>;}
 function ClassesRedirect(){const [params]=useSearchParams();return <Navigate to={params.get('tab')==='payments'?'/timetable?tab=weekly&view=classes&classTab=payments':'/timetable?tab=weekly&view=classes'} replace/>;}
-function Workspace(){return <RequireWorkspace><AppShell><ProfileSetupGate><Suspense fallback={<WorkspaceSkeleton/>}><Routes>
+function Workspace(){return <RequireWorkspace><AppShell><ProfileSetupGate><StudentAccessGate><Suspense fallback={<WorkspaceSkeleton/>}><Routes>
  <Route path="/" element={<DashboardPage/>}/>
  <Route path="/change-password" element={<ChangePasswordPage/>}/>
  <Route path="/profile" element={<AllowedArea path="/profile"><ProfileWorkspace/></AllowedArea>}/>
@@ -122,5 +129,5 @@ function Workspace(){return <RequireWorkspace><AppShell><ProfileSetupGate><Suspe
  <Route path="/reports" element={<AllowedArea path="/reports"><Navigate to="/activity?tab=reports" replace/></AllowedArea>}/>
  <Route path="/settings" element={<SettingsEntry/>}/>
  <Route path="*" element={<NotFoundPage/>}/>
- </Routes></Suspense></ProfileSetupGate></AppShell></RequireWorkspace>;}
+ </Routes></Suspense></StudentAccessGate></ProfileSetupGate></AppShell></RequireWorkspace>;}
 export default function App(){return <><PushNotificationNavigation/><Routes><Route path="/login" element={<LoginPage/>}/><Route path="/forgot-password" element={<ForgotPasswordPage/>}/><Route path="/auth/confirm" element={<ConfirmLinkPage/>}/><Route path="/set-password" element={<SetPasswordPage/>}/><Route path="/*" element={<Workspace/>}/></Routes></>;}

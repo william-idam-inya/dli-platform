@@ -7,8 +7,8 @@ export default function DashboardPage(){
  const {account}=useAuth();
  const firstName=account?.full_name.trim().split(/\s+/)[0]||'there';
  const isStudent=account?.role==='student';
- const classAccess=Boolean(account&&canAccessPath(account.role,'/classes',account.studentTier));
- const studyAccess=Boolean(account&&canAccessPath(account.role,'/study',account.studentTier));
+ const classAccess=Boolean(account&&canAccessPath(account.role,'/classes',account.hasStudentAccess));
+ const studyAccess=Boolean(account&&canAccessPath(account.role,'/study',account.hasStudentAccess));
  return <main className="dli-dashboard">
   <section className="dli-dashboard-welcome"><p className="dli-eyebrow">{account?accountRoleLabel(account):'DLI workspace'}</p>
    <h2>{isStudent?'Welcome back, '+firstName:'Good to see you, '+firstName}</h2>

@@ -5,7 +5,7 @@ import { roleLabels, type DliRole } from '../auth/permissions';
 
 export type RegistryAction =
   'change_role' | 'suspend' | 'reactivate' | 'revoke' |
-  'restore_revoked' | 'archive' | 'unarchive';
+  'restore_revoked' | 'archive' | 'unarchive' | 'delete_account';
 
 export type RegistrySubject = {
   id: string; full_name: string; email: string;
@@ -30,6 +30,7 @@ const label: Record<RegistryAction,string> = {
   restore_revoked: 'Restore access',
   archive: 'Remove from register',
   unarchive: 'Restore record to register',
+  delete_account: 'Permanently delete account',
 };
 
 const details: Record<RegistryAction,string> = {
@@ -40,6 +41,7 @@ const details: Record<RegistryAction,string> = {
   restore_revoked: 'This restores access to the previously revoked identity and its assigned role. The server verifies the identity and your authority first.',
   archive: 'This hides a revoked entry from the current register, but does not erase the user, their identity, learning records or audit trail.',
   unarchive: 'This returns the entry to the revoked register. Access stays revoked until separately restored.',
+  delete_account: 'This permanently removes the account and sign-in identity. DLI blocks deletion when linked learning, finance, communication, or operational history must be retained. The audit history remains.',
 };
 
 export default function UserActionDialog({
@@ -53,7 +55,7 @@ export default function UserActionDialog({
   const savingLatest = useRef(saving);
   cancelLatest.current = onCancel;
   savingLatest.current = saving;
-  const isLifecycle = ['restore_revoked','archive','unarchive'].includes(action);
+  const isLifecycle = ['restore_revoked','archive','unarchive','delete_account'].includes(action);
   const requiresEmail = isLifecycle || action === 'revoke';
   const readyEmail = !requiresEmail ||
     email.trim().toLowerCase() === subject.email.toLowerCase();
@@ -103,7 +105,7 @@ export default function UserActionDialog({
         aria-labelledby="user-modal-title" aria-describedby="user-modal-detail">
         <div className="user-modal-header">
           <span className="user-modal-symbol" aria-hidden="true">
-            {action==='archive'||action==='revoke'
+            {action==='archive'||action==='revoke'||action==='delete_account'
               ? <ShieldAlert size={23}/>
               : action==='suspend' ? <LockKeyhole size={23}/>
               : action==='change_role' ? <AlertTriangle size={23}/>
@@ -141,7 +143,7 @@ export default function UserActionDialog({
         <div className="user-modal-actions">
           <button type="button" className="user-outline-button" onClick={onCancel}
             disabled={saving}>Cancel</button>
-          <button className={action==='revoke'||action==='archive'
+          <button className={action==='revoke'||action==='archive'||action==='delete_account'
               ? 'user-outline-button user-danger' : 'user-outline-button user-confirm-primary'}
             type="button" disabled={!valid} onClick={()=>onConfirm(reason.trim())}>
             {saving ? 'Saving to DLI…' : 'Confirm & '+label[action]}

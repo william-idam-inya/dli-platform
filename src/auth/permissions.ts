@@ -11,7 +11,7 @@ export type Account = {
   full_name: string;
   role: DliRole;
   status: 'active';
-  studentTier?: 'free' | 'paid';
+  hasStudentAccess?: boolean;
 };
 
 export const roleLabels: Record<DliRole, string> = {
@@ -50,6 +50,7 @@ const routeRoles: Record<string, readonly DliRole[]> = {
   '/people': DLI_ROLES,
   '/tutors': ['owner', 'admin', 'assistant_admin', 'tutor'],
   '/finance': DLI_ROLES, // Student plan view is shared; staff-only tabs keep their source permission.
+  '/finance/overview': DLI_ROLES,
   '/finance/reviews': ['owner', 'admin'],
   '/communications': DLI_ROLES, // Per-contact RLS restricts non-admin roles to three administrators.
   '/communications/reminders': ['owner', 'admin', 'assistant_admin', 'tutor'],
@@ -67,13 +68,14 @@ export function isDliRole(value: unknown): value is DliRole {
   return typeof value === 'string' && (DLI_ROLES as readonly string[]).includes(value);
 }
 
-// Free and Paid Students use the same academic routes; PostgreSQL limits
-// each learner to their assigned published classes and content.
-export function canAccessPath(role:DliRole,path:string,_studentTier:'free'|'paid'='paid'):boolean{
+const preApprovalStudentRoutes = new Set(['/profile','/change-password','/enrolment','/finance']);
+
+// Student app routes are available only after DLI approves the student's access.
+// Profile setup and the plan/payment workflow remain available before approval.
+export function canAccessPath(role:DliRole,path:string,hasStudentAccess=false):boolean{
+  if(role==='student'&&!hasStudentAccess)return preApprovalStudentRoutes.has(path);
   return routeRoles[path]?.includes(role)??false;
 }
 export function accountRoleLabel(account:Account):string{
- return account.role==='student'
-  ? account.studentTier==='paid'?'Paid Student':'Free Student'
-  : roleLabels[account.role];
+ return roleLabels[account.role];
 }

@@ -6,14 +6,13 @@ import {useAuth} from '../auth/AuthProvider';
 import ChatMemberAvatar from '../components/ChatMemberAvatar';
 import './PeopleDirectoryPage.css';
 
-type Person={user_id:string;full_name:string;member_role:string;student_tier:string|null};
+type Person={user_id:string;full_name:string;member_role:string};
 const groups=[
  {key:'owner',title:'Owner'},
  {key:'admin',title:'Admin'},
  {key:'assistant_admin',title:'Assistant Admin'},
  {key:'tutor',title:'Tutors'},
- {key:'free',title:'Free Students'},
- {key:'paid',title:'Paid Students'},
+ {key:'student',title:'Students'},
 ] as const;
 export default function PeopleDirectoryPage({studentsOnly=false}:{studentsOnly?:boolean}){
  const {account}=useAuth();
@@ -40,8 +39,7 @@ export default function PeopleDirectoryPage({studentsOnly=false}:{studentsOnly?:
   person.member_role.replaceAll('_',' ').includes(search.toLowerCase().trim())
  ),[people,search]);
  function inGroup(p:Person,key:string){
-  return key==='free'?p.member_role==='student'&&p.student_tier!=='paid':
-   key==='paid'?p.member_role==='student'&&p.student_tier==='paid':p.member_role===key;
+  return p.member_role===key;
  }
  function toggle(key:string){setCollapsed(old=>old.includes(key)?old.filter(x=>x!==key):[...old,key]);}
  return <div className="module-page dli-people">
@@ -62,7 +60,7 @@ export default function PeopleDirectoryPage({studentsOnly=false}:{studentsOnly?:
   </div>
   <div className="dli-people-grid">
    {groups.map(group=>{
-    if(studentsOnly&&group.key!=='free'&&group.key!=='paid')return null;
+    if(studentsOnly&&group.key!=='student')return null;
     const members=visible.filter(p=>inGroup(p,group.key));
     if(!staff&&group.key!=='owner'&&group.key!=='admin'&&group.key!=='assistant_admin')return null;
     return <section className="dli-people-group" key={group.key}

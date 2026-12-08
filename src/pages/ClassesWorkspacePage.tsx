@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { CalendarClock, CheckCircle2, GraduationCap, Pencil, Plus, RefreshCw, Users, Video, Wallet, MessageCircle } from 'lucide-react';
+import { CalendarClock, CheckCircle2, GraduationCap, Pencil, Plus, RefreshCw, Trash2, Users, Video, Wallet, MessageCircle } from 'lucide-react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import { supabase } from '../lib/supabase';
+import { permanentlyDeleteAdminRecord } from '../lib/adminRecordDeletion';
 import PrivateClassesPage from './PrivateClassesPage';
 import SubjectArtwork from '../components/SubjectArtwork';
 import ChatMemberAvatar from '../components/ChatMemberAvatar';
@@ -17,12 +18,12 @@ type Subject = { id:string; name:string; academic_level_id:string; is_active:boo
 type AcademicLevel = { id:string; code:string; name:string; sort_order:number; is_active:boolean };
 type Programme = { id:string; name:string; code:string };
 type Course = { id:string; title:string; programme_id:string; academic_level_id:string; subject_id:string; is_active:boolean };
-type ClassType = 'free_demo'|'group_5_science'|'group_10'|'private_1_to_1';
+type ClassType = 'group_5_science'|'group_10'|'private_1_to_1';
 type ClassRow = {
   id:string;subject_id:string;subject_name:string;tutor_id:string;tutor_name:string;
   weekday:number;starts_at:string;ends_at:string;meeting_url:string;
-  state:'draft'|'published'|'archived';billing_mode:'free'|'manual_transfer';
-  class_type:ClassType;class_start_date:string;programme_id:string;
+  state:'draft'|'published'|'archived';billing_mode:string;
+  class_type:string;class_start_date:string;programme_id:string;
   class_group_id:string;class_group_name:string;offering_id:string|null;
 };
 type Member = { id:string;class_id:string;student_id:string;student_name:string;is_active:boolean };
@@ -42,16 +43,15 @@ type GroupDetails = {
 type ClassGroup = { id:string;rows:ClassRow[];first:ClassRow;state:'draft'|'published'|'archived' };
 const WEEKDAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const CLASS_TYPES: {id:ClassType;label:string;hint:string;capacity:number|null}[]=[
-  {id:'group_5_science',label:'Group of 5 Students',hint:'Up to five paid students; any approved subject combination',capacity:5},
-  {id:'group_10',label:'Group of 10',hint:'Up to ten paid students; any approved subject combination',capacity:10},
+  {id:'group_5_science',label:'Group of 5 Students',hint:'Up to five students with approved access; any approved subject combination',capacity:5},
+  {id:'group_10',label:'Group of 10',hint:'Up to ten students with approved access; any approved subject combination',capacity:10},
   {id:'private_1_to_1',label:'Private · 1 student',hint:'One student with a personalised subject timetable',capacity:1},
-  {id:'free_demo',label:'Free · Scholars Club',hint:'Free classes; an individual student roster is optional',capacity:null},
 ];
 const STAFF=new Set(['admin','assistant_admin']);
 const EMPTY:GroupDetails={class_type:'group_5_science',class_start_date:'',class_group_name:'',class_group_id:'',academic_level_id:'',meeting_url:''};
 const newLesson=():LessonRow=>({key:crypto.randomUUID(),subject_id:'',tutor_id:'',second_tutor_id:'',topics_per_meeting:1,weekday:1,starts_at:'16:00',ends_at:'17:00'});
 const meetValid=(url:string)=>/^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}(?:[/?#][A-Za-z0-9_=&%-]*)?$/.test(url);
-const tier=(type:ClassType)=>CLASS_TYPES.find(t=>t.id===type)??CLASS_TYPES[0];
+const tier=(type:string)=>CLASS_TYPES.find(t=>t.id===type)??CLASS_TYPES[0];
 const dayTime=(c:ClassRow)=>WEEKDAYS[c.weekday]+' · '+c.starts_at.slice(0,5)+'–'+c.ends_at.slice(0,5)+' WAT';
 const CLASS_DATE=new Intl.DateTimeFormat('en-NG',{timeZone:'Africa/Lagos',day:'numeric',month:'short',year:'numeric'});
 const classDateLabel=(value:string)=>{
@@ -78,9 +78,10 @@ export default function ClassesWorkspacePage(){
   const {account}=useAuth();
   const [params,setParams]=useSearchParams();
   const staff=Boolean(account&&STAFF.has(account.role));
-  const paying=account?.role==='owner'||account?.role==='admin'||account?.role==='assistant_admin'||(account?.role==='student'&&account.studentTier==='paid');
+  const canDeleteRecords=account?.role==='owner'||account?.role==='admin';
+  const paying=account?.role==='owner'||account?.role==='admin'||account?.role==='assistant_admin'||(account?.role==='student'&&account.hasStudentAccess===true);
   const communicating=account?.role==='owner'||account?.role==='admin'||
-    (account?.role==='student'&&account.studentTier==='paid')||account?.role==='tutor';
+    (account?.role==='student'&&account.hasStudentAccess===true)||account?.role==='tutor';
   const tab=(params.get('tab')==='payments'||params.get('classTab')==='payments')&&paying?'payments':
     params.get('tab')==='messages'&&communicating?'messages':'classes';
 
@@ -89,7 +90,7 @@ export default function ClassesWorkspacePage(){
   const [levels,setLevels]=useState<AcademicLevel[]>([]);
   const [courses,setCourses]=useState<Course[]>([]);
   const [programmes,setProgrammes]=useState<Programme[]>([]);
-  const [paidStudents,setPaidStudents]=useState<string[]>([]);
+  const [studentsWithAccess,setStudentsWithAccess]=useState<string[]>([]);
   const [classes,setClasses]=useState<ClassRow[]>([]);
   const [members,setMembers]=useState<Member[]>([]);
   const [coTutors,setCoTutors]=useState<CoTutor[]>([]);
@@ -120,7 +121,7 @@ export default function ClassesWorkspacePage(){
     if(!supabase||!account){setLoading(false);setError('A verified DLI account is required.');return;}
     setLoading(true);
     try{
-      const [c,m,p,s,l,co,pr,paid,coRows,curriculumRows,h,o,t,sequence,pacing,delivery]=await Promise.all([
+      const [c,m,p,s,l,co,pr,accessRows,coRows,curriculumRows,h,o,t,sequence,pacing,delivery]=await Promise.all([
         supabase.from('teaching_classes').select('id,subject_id,subject_name,tutor_id,tutor_name,weekday,starts_at,ends_at,meeting_url,state,billing_mode,class_type,class_start_date,programme_id,class_group_id,class_group_name,offering_id').limit(500),
         supabase.from('teaching_class_members').select('id,class_id,student_id,student_name,is_active').limit(3000),
         staff?supabase.from('authorised_users').select('id,auth_user_id,full_name,role').eq('status','active').in('role',['student','tutor']).order('full_name'):Promise.resolve({data:[],error:null}),
@@ -128,7 +129,7 @@ export default function ClassesWorkspacePage(){
         staff?supabase.from('academic_levels').select('id,code,name,sort_order,is_active').eq('is_active',true).order('sort_order'):Promise.resolve({data:[],error:null}),
         staff?supabase.from('courses').select('id,title,programme_id,academic_level_id,subject_id,is_active').eq('is_active',true).limit(500):Promise.resolve({data:[],error:null}),
         staff?supabase.from('programmes').select('id,name,code').eq('is_active',true).order('name'):Promise.resolve({data:[],error:null}),
-        staff?supabase.from('dli_student_entitlements').select('student_id').eq('tier','paid'):Promise.resolve({data:[],error:null}),
+        staff?supabase.from('dli_student_entitlements').select('student_id'):Promise.resolve({data:[],error:null}),
         supabase.from('dli_class_co_tutors').select('class_id,tutor_id,tutor_name,is_active').limit(1000),
         staff?supabase.from('dli_class_curricula').select('class_group_id,cohort_id').limit(500):Promise.resolve({data:[],error:null}),
         staff?supabase.from('cohorts').select('id,name,programme_id,academic_level_id,is_active').eq('is_active',true).order('name'):Promise.resolve({data:[],error:null}),
@@ -138,15 +139,18 @@ export default function ClassesWorkspacePage(){
         supabase.from('dli_class_topic_pacing').select('class_id,topics_per_meeting').limit(1000),
         supabase.from('dli_class_topic_delivery').select('class_id,course_id,topic_id,topic_order,meeting_number,meeting_date').order('meeting_date').limit(3000),
       ]);
-      if([c,m,p,s,l,co,pr,paid,coRows,curriculumRows,h,o,sequence,pacing,delivery].some(x=>x.error)||(staff&&t.error)){
+      if([c,m,p,s,l,co,pr,accessRows,coRows,curriculumRows,h,o,sequence,pacing,delivery].some(x=>x.error)||(staff&&t.error)){
         setError('Could not load the class register or approved academic subjects. Check permissions and refresh.');
       }else{
-        setClasses((c.data??[]) as ClassRow[]);
+        setClasses(((c.data??[]) as ClassRow[]).filter(row=>row.class_type!=='free_demo'));
         setMembers((m.data??[]) as Member[]);
         setCoTutors((coRows.data??[]) as CoTutor[]);
         setClassCurricula((curriculumRows.data??[]) as ClassCurriculum[]);
-        setCohorts((h.data??[]) as Cohort[]);
-        setOfferings((o.data??[]) as Offering[]);
+        const onlineProgrammeIds=new Set(((pr.data??[]) as Programme[])
+          .filter(programme=>programme.code==='dli-online').map(programme=>programme.id));
+        const onlineCohorts=((h.data??[]) as Cohort[]).filter(cohort=>onlineProgrammeIds.has(cohort.programme_id));
+        setCohorts(onlineCohorts);
+        setOfferings(((o.data??[]) as Offering[]).filter(offering=>onlineCohorts.some(cohort=>cohort.id===offering.cohort_id)));
         setTopics((t.data??[]) as Topic[]);
         setCohortPlans((sequence.data??[]) as CohortPlan[]);
         setPacingRows((pacing.data??[]) as Pacing[]);
@@ -155,8 +159,8 @@ export default function ClassesWorkspacePage(){
         setSubjects((s.data??[]) as Subject[]);
         setLevels((l.data??[]) as AcademicLevel[]);
         setCourses((co.data??[]) as Course[]);
-        setProgrammes((pr.data??[]) as Programme[]);
-        setPaidStudents((paid.data??[]).map(x=>x.student_id));
+        setProgrammes(((pr.data??[]) as Programme[]).filter(programme=>programme.code==='dli-online'));
+        setStudentsWithAccess((accessRows.data??[]).map(x=>x.student_id));
         setError(null);
       }
     }catch{setError('The class register could not be reached. Check your internet connection.');}
@@ -171,14 +175,14 @@ export default function ClassesWorkspacePage(){
   const programmeId=selectedCohort?.programme_id??'';
   const levelId=selectedCohort?.academic_level_id??'';
   const cohortProgramme=programmes.find(p=>p.id===programmeId);
-  const paidCohort=cohortProgramme?.code==='dli-online';
+  const isDliOnlineCohort=cohortProgramme?.code==='dli-online';
   const cohortOfferings=offerings.filter(o=>o.cohort_id===selectedCohortId&&o.is_active&&
     courses.some(c=>c.id===o.course_id&&c.is_active));
   const availableSubjects=subjects.filter(s=>s.academic_level_id===levelId&&s.is_active&&
     cohortOfferings.some(o=>courses.some(c=>c.id===o.course_id&&c.subject_id===s.id)));
   const cohortReady=cohortOfferings.length>0&&cohortOfferings.every(o=>cohortPlans.some(p=>
     p.cohort_id===selectedCohortId&&p.course_id===o.course_id));
-  const eligibleStudents=students.filter(p=>form.class_type==='free_demo'||paidStudents.includes(p.auth_user_id));
+  const eligibleStudents=students.filter(p=>studentsWithAccess.includes(p.auth_user_id));
   const studentOptions=eligibleStudents.filter(p=>p.full_name.toLowerCase().includes(search.trim().toLowerCase()));
   const chosenSet=useMemo(()=>new Set(chosen),[chosen]);
   const topicsById=useMemo(()=>new Map(topics.map(topic=>[topic.id,topic.title])),[topics]);
@@ -262,7 +266,7 @@ export default function ClassesWorkspacePage(){
     const student=students.find(s=>s.id===requested);
     if(student&&eligibleStudents.some(s=>s.auth_user_id===student.auth_user_id))
       setChosen(current=>current.length?current:[student.auth_user_id]);
-  },[requested,students.length,paidStudents.length,form.class_type]);
+  },[requested,students.length,studentsWithAccess.length,form.class_type]);
 
   function editGroup(groupId:string){
     const group=draftGroups.find(g=>g.id===groupId);
@@ -272,7 +276,7 @@ export default function ClassesWorkspacePage(){
     if(matchingCurriculum)setSelectedCohortId(matchingCurriculum.cohort_id);
     setEditing(groupId);
     setForm({
-      class_type:first.class_type,
+      class_type:tier(first.class_type).id,
       class_start_date:first.class_start_date,
       class_group_name:first.class_group_name,
       class_group_id:first.class_group_id,
@@ -299,13 +303,12 @@ export default function ClassesWorkspacePage(){
     setSelectedCohortId(id);
     setEditing(null);setChosen([]);
     if(!cohort){setLessons([newLesson()]);setForm(EMPTY);return;}
-    const isFree=programmes.find(p=>p.id===cohort.programme_id)?.code==='dli-scholars-club';
     const sessions=offerings.filter(o=>o.cohort_id===id&&o.is_active)
       .map(o=>courses.find(c=>c.id===o.course_id))
       .filter((c):c is Course=>Boolean(c&&c.is_active))
       .map((c,i)=>({...newLesson(),subject_id:c.subject_id,
         weekday:(i+1)%7,topics_per_meeting:1}));
-    setForm(v=>({...v,class_type:isFree?'free_demo':'group_5_science',
+    setForm(v=>({...v,class_type:'group_5_science',
       class_group_name:cohort.name,academic_level_id:cohort.academic_level_id,
       class_start_date:'',class_group_id:''}));
     setLessons(sessions.length?sessions:[newLesson()]);
@@ -319,7 +322,7 @@ export default function ClassesWorkspacePage(){
 
   function chooseType(type:ClassType){
     if(!selectedCohort||Boolean(editing))return;
-    if((!paidCohort&&type!=='free_demo')||(paidCohort&&type==='free_demo'))return;
+    if(!isDliOnlineCohort)return;
     setChosen([]);
     setForm(v=>({...v,class_type:type}));
     setError(null);
@@ -407,6 +410,18 @@ export default function ClassesWorkspacePage(){
     finally{setBusy(false);}
   }
 
+  async function deleteTeachingClass(row:ClassRow){
+    if(!canDeleteRecords||!['draft','archived'].includes(row.state)||busy)return;
+    setBusy(true);setError(null);setNotice(null);
+    const label=`${row.class_group_name||'Class group'} · ${row.subject_name}`;
+    const result=await permanentlyDeleteAdminRecord('teaching_class',row.id,label);
+    if(result.state==='deleted'){
+      setNotice(`“${label}” was permanently deleted.`);
+      await refresh();
+    }else if(result.state==='failed')setError(result.message);
+    setBusy(false);
+  }
+
   if(params.get('tab')==='messages'&&communicating)
     return <Navigate to={'/communications?section=class'+
       (params.get('class')?'&class='+encodeURIComponent(params.get('class')!):'')} replace/>;
@@ -483,16 +498,16 @@ export default function ClassesWorkspacePage(){
             This cohort is not ready. Every assigned course must have an ordered topic plan.
             <Link to="/cohorts"> Complete the curriculum</Link> before scheduling.
           </p>}
-          <div className="classes-section-heading"><span>2</span><div><h3>Billing mode &amp; class capacity</h3><p>{paidCohort?'Select the paid class capacity. Payment assignments are available below.':'Scholars Club cohorts are free and need no payment assignment.'}</p></div></div>
+          <div className="classes-section-heading"><span>2</span><div><h3>Billing mode &amp; class capacity</h3><p>Select the student capacity. Payment assignments are available below.</p></div></div>
           <div className="classes-tier-grid" role="group" aria-label="Class type">
-            {CLASS_TYPES.filter(type=>selectedCohort&&(paidCohort?type.id!=='free_demo':type.id==='free_demo')).map(type=><button key={type.id} type="button" disabled={busy||Boolean(editing)}
+            {CLASS_TYPES.filter(()=>selectedCohort&&isDliOnlineCohort).map(type=><button key={type.id} type="button" disabled={busy||Boolean(editing)}
               aria-pressed={form.class_type===type.id}
               className={'classes-tier'+(form.class_type===type.id?' selected':'')}
               onClick={()=>chooseType(type.id)}>
               <strong>{type.label}</strong><small>{type.hint}</small>
             </button>)}
           </div>
-          <p className="academic-code-hint">Programme: <strong>{cohortProgramme?.name??'Choose a cohort first'}</strong>. Paid students must have verified access before publication.</p>
+          <p className="academic-code-hint">Programme: <strong>{cohortProgramme?.name??'Choose a cohort first'}</strong>. Students must have approved access before publication.</p>
 
           <div className="classes-section-heading"><span>3</span><div><h3>Class start date and identity</h3>
             <p>The programme and academic level are inherited from the selected cohort.</p></div></div>
@@ -513,7 +528,7 @@ export default function ClassesWorkspacePage(){
 
           <div className="classes-section-heading"><span>4</span><div><h3>Choose students</h3><p>Each selected student will belong to all subjects in this class. You may save a draft before students are available.</p></div></div>
           <fieldset className="classes-student-picker">
-            <legend>{capacity===null?'Free class · no fixed student limit':'Students · '+chosen.length+' of '+capacity+' seats'}</legend>
+            <legend>Students · {chosen.length} of {capacity} seats</legend>
             <input type="search" placeholder="Search eligible students by name…" value={search}
               onChange={e=>setSearch(e.target.value)} aria-label="Search eligible students"/>
             <div className="classes-seat-progress" role="status" aria-live="polite">
@@ -556,8 +571,7 @@ export default function ClassesWorkspacePage(){
                 </div>;
               })}
               {!studentOptions.length&&<p className="academic-empty">
-                {form.class_type==='free_demo'?'No active students yet. You can still save and publish a free class.':
-                  'No approved Paid Students yet. Save this class as a draft; student enrolment must be approved before publication.'}
+                No students with approved access yet. Save this class as a draft; student enrolment must be approved before publication.
               </p>}
             </div>
           </fieldset>
@@ -640,7 +654,7 @@ export default function ClassesWorkspacePage(){
           <input id="classes-meet" type="url" required maxLength={2048}
             placeholder="https://meet.google.com/abc-defg-hij" value={form.meeting_url}
             onChange={e=>setForm(v=>({...v,meeting_url:e.target.value}))}/>
-          <p className="academic-code-hint">Academic course offerings, both tutor assignments and student enrolments are activated together when the group is published. Paid student eligibility is still verified; this action never collects payment or creates a receipt.</p>
+          <p className="academic-code-hint">Academic course offerings, tutor assignments and student enrolments are activated together when the group is published. Student access is still verified; this action never collects payment or creates a receipt.</p>
           <div className="classes-form-actions">
             <button className="academic-submit" type="submit"
               disabled={busy||loading||!form.class_start_date||!levelId||!programmeId||
@@ -652,19 +666,15 @@ export default function ClassesWorkspacePage(){
           </div>
         </form>
       </section>}
-      {staff&&selectedCohort&&paidCohort&&<details className="panel classes-cohort-billing" id="cohort-billing">
+      {staff&&selectedCohort&&isDliOnlineCohort&&<details className="panel classes-cohort-billing" id="cohort-billing">
         <summary><Wallet size={19}/> Payment assignment &amp; billing configuration — {selectedCohort.name}</summary>
-        <p>This is a paid DLI cohort. Assign each approved student's monthly fee using the existing audited
+        <p>This is a DLI-ONLINE cohort. Assign each approved student's monthly fee using the existing audited
           manual-transfer workflow. DLI account details are set by authorised administrators.
           Submitting a receipt never confirms a bank credit or grants access automatically.</p>
         <p><strong>Selected class structure:</strong> {tier(form.class_type).label} · {chosen.length} student{chosen.length===1?'':'s'} selected.
           Fee amounts and rates are managed in the existing finance editor, not inferred from topic counts.</p>
         <PrivateClassesPage billingOnly embedded/>
       </details>}
-      {staff&&selectedCohort&&!paidCohort&&<p className="classes-free-billing-note">
-        <CheckCircle2 size={17}/> Free Scholars Club cohort · No payment assignment or bank details required.
-      </p>}
-
       <section className="panel classes-directory">
         <div data-dli-tour="classes" className="panel-heading"><div>
           <h2>{staff?'All individual and group classes':account?.role==='tutor'?'My assigned subject sessions':'My subject timetable'}</h2>
@@ -741,6 +751,11 @@ export default function ClassesWorkspacePage(){
                   <Link to={'/communications?section=class&class='+encodeURIComponent(c.id)}>
                     <MessageCircle size={14}/> Subject chat
                   </Link>}
+                {canDeleteRecords&&(c.state==='draft'||c.state==='archived')&&<button type="button"
+                  className="user-outline-button user-danger" disabled={busy}
+                  onClick={()=>void deleteTeachingClass(c)}>
+                  <Trash2 size={14}/> Delete permanently
+                </button>}
               </div>)}
             </div>
             <div className="classes-card-actions">

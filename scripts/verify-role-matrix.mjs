@@ -39,28 +39,27 @@ for (const [role,path,expected] of matrix) {
   assert.equal(canAccessPath(role,path),expected,role + ' ' + path);
 }
 
-const freeAllow = new Set(['/','/profile','/change-password','/feedback','/enrolment','/classes','/my-classes','/private-classes','/study','/learning','/assessments','/schedule','/attendance','/communications','/announcements','/meetings','/people','/finance','/timetable','/academics']);
+const preApproval = new Set(['/profile','/change-password','/enrolment','/finance']);
 const appSource = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
 const guardedRoutes = [...appSource.matchAll(/<AllowedArea path="([^"]+)"/g)].map(m=>m[1]);
 assert.ok(guardedRoutes.length > 20, 'the app must still guard its business routes');
 for (const path of guardedRoutes) {
   assert.ok(DLI_ROLES.some(r=>canAccessPath(r,path)),'gated route must be reachable: '+path);
-  assert.equal(canAccessPath('student',path,'free'),freeAllow.has(path),'Free Student access: '+path);
+  assert.equal(canAccessPath('student',path,false),preApproval.has(path),'Unapproved Student access: '+path);
 }
-for (const path of freeAllow) {
-  assert.equal(canAccessPath('student',path,'free'),true,'Free Student allowlist: '+path);
+for (const path of preApproval) {
+  assert.equal(canAccessPath('student',path,false),true,'Student application/profile access: '+path);
 }
-for (const path of ['/my-classes','/learning','/assessments','/schedule',
-  '/attendance']) {
-  assert.equal(canAccessPath('student',path,'paid'),true,'Paid Student: '+path);
-  assert.equal(canAccessPath('student',path,'free'),true,'Free Student enrolled learning route: '+path);
+for (const path of ['/','/people','/academics','/timetable','/classes','/my-classes',
+  '/learning','/assessments','/schedule','/attendance','/communications','/study']) {
+  assert.equal(canAccessPath('student',path,true),true,'Approved Student route: '+path);
+  assert.equal(canAccessPath('student',path,false),false,'Unapproved Student route denied: '+path);
 }
 for (const path of ['/users','/finance/reviews','/payroll','/settings','/reports/audit']) {
-  assert.equal(canAccessPath('student',path,'paid'),false,'Paid Student privileged route denied: '+path);
+  assert.equal(canAccessPath('student',path,true),false,'Student privileged route denied: '+path);
 }
-assert.equal(canAccessPath('student','/study','free'),true,'Free learner can see authorised class content');
-assert.equal(canAccessPath('student','/communications','free'),true,'Free learner can reach Admin-only direct messages');
+assert.equal(canAccessPath('student','/finance/overview',false),false,'Unapproved student cannot see finance overview');
+assert.equal(canAccessPath('student','/study',false),false,'Unapproved student cannot see class content');
 for (const role of DLI_ROLES) assert.equal(canAccessPath(role,'/communications'),true,role+' can reach restricted direct-chat screen');
-assert.equal(accountRoleLabel({role:'student',studentTier:'free'}),'Free Student');
-assert.equal(accountRoleLabel({role:'student',studentTier:'paid'}),'Paid Student');
-console.log('Q3 role-matrix regressions passed: '+matrix.length+' cases and '+guardedRoutes.length+' app-guarded routes.');
+assert.equal(accountRoleLabel({role:'student'}),'Student');
+console.log('Student access role-matrix regressions passed: '+matrix.length+' cases and '+guardedRoutes.length+' app-guarded routes.');

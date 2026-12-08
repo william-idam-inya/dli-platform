@@ -1,9 +1,10 @@
 import {useCallback,useEffect,useMemo,useState,type FormEvent} from 'react';
 import {confirmAction} from '../components/ConfirmationDialogService';
-import {CalendarClock,ExternalLink,Plus,RefreshCw,XCircle} from 'lucide-react';
+import {CalendarClock,ExternalLink,Plus,RefreshCw,Trash2,XCircle} from 'lucide-react';
 import {useAuth} from '../auth/AuthProvider';
 import {displayRoleLabel} from '../auth/permissions';
 import {supabase} from '../lib/supabase';
+import {permanentlyDeleteAdminRecord} from '../lib/adminRecordDeletion';
 import './MeetingsPage.css';
 
 type Person={auth_user_id:string;full_name:string;role:'student'|'tutor'};
@@ -17,6 +18,7 @@ const validMeet=(value:string)=>{try{const u=new URL(value);return u.protocol===
 
 export default function MeetingsPage(){
  const {account}=useAuth();const canManage=Boolean(account&&STAFF.has(account.role));
+ const canDelete=account?.role==='owner'||account?.role==='admin';
  const [people,setPeople]=useState<Person[]>([]);const [meetings,setMeetings]=useState<Meeting[]>([]);
  const [selected,setSelected]=useState<string[]>([]);const [search,setSearch]=useState('');
  const [title,setTitle]=useState('');const [description,setDescription]=useState('');const [url,setUrl]=useState('');
@@ -35,7 +37,9 @@ export default function MeetingsPage(){
  },[account?.id,canManage]);
  useEffect(()=>{void refresh();const timer=window.setInterval(()=>void refresh(),30000);return()=>window.clearInterval(timer);},[refresh]);
  const filtered=useMemo(()=>people.filter(p=>(p.full_name+' '+p.role).toLowerCase().includes(search.toLowerCase())),[people,search]);
- const sorted=useMemo(()=>meetings.filter(m=>m.status==='scheduled'&&new Date(m.ends_at).getTime()>Date.now()).sort((a,b)=>a.starts_at.localeCompare(b.starts_at)),[meetings]);
+ const sorted=useMemo(()=>meetings
+  .filter(m=>canDelete||(m.status==='scheduled'&&new Date(m.ends_at).getTime()>Date.now()))
+  .sort((a,b)=>a.starts_at.localeCompare(b.starts_at)),[meetings,canDelete]);
  async function create(e:FormEvent){
   e.preventDefault();if(!supabase||!canManage||saving)return;
   const clean=title.trim(),start=parseWAT(starts),end=parseWAT(ends);
@@ -54,6 +58,14 @@ export default function MeetingsPage(){
   setSaving(true);const r=await supabase.from('dli_external_meetings').update({status:'cancelled'}).eq('id',m.id).select('id').maybeSingle();
   if(r.error||!r.data)setError('The meeting could not be cancelled.');else{setMessage('Meeting cancelled.');await refresh();}setSaving(false);
  }
+ async function deleteMeeting(m:Meeting){
+  if(!canDelete||!supabase||saving)return;
+  setSaving(true);setError('');setMessage('');
+  const result=await permanentlyDeleteAdminRecord('meeting',m.id,m.title);
+  if(result.state==='deleted'){setMessage(`“${m.title}” was permanently deleted.`);await refresh();}
+  else if(result.state==='failed')setError(result.message);
+  setSaving(false);
+ }
  return <main className="module-page meetings-page">
  <header className="module-page-hero"><span className="module-page-icon"><CalendarClock size={25}/></span><div className="module-page-copy"><h1>Live Google Meet Links</h1><p>Meetings are hosted in Google Meet. DLI shows an in-app reminder shortly before a scheduled class. Share invitations externally through WhatsApp.</p></div></header>
   {error&&<p className="auth-feedback error" role="alert">{error}</p>}{message&&<p className="auth-feedback success" role="status">{message}</p>}
@@ -68,8 +80,8 @@ export default function MeetingsPage(){
     <button className="academic-submit" disabled={saving||loading||!people.length}><Plus size={16}/>{saving?'Scheduling…':'Schedule meeting'}</button>
    </form>
   </section>}
-  <section className="panel"><div className="panel-heading"><div><h2>Upcoming meetings</h2><p className="user-caption">Meeting invitations stay here until the end time passes.</p></div><button className="user-outline-button" type="button" onClick={()=>void refresh()} disabled={loading}><RefreshCw size={15}/> Refresh</button></div>
-   {loading?<p role="status">Loading meetings…</p>:sorted.length===0?<p className="academic-empty">No upcoming meetings are scheduled for your account.</p>:<div className="meetings-list">{sorted.map(m=><article className="meeting-card" key={m.id}><div><h3>{m.title}</h3>{m.description&&<p>{m.description}</p>}<p><CalendarClock size={15}/> {display(m.starts_at)} – {display(m.ends_at)}</p></div><div className="meeting-card-actions"><a href={m.meet_url} target="_blank" rel="noopener noreferrer" className="user-outline-button"><ExternalLink size={15}/> Join Google Meet</a>{canManage&&<button className="user-outline-button" disabled={saving} onClick={()=>void cancel(m)}><XCircle size={15}/> Cancel</button>}</div></article>)}</div>}
+  <section className="panel"><div className="panel-heading"><div><h2>{canDelete?'Meeting records':'Upcoming meetings'}</h2><p className="user-caption">{canDelete?'Review scheduled and cancelled meetings. Cancelled meetings can be permanently removed only when no linked delivery or attendee history remains.':'Meeting invitations stay here until the end time passes.'}</p></div><button className="user-outline-button" type="button" onClick={()=>void refresh()} disabled={loading}><RefreshCw size={15}/> Refresh</button></div>
+   {loading?<p role="status">Loading meetings…</p>:sorted.length===0?<p className="academic-empty">No upcoming meetings are scheduled for your account.</p>:<div className="meetings-list">{sorted.map(m=><article className="meeting-card" key={m.id}><div><h3>{m.title}</h3>{m.description&&<p>{m.description}</p>}<p><CalendarClock size={15}/> {display(m.starts_at)} – {display(m.ends_at)}</p>{m.status==='cancelled'&&<p className="academic-badge inactive">Cancelled</p>}</div><div className="meeting-card-actions">{m.status==='scheduled'&&new Date(m.ends_at).getTime()>Date.now()&&<a href={m.meet_url} target="_blank" rel="noopener noreferrer" className="user-outline-button"><ExternalLink size={15}/> Join Google Meet</a>}{canManage&&m.status==='scheduled'&&<button className="user-outline-button" disabled={saving} onClick={()=>void cancel(m)}><XCircle size={15}/> Cancel</button>}{canDelete&&m.status==='cancelled'&&<button className="user-outline-button user-danger" disabled={saving} onClick={()=>void deleteMeeting(m)}><Trash2 size={15}/> Delete permanently</button>}</div></article>)}</div>}
   </section>
  </main>;
 }

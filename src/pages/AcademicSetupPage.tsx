@@ -2,12 +2,13 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import {confirmAction} from '../components/ConfirmationDialogService';
 import {
   BookOpen, CheckCircle2, CircleOff,
-  Plus, RefreshCw, School, Settings2, ArrowRight,
+  Plus, RefreshCw, School, Settings2, ArrowRight, Trash2,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../auth/AuthProvider';
 import './AcademicSetupPage.css';
 import { Link } from 'react-router-dom';
+import { permanentlyDeleteAdminRecord, type AdminDeletableRecord } from '../lib/adminRecordDeletion';
 
 type CatalogueTable = 'programmes' | 'academic_levels' | 'subjects' | 'courses';
 
@@ -63,6 +64,7 @@ function ErrorMessage({ message }: { message: string | null }) {
 export default function AcademicSetupPage() {
   const { account } = useAuth();
   const canManageProgrammeFinance = account?.role === 'owner' || account?.role === 'admin';
+  const canDeleteCatalogue = canManageProgrammeFinance;
   const [programmes, setProgrammes] = useState<Programme[]>([]);
   const [programmeTutorTerms, setProgrammeTutorTerms] = useState<Record<string, ProgrammeTutorTerms>>({});
   const [programmeTutorDrafts, setProgrammeTutorDrafts] = useState<Record<string, { perClass: string; allowance: string }>>({});
@@ -207,6 +209,21 @@ export default function AcademicSetupPage() {
     } else {
       setNotice(`"${name}" is now ${item.is_active ? 'inactive' : 'active'}.`);
       await refresh();
+    }
+    setSaving(null);
+  }
+
+  async function deleteCatalogueRecord(type: AdminDeletableRecord, id: string, name: string) {
+    if (saving || !canDeleteCatalogue) return;
+    setSaving(`delete-${id}`);
+    setError(null);
+    setNotice(null);
+    const result = await permanentlyDeleteAdminRecord(type, id, name);
+    if (result.state === 'deleted') {
+      setNotice(`“${name}” was permanently deleted.`);
+      await refresh();
+    } else if (result.state === 'failed') {
+      setError(result.message);
     }
     setSaving(null);
   }
@@ -412,6 +429,11 @@ export default function AcademicSetupPage() {
                 <Badge active={item.is_active}/>
                 <ActionButton active={item.is_active} disabled={Boolean(saving)}
                   onClick={() => { void toggle('programmes', item, item.name); }}/>
+                {canDeleteCatalogue && <button type="button" className="user-outline-button user-danger"
+                  disabled={Boolean(saving)} aria-label={`Permanently delete ${item.name}`}
+                  onClick={() => { void deleteCatalogueRecord('programme', item.id, item.name); }}>
+                  <Trash2 size={15}/> Delete permanently
+                </button>}
                 {canManageProgrammeFinance && <form className="academic-form academic-programme-finance" onSubmit={event => void saveProgrammeTutorTerms(event, item)}>
                   <h3>Tutor compensation for {item.name}</h3>
                   <p className="academic-code-hint">Assigned tutors see these terms once they are assigned to a class in this programme. This does not calculate the number of classes taught or an amount due.</p>
@@ -463,6 +485,11 @@ export default function AcademicSetupPage() {
                 <Badge active={item.is_active}/>
                 <ActionButton active={item.is_active} disabled={Boolean(saving)}
                   onClick={() => { void toggle('academic_levels', item, item.name); }}/>
+                {canDeleteCatalogue && <button type="button" className="user-outline-button user-danger"
+                  disabled={Boolean(saving)} aria-label={`Permanently delete ${item.name}`}
+                  onClick={() => { void deleteCatalogueRecord('academic_level', item.id, item.name); }}>
+                  <Trash2 size={15}/> Delete permanently
+                </button>}
               </div>)}
               {levels.length === 0 && <p className="academic-empty">No levels recorded.</p>}
             </div>}
@@ -499,6 +526,11 @@ export default function AcademicSetupPage() {
                 <Badge active={item.is_active}/>
                 <ActionButton active={item.is_active} disabled={Boolean(saving)}
                   onClick={() => { void toggle('subjects', item, item.name); }}/>
+                {canDeleteCatalogue && <button type="button" className="user-outline-button user-danger"
+                  disabled={Boolean(saving)} aria-label={`Permanently delete ${item.name}`}
+                  onClick={() => { void deleteCatalogueRecord('subject', item.id, item.name); }}>
+                  <Trash2 size={15}/> Delete permanently
+                </button>}
               </div>)}
               {levelSubjects.length === 0 && <p className="academic-empty">No subjects for this level yet.</p>}
             </div>}
@@ -541,6 +573,11 @@ export default function AcademicSetupPage() {
               <Badge active={item.is_active}/>
               <ActionButton active={item.is_active} disabled={Boolean(saving)}
                 onClick={() => { void toggle('courses', item, item.title); }}/>
+              {canDeleteCatalogue && <button type="button" className="user-outline-button user-danger"
+                disabled={Boolean(saving)} aria-label={`Permanently delete ${item.title}`}
+                onClick={() => { void deleteCatalogueRecord('course', item.id, item.title); }}>
+                <Trash2 size={15}/> Delete permanently
+              </button>}
             </div>)}
             {!loading && courses.length === 0 && (
               <p className="academic-empty">No programme subject links exist yet. Add a subject to a class to create the first link.</p>

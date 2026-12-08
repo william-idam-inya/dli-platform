@@ -6,9 +6,8 @@
 .upgrade-subjects input{min-height:16px;width:16px}.upgrade-form .academic-submit,.upgrade-bank .academic-submit{justify-self:start}
 .upgrade-bank{display:grid;gap:.5rem;max-width:560px;padding:1rem;border-radius:12px;background:var(--surface-soft)}
 .upgrade-bank p{margin:.2rem 0}.upgrade-bank h3{margin:0}.upgrade-amount{font-size:1.5rem;font-weight:800}
-.upgrade-demo-list,.upgrade-requests{display:grid;gap:.85rem}
-.upgrade-demo-list article,.upgrade-requests article{display:grid;gap:.65rem;border:1px solid var(--border);border-radius:12px;padding:1rem}
-.upgrade-demo-list a{color:var(--purple);font-weight:750}
+.upgrade-requests{display:grid;gap:.85rem}
+.upgrade-requests article{display:grid;gap:.65rem;border:1px solid var(--border);border-radius:12px;padding:1rem}
 .upgrade-requests small{display:block;color:var(--muted);margin:.3rem 0}
 .upgrade-review-form{display:grid;gap:.55rem;max-width:580px}
 .upgrade-review-form>div{display:flex;gap:.55rem;flex-wrap:wrap}
@@ -52,7 +51,6 @@
 .upgrade-bank,
 .upgrade-bank-form,
 .upgrade-admissions-status,
-.upgrade-demo-list,
 .upgrade-requests,
 .upgrade-programme-details,
 .upgrade-review-form,
@@ -73,7 +71,6 @@
 .upgrade-form .academic-submit {max-width:100%;box-sizing:border-box;}
 .upgrade-subjects {grid-template-columns:repeat(auto-fit,minmax(min(10.625rem,100%),1fr));}
 .upgrade-subjects>label {min-width:0;max-width:100%;overflow-wrap:anywhere;}
-.upgrade-demo-list article,
 .upgrade-requests article {width:100%;min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;}
 .upgrade-programme-details ul {margin:.5rem 0 0;padding-left:1.2rem;}
 .upgrade-programme-details li {padding:.18rem 0;line-height:1.55;}

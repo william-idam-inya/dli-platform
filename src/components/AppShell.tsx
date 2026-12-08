@@ -15,7 +15,7 @@ import {ConfirmationDialogHost} from './ConfirmationDialogService';
 
 function Sidebar({onNavigate,collapsed,onToggle}:{onNavigate?:()=>void;collapsed:boolean;onToggle?:()=>void}){
  const {account}=useAuth();
- const allowed=navigationItems.filter(item=>account&&canAccessPath(account.role,item.path,account.studentTier));
+ const allowed=navigationItems.filter(item=>account&&canAccessPath(account.role,item.path,account.hasStudentAccess));
  return <div className="redesign-sidebar-content">
   {!onNavigate&&<div className={'redesign-sidebar-search-spacer'+(collapsed?' is-collapsed':'')} aria-hidden="true"/>}
   <nav className="redesign-nav" aria-label="Main navigation">
@@ -34,6 +34,7 @@ function Sidebar({onNavigate,collapsed,onToggle}:{onNavigate?:()=>void;collapsed
 export default function AppShell({children}:{children:ReactNode}){
  const location=useLocation();
  const {account,clearNotice,preferredTheme,updatePreferredTheme}=useAuth();
+ const workspaceAccess=account?.role!=='student'||account.hasStudentAccess===true;
  const [logoutError,setLogoutError]=useState<string|null>(null);
  const [collapsed,setCollapsed]=useState(()=>{try{return localStorage.getItem('dli-redesign-sidebar')==='collapsed';}catch{return false;}});
  const [mobileOpen,setMobileOpen]=useState(false);
@@ -92,22 +93,22 @@ export default function AppShell({children}:{children:ReactNode}){
  const routeTitles:Record<string,string>={'/profile':'My Profile','/settings':'Settings','/study':'Study resources','/change-password':'Change password','/members/:userId':'Member profile'};
  const routeTitle=routeTitles[location.pathname]??(location.pathname.startsWith('/members/')?routeTitles['/members/:userId']:undefined);
  const pageTitle=(tabName?(tabLabels[tabName]??activeItem?.label):activeItem?.label)??routeTitle??'Not found';
- const theme=account?.role==='student'?(account.studentTier==='paid'?'paid-student':'free-student'):
+ const theme=account?.role==='student'?'student':
   account?.role==='owner'?'founder':account?.role==='assistant_admin'?'assistant-admin':account?.role??'guest';
  const openDrawer=(button:HTMLButtonElement)=>{triggerRef.current=button;setMobileOpen(true);};
  const closeDrawer=()=>{setMobileOpen(false);triggerRef.current?.focus();};
  return <div className={'app-layout dli-redesign'+(collapsed?' dli-sidebar-collapsed':'')}
    data-dli-role={account?.role??'guest'} data-dli-theme={theme}>
-  <div className={'redesign-sidebar-search'+(collapsed?' is-collapsed':'')}>
+  {workspaceAccess&&<div className={'redesign-sidebar-search'+(collapsed?' is-collapsed':'')}>
    {!mobileOpen&&<GlobalSearch/>}
-  </div>
+  </div>}
   <aside id="dli-desktop-sidebar" className="desktop-sidebar">
    <div className="redesign-sidebar-brand"><Link to="/" aria-label="DLI Platform home"><OfficialDliLogo decorative/><span>DLI Platform</span></Link></div>
    <Sidebar collapsed={collapsed} onToggle={()=>setCollapsed(value=>!value)}/>
   </aside>
   {mobileOpen&&<div className="mobile-backdrop" role="presentation" onClick={closeDrawer}><aside className="mobile-sidebar redesign-mobile-drawer" ref={drawerRef} role="dialog" aria-modal="true" aria-label="DLI navigation" onClick={event=>event.stopPropagation()}>
    <div className="redesign-mobile-heading"><Link to="/"><OfficialDliLogo decorative/><strong>DLI Platform</strong></Link><button ref={closeRef} type="button" className="icon-button" aria-label="Close navigation" onClick={closeDrawer}><X size={20}/></button></div>
-   <div className="redesign-mobile-search"><GlobalSearch/></div><Sidebar collapsed={false} onNavigate={closeDrawer}/>
+   {workspaceAccess&&<div className="redesign-mobile-search"><GlobalSearch/></div>}<Sidebar collapsed={false} onNavigate={closeDrawer}/>
    </aside></div>}
   <main className="main-area">
    <header className="redesign-topbar">
@@ -116,7 +117,7 @@ export default function AppShell({children}:{children:ReactNode}){
      <h1 className="redesign-page-title">{pageTitle}</h1>
     </div>
     <div className="redesign-topbar-actions">
-     <WorkspaceNotificationBell/>
+     {workspaceAccess&&<WorkspaceNotificationBell/>}
      <div ref={menuRef} className="redesign-account-menu">
       <button type="button" className="redesign-avatar-trigger" aria-label="Open profile menu" aria-expanded={menuOpen} aria-controls="redesign-account-dropdown" onClick={()=>setMenuOpen(value=>!value)}>
        {account?<ProfileAvatar key={account.id} name={account.full_name}/>:<span className="profile-placeholder">D</span>}
@@ -125,14 +126,14 @@ export default function AppShell({children}:{children:ReactNode}){
       {menuOpen&&<div id="redesign-account-dropdown" className="redesign-account-dropdown" role="menu">
        <div className="redesign-account-summary"><strong>{account?.full_name||'DLI member'}</strong><span>{account?accountRoleLabel(account):'Account'}</span></div>
        <Link role="menuitem" to="/profile" onClick={()=>setMenuOpen(false)}>My Profile</Link>
-       <Link role="menuitem" to="/settings" onClick={()=>setMenuOpen(false)}>Settings</Link>
+       {workspaceAccess&&<Link role="menuitem" to="/settings" onClick={()=>setMenuOpen(false)}>Settings</Link>}
        <button role="menuitem" type="button" disabled={themeBusy} onClick={()=>void toggleTheme()}>{dark?<Sun size={16}/>:<Moon size={16}/>} {dark?'Light theme':'Dark theme'}</button>
        <button role="menuitem" type="button" onClick={()=>{setMenuOpen(false);void signOut();}}><LogOut size={16}/> Sign out</button>
       </div>}
      </div>
     </div>
    </header>
-   <ClassReminderBanner/>
+   {workspaceAccess&&<ClassReminderBanner/>}
    <section className="page-content redesign-content">
     {logoutError&&<p role="alert" className="auth-feedback error">{logoutError}</p>}{themeWarning&&<p role="status" className="auth-feedback">{themeWarning}</p>}
     {children}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   CheckCircle2, Clock3, LockKeyhole, RefreshCw, Search,
-  ShieldAlert, ShieldCheck, Users, Save, RotateCcw,
+  ShieldAlert, ShieldCheck, Users, Save, RotateCcw, Trash2,
 } from 'lucide-react';
 import InviteUserPage from '../auth/InviteUserPage';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -18,7 +18,7 @@ type UserRecord = {
   email: string;
   full_name: string;
   role: DliRole;
-  student_tier?: 'free'|'paid'|null;
+  has_auth_identity?: boolean;
   status: UserStatus;
   created_at: string;
   updated_at: string;
@@ -53,6 +53,9 @@ const statusLabels: Record<UserStatus, string> = {
 function historyEventLabel(type:string){
   const value=type.toLowerCase();
   if(value.includes('invitation')||value.includes('invite'))return 'Invitation update';
+  if(value.includes('permanently_deleted'))return 'Account permanently deleted';
+  if(value.includes('deletion_started'))return 'Permanent deletion started';
+  if(value.includes('deletion_failed'))return 'Permanent deletion did not complete';
   if(value.includes('role'))return 'Role update';
   if(value.includes('status')||value.includes('archive')||value.includes('restore'))return 'Account status update';
   return 'Account update';
@@ -87,8 +90,7 @@ export default function UserManagementPage() {
     {key:'admin',title:'Admin'},
     {key:'assistant_admin',title:'Assistant Admin'},
     {key:'tutor',title:'Tutors'},
-    {key:'free',title:'Free Students'},
-    {key:'paid',title:'Paid Students'},
+    {key:'student',title:'Students'},
     {key:'legacy',title:'Retired-role records requiring administrative reconciliation'},
   ];
   const [pendingAction, setPendingAction] = useState<{
@@ -172,6 +174,7 @@ export default function UserManagementPage() {
     })();
     return()=>{active=false;};
   },[users,account?.role]);
+
   const visible = useMemo(() => users.filter(item => {
     if(activeSection==='staff'&&item.role==='student')return false;
     const q = search.trim().toLowerCase();
@@ -181,8 +184,7 @@ export default function UserManagementPage() {
   const groupFor=(user:UserRecord)=>{
     if(!isDliRole(user.role))return 'legacy';
     if(user.role!=='student')return user.role;
-    // Never infer a paid entitlement from a missing or stale client cache.
-    return user.student_tier==='paid'?'paid':'free';
+    return 'student';
   };
 
   function requestAction(user:UserRecord, action:RegistryAction) {
@@ -190,6 +192,10 @@ export default function UserManagementPage() {
         !roles.includes(user.role)) return;
     if (['restore_revoked','archive','unarchive'].includes(action) &&
         !['owner','admin'].includes(account.role)) return;
+    if (action==='delete_account' &&
+        (!['owner','admin'].includes(account.role) ||
+          !(user.status==='pending'&&user.has_auth_identity===false ||
+            user.status==='revoked'&&Boolean(user.archived_at)))) return;
     const chosen = selectedRoles[user.id] ?? user.role;
     if (action==='change_role' && (chosen===user.role || !roles.includes(chosen) ||
         user.status==='revoked' || Boolean(user.archived_at))) return;
@@ -204,7 +210,7 @@ export default function UserManagementPage() {
         !roles.includes(user.role)) return;
     if (action==='change_role' && (!newRole || newRole===user.role ||
         !roles.includes(newRole))) return;
-    const isLifecycle=['restore_revoked','archive','unarchive'].includes(action);
+    const isLifecycle=['restore_revoked','archive','unarchive','delete_account'].includes(action);
     if (isLifecycle && (!['owner','admin'].includes(account.role) ||
       reason.length<12 || reason.length>500)) return;
 
@@ -216,19 +222,23 @@ export default function UserManagementPage() {
       const {data, error: requestError} =
         await supabase.functions.invoke<{
           user?:{id:string;role:DliRole;status:UserStatus;archived_at?:string|null};
+          deleted?:boolean;
           error?:string;
         }>('admin-manage-users', {
           body:{action,user_id:user.id,
             ...(action==='change_role'?{role:newRole}:{}),
             ...(isLifecycle?{reason:reason.trim()}:{}),
+            ...(action==='delete_account'?{confirm_email:user.email}:{}),
           },
         });
-      if (requestError || !data?.user) {
+      const actionConfirmed=action==='delete_account'
+        ?data?.deleted===true:Boolean(data?.user);
+      if (requestError || !actionConfirmed) {
         setDialogError(await registryFailureMessage(requestError,data));
         return;
       }
-      if (data.user.id !== user.id ||
-          (action==='change_role' && data.user.role!==newRole)) {
+      if (action!=='delete_account' && (!data?.user || data.user.id !== user.id ||
+          (action==='change_role' && data.user.role!==newRole))) {
         setDialogError('The server did not confirm the requested account change. Refresh the registry and review the audit history before retrying.');
         return;
       }
@@ -240,6 +250,7 @@ export default function UserManagementPage() {
         restore_revoked:`Saved: ${user.full_name}'s revoked account has been restored after identity verification.`,
         archive:`Saved: ${user.full_name} was removed from the current register. The revoked record remains in Archived records.`,
         unarchive:`Saved: ${user.full_name} was returned to the revoked register. Access is still blocked.`,
+        delete_account:`${user.full_name}'s account and sign-in identity were permanently deleted. Administrative audit history remains.`,
       };
       setNotice(success[action]);
       setPendingAction(null);
@@ -351,9 +362,7 @@ export default function UserManagementPage() {
                   <div className="user-tags">
                     {(account?.role==='owner'||account?.role==='admin')&&!user.archived_at&&registryAuthIds[user.id]&&
                       <Link className="user-outline-button" to={'/members/'+encodeURIComponent(registryAuthIds[user.id])}>View full profile</Link>}
-                    <span className="user-role">{isDliRole(user.role)?user.role==='student'
-  ?user.student_tier==='paid'?'Paid Student':'Free Student'
-  :roleLabels[user.role]:'Retired role'}</span>
+                    <span className="user-role">{isDliRole(user.role)?roleLabels[user.role]:'Retired role'}</span>
                     <span className={`user-status user-status-${user.archived_at?'archived':user.status}`}>
                       {user.archived_at?'Archived':statusLabels[user.status]}
                     </span>
@@ -418,6 +427,12 @@ export default function UserManagementPage() {
                       <button className="user-outline-button" type="button" disabled={Boolean(saving)}
                         onClick={()=>requestAction(user,'unarchive')}>
                         <RefreshCw size={15}/> Restore record</button>}
+                    {(['owner','admin'].includes(account?.role??'') &&
+                      ((user.status==='pending'&&user.has_auth_identity===false) ||
+                        (user.status==='revoked'&&Boolean(user.archived_at))) &&
+                      <button className="user-outline-button user-danger" type="button" disabled={Boolean(saving)}
+                        onClick={()=>requestAction(user,'delete_account')}>
+                        <Trash2 size={15}/> Delete permanently</button>)}
                     {user.role==='student' && user.status==='active' && !user.archived_at &&
                       (account?.role==='owner'||account?.role==='admin') &&
                       <Link className="user-outline-button"

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import {confirmAction} from '../components/ConfirmationDialogService';
-import { CalendarClock, CheckCircle2, CircleOff, Clock3, ExternalLink, GraduationCap, MapPin, Pencil, Plus, RefreshCw, Video, XCircle } from 'lucide-react';
+import { CalendarClock, CheckCircle2, CircleOff, Clock3, ExternalLink, GraduationCap, MapPin, Pencil, Plus, RefreshCw, Trash2, Video, XCircle } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import { supabase } from '../lib/supabase';
+import { permanentlyDeleteAdminRecord } from '../lib/adminRecordDeletion';
 import './AcademicSetupPage.css';
 import './SchedulePage.css';
 
@@ -142,6 +143,7 @@ export default function SchedulePage() {
   const { account } = useAuth();
   const [params] = useSearchParams();
   const canEdit = Boolean(account && EDIT_ROLES.has(account.role));
+  const canDeleteRecords = account?.role === 'owner' || account?.role === 'admin';
   const [offerings, setOfferings] = useState<Offering[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
   const [cohorts, setCohorts] = useState<Cohort[]>([]);
@@ -266,6 +268,22 @@ export default function SchedulePage() {
     setSaving(null);
   }
 
+  async function deleteSession(session: ClassSession) {
+    if (!canDeleteRecords || saving) return;
+    setSaving(session.id);
+    setError(null);
+    setNotice(null);
+    const result = await permanentlyDeleteAdminRecord('class_session', session.id, session.title);
+    if (result.state === 'deleted') {
+      setNotice(`“${session.title}” was permanently deleted.`);
+      if (editId === session.id) setEditId(null);
+      await refresh();
+    } else if (result.state === 'failed') {
+      setError(result.message);
+    }
+    setSaving(null);
+  }
+
 
   return <div className="module-page schedule-page">
     <div className="module-page-hero">
@@ -366,6 +384,11 @@ export default function SchedulePage() {
                 disabled={Boolean(saving)} onClick={()=>{void changeStatus(session,'cancel');}}>
                 <XCircle size={15}/>{session.is_cancelled?'Reinstate':'Cancel class'}
               </button>
+              {canDeleteRecords && (!session.is_published || session.is_cancelled) &&
+                <button className="user-outline-button user-danger" type="button"
+                  disabled={Boolean(saving)} onClick={()=>{void deleteSession(session);}}>
+                  <Trash2 size={15}/> Delete permanently
+                </button>}
             </div>
             {editId===session.id&&<form className="academic-form schedule-form"
               onSubmit={e=>{void saveEdit(e);}}>

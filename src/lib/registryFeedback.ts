@@ -9,6 +9,10 @@ const recognised = new Set([
   'Choose a valid user and role.',
   'User management is not permitted for this account.',
   'Verified user session required.',
+  'This account has linked DLI history that must be retained. The account was not deleted.',
+  'Revoke and archive access before permanently deleting this account.',
+  'This account is already being processed. Refresh the registry before retrying.',
+  'The sign-in identity could not be removed. The account remains revoked and archived; retry later.',
 ]);
 
 type ErrorPayload = {error?: unknown};
