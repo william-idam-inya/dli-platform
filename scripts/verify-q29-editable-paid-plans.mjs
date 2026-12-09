@@ -20,7 +20,7 @@ for(const token of [
  'revoke insert,update,delete on public.dli_paid_plan_settings',
 ]) assert.ok(migration.toLowerCase().includes(token.toLowerCase()),'Historical/current rate rule missing: '+token);
 assert.ok(!finance.includes("from('dli_current_finance_rates')"));
-assert.ok(finance.includes('Programme financial terms'));
+assert.match(finance,/<ProgrammeTuitionEditor\s*\/>/);
 assert.ok(!finance.includes('<PaidPlanSettings/>'));
 assert.equal(existsSync(new URL('../src/components/PaidPlanSettings.tsx',import.meta.url)),false,
  'The old client-side price editor and historical fallback are removed');

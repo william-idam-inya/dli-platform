@@ -620,6 +620,10 @@
     {
       "file": "20261209043459_automatic_programme_tuition.sql",
       "gitBlobSha1": "a3359a6121f865568f89a561a39760e48165443c"
+    },
+    {
+      "file": "20261209093617_finance_programme_tuition_editor.sql",
+      "gitBlobSha1": "be8fbc5f2f453058793dc355c803764f66a742f0"
     }
   ]
 }
