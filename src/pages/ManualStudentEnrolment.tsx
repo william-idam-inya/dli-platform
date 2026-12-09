@@ -119,7 +119,7 @@ export default function ManualStudentEnrolment({ students, onAssigned }: {
           <option value="">{loading ? 'Loading programmes…' : 'Select a programme'}</option>
           {programmes.map(p => <option key={p.id} value={p.id}>{p.name} · {tuition.format(Number(p.fee))} per month</option>)}
         </select>
-        {!loading && programmes.length===0 && <p>Set the student tuition for a programme in <Link to="/academics?tab=setup">Academic Setup</Link> before enrolling the student.</p>}
+        {!loading && programmes.length===0 && <p>Set the programme’s monthly tuition in <Link to="/finance?tab=overview#programme-tuition-title">Finance Overview</Link> before enrolling the student.</p>}
         <button type="submit" className="academic-submit" disabled={saving || loading || !studentId || !programmeId}>
           {saving ? 'Recording enrolment…' : 'Confirm offline enrolment'}
         </button>

@@ -37,7 +37,7 @@ function feedback(error:unknown):string {
   return 'The operation could not be completed. Verify your selections and refresh.';
 }
 
-export default function PrivateClassesPage({billingOnly=false,embedded=false,onPaymentReviewed}:{billingOnly?:boolean;embedded?:boolean;onPaymentReviewed?:()=>void}={}){
+export default function PrivateClassesPage({billingOnly=false,embedded=false,feeLedger=false,onPaymentReviewed}:{billingOnly?:boolean;embedded?:boolean;feeLedger?:boolean;onPaymentReviewed?:()=>void}={}){
   const {account}=useAuth();
   const [params]=useSearchParams();
   const requestedRegistry=params.get('registry')??'';
@@ -45,6 +45,7 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false,onP
   const isStudent=account?.role==='student';
   const isTutor=account?.role==='tutor';
   const canManageFinance=account?.role==='owner'||account?.role==='admin';
+  const showLedger=feeLedger&&billingOnly&&canManageFinance;
   const [members,setMembers]=useState<Member[]>([]);
   const [subjects,setSubjects]=useState<Subject[]>([]);
   const [programmes,setProgrammes]=useState<Programme[]>([]);
@@ -80,15 +81,15 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false,onP
       const [f,r,s,b,people,topics,contracts,programmeResult]=await Promise.all([
         (canManageFinance||isStudent)?supabase.from('private_student_fees').select('id,student_id,programme_id,enrolment_tuition,enrolment_request_id,student_name,billing_month,plan_label,amount_ngn,payment_status,created_at,period_starts_on,next_due_on').order('billing_month',{ascending:false}):Promise.resolve({data:[],error:null}),
         (canManageFinance||isStudent)?supabase.from('private_payment_receipts').select('id,fee_id,student_id,object_path,status,review_note,submitted_at,confirmed_credit_on').order('submitted_at',{ascending:false}):Promise.resolve({data:[],error:null}),
-        supabase.from('private_class_slots').select('id,student_id,student_name,subject_id,subject_name,weekday,starts_at,ends_at,tutor_id,tutor_name,meeting_url,is_active').order('weekday').order('starts_at'),
+        !billingOnly?supabase.from('private_class_slots').select('id,student_id,student_name,subject_id,subject_name,weekday,starts_at,ends_at,tutor_id,tutor_name,meeting_url,is_active').order('weekday').order('starts_at'):Promise.resolve({data:[],error:null}),
         isStudent?supabase.from('private_bank_details').select('id,bank_name,account_name,account_number,is_active').maybeSingle():Promise.resolve({data:null,error:null}),
-        isStaff?supabase.from('authorised_users').select('id,auth_user_id,full_name,role,status').eq('status','active').in('role',['student','tutor']).order('full_name'):Promise.resolve({data:[],error:null}),
-        isStaff?supabase.from('subjects').select('id,name,is_active').eq('is_active',true).order('name'):Promise.resolve({data:[],error:null}),
+        isStaff&&!showLedger?supabase.from('authorised_users').select('id,auth_user_id,full_name,role,status').eq('status','active').in('role',['student','tutor']).order('full_name'):Promise.resolve({data:[],error:null}),
+        isStaff&&!billingOnly?supabase.from('subjects').select('id,name,is_active').eq('is_active',true).order('name'):Promise.resolve({data:[],error:null}),
         (canManageFinance||isStudent)?supabase.from('dli_tuition_renewals').select('student_id,programme_id,last_fee_id,last_credit_on,next_due_on,plan_label,monthly_amount_ngn,state').order('next_due_on'):Promise.resolve({data:[],error:null}),
         isStaff?supabase.from('programmes').select('id,name').eq('is_active',true).order('name'):Promise.resolve({data:[],error:null}),
       ]);
       if([f,r,s,b,people,topics,contracts,programmeResult].some(x=>x.error)){
-        setError('Some private-class data could not be read. Check your connection and current permissions.');
+        setError(billingOnly?'Unable to load tuition and receipts. Please try again.':'Some private-class data could not be read. Check your connection and current permissions.');
       }else{
         setFees((f.data??[]) as Fee[]);
         setReceipts((r.data??[]) as Receipt[]);
@@ -104,9 +105,9 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false,onP
         setError(null);
       }
     }catch{
-      setError('The private-class service could not be reached. Refresh after checking the connection.');
+      setError(billingOnly?'Unable to load tuition and receipts. Please try again.':'The private-class service could not be reached. Refresh after checking the connection.');
     }finally{setLoading(false);}
-  },[account?.id,isStaff,canManageFinance,isStudent,requestedRegistry]);
+  },[account?.id,isStaff,canManageFinance,isStudent,requestedRegistry,billingOnly,showLedger]);
   useEffect(()=>{void refresh();},[refresh]);
 
   const students=members.filter(m=>m.role==='student');
@@ -114,7 +115,9 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false,onP
   const chosenStudent=students.some(m=>m.auth_user_id===student)?student:(students[0]?.auth_user_id??'');
   const chosenTutor=tutors.some(m=>m.auth_user_id===tutor)?tutor:(tutors[0]?.auth_user_id??'');
   const chosenSubject=subjects.some(s=>s.id===subject)?subject:(subjects[0]?.id??'');
-  const selectedFees=fees.filter(f=>!isStaff||f.student_id===chosenStudent);
+  const filterByStudent=isStaff&&!showLedger;
+  const selectedFees=filterByStudent?fees.filter(f=>f.student_id===chosenStudent):fees;
+  const selectedRenewals=filterByStudent?renewals.filter(r=>r.student_id===chosenStudent):renewals;
   const verifiedStudents=new Set(fees.filter(f=>f.payment_status==='verified').map(f=>f.student_id));
   const visibleSlots=useMemo(()=>slots.filter(s=>!isStaff ? s.is_active : (tutorFilter
     ? s.tutor_id===tutorFilter
@@ -319,7 +322,7 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false,onP
         <RefreshCw size={15}/> Refresh
       </button>
     </div>
-    {isStaff&&<section className="panel private-student-choice">
+    {filterByStudent&&<section className="panel private-student-choice">
       <div className="panel-heading"><div><h2>Select a student</h2>
       </div></div>
       <label htmlFor="l1-student">Student</label>
@@ -347,10 +350,11 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false,onP
         <small>Confirm recipient name in your banking app. Never pay into an account not displayed in your signed-in DLI workspace.</small>
       </div>}
       {isStudent&&hasPayableFee&&!bank?.is_active&&<p className="academic-empty">DLI has not published verified bank-transfer instructions. Do not transfer money until they are available.</p>}
-      {(isStudent?renewals:renewals.filter(r=>r.student_id===chosenStudent)).map(r=>{
-        const nextFee=selectedFees.find(f=>f.programme_id===r.programme_id&&f.billing_month.slice(0,7)===r.next_due_on.slice(0,7));
+      {selectedRenewals.map(r=>{
+        const nextFee=selectedFees.find(f=>f.student_id===r.student_id&&f.programme_id===r.programme_id&&f.billing_month.slice(0,7)===r.next_due_on.slice(0,7));
+        const studentName=showLedger?fees.find(f=>f.id===r.last_fee_id)?.student_name:undefined;
         return <div className="private-bank-card" key={r.last_fee_id}>
-          <strong>{r.plan_label} · {formatNGN(r.monthly_amount_ngn)} per month</strong>
+          <strong>{studentName&&studentName+' · '}{r.plan_label} · {formatNGN(r.monthly_amount_ngn)} per month</strong>
           <p>Last confirmed bank credit: {localDateLabel(r.last_credit_on)}</p>
           <p>Next payment due: <strong>{localDateLabel(r.next_due_on)}</strong></p>
           <p>Cycle status: {r.state==='active'?'Active':r.state==='paused'?'Paused':'Completed'}{r.state==='active'&&new Date(r.next_due_on+'T23:59:59+01:00')<new Date()?' · Overdue for review':''}</p>
@@ -365,7 +369,7 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false,onP
           </div>}
         </div>;
       })}
-      {!selectedFees.length&&!loading&&<p className="academic-empty">Tuition will appear here when the student is enrolled in a programme.</p>}
+      {!selectedFees.length&&!loading&&!error&&<p className="academic-empty">{showLedger?'No tuition records yet.':'Tuition will appear here when the student is enrolled in a programme.'}</p>}
       <div className="private-fee-list">
         {selectedFees.map(f=>{
           const hasReceipt=receipts.some(r=>r.fee_id===f.id);
@@ -435,7 +439,7 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false,onP
         </article>;
         })}
       </div>
-      {canManageFinance&&pending.length>0&&<p className="academic-code-hint">There are {pending.length} receipt(s) awaiting review across students. Select each student above to inspect and verify their documents.</p>}
+      {canManageFinance&&!showLedger&&pending.length>0&&<p className="academic-code-hint">There are {pending.length} receipt(s) awaiting review across students. Select each student above to inspect and verify their documents.</p>}
     </section>}
 
     {!billingOnly&&isStaff&&adminStep==='schedule'&&<section className="panel">

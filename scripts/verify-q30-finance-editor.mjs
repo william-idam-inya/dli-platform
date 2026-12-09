@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const finance=read('src/pages/FinancePage.tsx');
+const tuitionEditor=read('src/components/ProgrammeTuitionEditor.tsx');
 const enrollment=read('src/pages/PaidEnrollmentPage.tsx');
 const privateClasses=read('src/pages/PrivateClassesPage.tsx');
 const payroll=read('src/pages/TutorPayrollPage.tsx');
@@ -13,6 +14,14 @@ const programmeTerms=read('supabase/migrations/20261209034539_programme_scoped_f
 
 assert.ok(/if \(isStudent\) return/.test(finance)&&finance.includes('if (isTutor) return <TutorPayrollPage />'),
  'Student and tutor finance pages must remain role-specific');
+assert.match(finance,/<ProgrammeTuitionEditor\s*\/>/);
+assert.match(tuitionEditor,/<select\b[\s\S]*?<\/select>/, 'Tuition setup needs a programme selector');
+assert.match(tuitionEditor,/rpc\('dli_admin_set_programme_tuition',\s*\{[^}]*p_programme_id\s*:[^}]*p_student_monthly_ngn\s*:/,
+ 'Save tuition by programme and amount');
+assert.doesNotMatch(tuitionEditor,/authorised_users|private_student_fees|student_id|select a student/i,
+ 'The price editor must work without selecting or billing an individual student');
+assert.match(finance,/<PrivateClassesPage\b[^>]*\bfeeLedger\b/,
+ 'Staff review issued fees and receipts in a separate ledger');
 assert.ok(!enrollment.includes("from('dli_current_finance_rates')")&&
  enrollment.includes("rpc('dli_enrolment_programme_fee'")&&enrollment.includes("rpc('dli_apply_paid_v2'"),
  'Student fees must come from the selected programme and guarded application workflow');

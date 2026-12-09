@@ -23,7 +23,7 @@ for(const phrase of ['1 December 2026','Tuesday, Wednesday and Friday, 7–10 PM
  assert.ok(enrol.includes(phrase),'Student programme details missing: '+phrase);
 assert.ok(!enrol.includes('Saturday classes are free'),'Retired free-class access is not advertised');
 assert.ok(!finance.includes("from('dli_current_finance_rates')"));
-assert.ok(finance.includes('Programme financial terms'));
+assert.match(finance,/<ProgrammeTuitionEditor\s*\/>/);
 assert.ok(tutor.includes('tutor_per_class_ngn')&&tutor.includes('tutor_data_allowance_monthly_ngn'));
 assert.ok(tutor.includes('Verify classes taught')&&tutor.includes('does not send money'));
 assert.ok(migration.includes('drop table public.dli_current_finance_rates'));

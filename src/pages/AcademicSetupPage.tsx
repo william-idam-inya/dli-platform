@@ -31,15 +31,26 @@ type Course = BaseRecord & {
 type ProgrammeFinancialTerms = {
   programme_id: string;
   student_monthly_ngn: number | string;
-  tutor_per_class_ngn: number | string;
-  tutor_data_allowance_monthly_ngn: number | string;
+  tutor_per_class_ngn: number | string | null;
+  tutor_data_allowance_monthly_ngn: number | string | null;
   tutor_payout_day: number | null;
+  updated_at: string;
 };
-type ProgrammeFinanceDraft = { studentMonthly: string; perClass: string; allowance: string; payoutDay: string };
+type ProgrammeFinanceDraft = { studentMonthly: string; perClass: string; allowance: string; payoutDay: string; updatedAt: string | null };
 const blankProgrammeFinance: ProgrammeFinanceDraft = {
-  studentMonthly: '', perClass: '', allowance: '', payoutDay: '',
+  studentMonthly: '', perClass: '', allowance: '', payoutDay: '', updatedAt: null,
 };
-const programmeFinanceColumns = 'programme_id,student_monthly_ngn,tutor_per_class_ngn,tutor_data_allowance_monthly_ngn,tutor_payout_day';
+const programmeFinanceColumns = 'programme_id,student_monthly_ngn,tutor_per_class_ngn,tutor_data_allowance_monthly_ngn,tutor_payout_day,updated_at';
+
+function draftFromTerms(terms: ProgrammeFinancialTerms): ProgrammeFinanceDraft {
+  return {
+    studentMonthly: String(terms.student_monthly_ngn),
+    perClass: String(terms.tutor_per_class_ngn ?? ''),
+    allowance: String(terms.tutor_data_allowance_monthly_ngn ?? ''),
+    payoutDay: String(terms.tutor_payout_day ?? ''),
+    updatedAt: terms.updated_at,
+  };
+}
 
 function codeFor(label: string): string {
   return label.toLowerCase().normalize('NFKD')
@@ -127,12 +138,7 @@ export default function AcademicSetupPage() {
       setSubjects((subjectsResult.data ?? []) as Subject[]);
       setCourses((coursesResult.data ?? []) as Course[]);
       const terms = (tutorTermsResult.data ?? []) as ProgrammeFinancialTerms[];
-      setProgrammeFinanceDrafts(Object.fromEntries(terms.map(item => [item.programme_id, {
-        studentMonthly: String(item.student_monthly_ngn),
-        perClass: String(item.tutor_per_class_ngn),
-        allowance: String(item.tutor_data_allowance_monthly_ngn),
-        payoutDay: item.tutor_payout_day === null ? '' : String(item.tutor_payout_day),
-      }])));
+      setProgrammeFinanceDrafts(Object.fromEntries(terms.map(item => [item.programme_id, draftFromTerms(item)])));
       setError(null);
     }
     setLoading(false);
@@ -346,28 +352,30 @@ export default function AcademicSetupPage() {
     setSaving(`terms-${programme.id}`);
     setError(null);
     setNotice(null);
-    const { data, error: writeError } = await supabase.from('dli_program_tutor_compensation')
-      .upsert({ programme_id: programme.id, student_monthly_ngn: studentMonthly,
-        tutor_per_class_ngn: perClass,
-        tutor_data_allowance_monthly_ngn: allowance, tutor_payout_day: payoutDay }, { onConflict: 'programme_id' })
-      .select(programmeFinanceColumns)
-      .maybeSingle();
-    if (writeError || !data) {
+    const terms = supabase.from('dli_program_tutor_compensation');
+    const values = {
+      student_monthly_ngn: studentMonthly,
+      tutor_per_class_ngn: perClass,
+      tutor_data_allowance_monthly_ngn: allowance,
+      tutor_payout_day: payoutDay,
+    };
+    const change = draft.updatedAt === null
+      ? terms.insert({ programme_id: programme.id, ...values })
+      : terms.update(values).eq('programme_id', programme.id).eq('updated_at', draft.updatedAt);
+    const { data, error: writeError } = await change.select(programmeFinanceColumns).maybeSingle();
+    if (writeError?.code === '23505' || (!writeError && !data)) {
+      setError('These programme terms have changed. Refresh to see the latest amounts before saving.');
+    } else if (writeError) {
+      console.error('Could not save programme financial terms', writeError);
       setError('Programme financial terms were not saved. Check your access and try again.');
     } else {
-      const saved = data as ProgrammeFinancialTerms;
-      setProgrammeFinanceDrafts(current => ({ ...current, [programme.id]: {
-        studentMonthly: String(saved.student_monthly_ngn),
-        perClass: String(saved.tutor_per_class_ngn),
-        allowance: String(saved.tutor_data_allowance_monthly_ngn),
-        payoutDay: saved.tutor_payout_day === null ? '' : String(saved.tutor_payout_day),
-      } }));
+      setProgrammeFinanceDrafts(current => ({ ...current, [programme.id]: draftFromTerms(data as ProgrammeFinancialTerms) }));
       setNotice(`Financial terms for ${programme.name} were saved.`);
     }
     setSaving(null);
   }
 
-  function updateProgrammeFinanceDraft(id: string, field: keyof ProgrammeFinanceDraft, value: string) {
+  function updateProgrammeFinanceDraft(id: string, field: Exclude<keyof ProgrammeFinanceDraft, 'updatedAt'>, value: string) {
     setProgrammeFinanceDrafts(current => ({
       ...current,
       [id]: { ...(current[id] ?? blankProgrammeFinance), [field]: value },

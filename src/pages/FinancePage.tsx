@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import InstitutionalBankDetails from '../components/InstitutionalBankDetails';
+import ProgrammeTuitionEditor from '../components/ProgrammeTuitionEditor';
 import { supabase } from '../lib/supabase';
 import PrivateClassesPage from './PrivateClassesPage';
 import TutorPayrollPage from './TutorPayrollPage';
@@ -78,13 +79,7 @@ export default function FinancePage() {
   return <div className="module-page finance-page" data-dli-tour="finance">
     <InstitutionalBankDetails />
     <AdminFinanceSummary revision={revision} />
-    <section className="panel" aria-labelledby="programme-finance-terms">
-      <h2 id="programme-finance-terms">Programme financial terms</h2>
-      <Link to="/academics?tab=setup" className="user-outline-button">Open Academic Setup</Link>
-    </section>
-    <section className="finance-tuition" aria-labelledby="assigned-tuition-title">
-      <h2 id="assigned-tuition-title">Programme tuition</h2>
-      <PrivateClassesPage billingOnly embedded onPaymentReviewed={() => setRevision(current => current + 1)} />
-    </section>
+    <ProgrammeTuitionEditor />
+    <PrivateClassesPage billingOnly embedded feeLedger onPaymentReviewed={() => setRevision(current => current + 1)} />
   </div>;
 }

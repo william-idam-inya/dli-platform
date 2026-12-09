@@ -55,7 +55,8 @@ assert.ok(privateClasses.includes("from('programmes')")&&privateClasses.includes
  !privateClasses.includes('paidLearningPlans'),
  'Assigned student fees use a selected DLI programme and never the retired historical price list');
 assert.ok(privateClasses.includes('canManageFinance')&&privateClasses.includes("account?.role==='admin'"));
-assert.ok(finance.includes("account?.role !== 'owner' && account?.role !== 'admin'")&&finance.includes('Programme financial terms'));
+assert.match(finance,/if \(account\?\.role !== 'owner' && account\?\.role !== 'admin'\) return null;[\s\S]*<ProgrammeTuitionEditor\s*\/>/,
+ 'The programme tuition editor is available to admins and owners');
 assert.ok(programmeTerms.includes('delete from public.dli_program_tutor_compensation')&&
  programmeTerms.includes('drop table public.dli_current_finance_rates')&&
  programmeTerms.includes('dli_admin_create_programme_with_terms')&&
