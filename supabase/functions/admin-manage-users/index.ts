@@ -98,6 +98,13 @@ Deno.serve(async (req: Request) => {
     if (status !== 'all' && !statuses.has(status)) {
       return reply(400, { error: 'Unknown account status filter.' }, origin);
     }
+    const roleFilter = typeof input.role_filter === 'string' ? input.role_filter : '';
+    if (roleFilter && roleFilter !== 'student') {
+      return reply(400, { error: 'Unknown account role filter.' }, origin);
+    }
+    if (roleFilter === 'student' && !['owner', 'admin'].includes(caller.role)) {
+      return reply(403, { error: 'Student account management is not permitted for this role.' }, origin);
+    }
     const { data: allowed, error: allowedError } = await admin.from('role_assignment_policies')
       .select('granted_role').eq('grantor_role', caller.role);
     if (allowedError) return reply(500, { error: 'Role permissions could not be loaded.' }, origin);
@@ -112,6 +119,7 @@ Deno.serve(async (req: Request) => {
       ? query.not('archived_at','is',null)
       : query.is('archived_at',null);
     if (view === 'current' && status !== 'all') query = query.eq('status',status);
+    if (roleFilter) query = query.eq('role',roleFilter);
     const { data: users, count, error: listError } = await query
       .range(page * size, page * size + size);
     if (listError) return reply(500, { error: 'Could not load authorised users.' }, origin);

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import {confirmAction} from '../components/ConfirmationDialogService';
 import {
   BookOpen, CheckCircle2, CircleOff,
-  Plus, RefreshCw, School, Settings2, ArrowRight, Trash2,
+  Plus, RefreshCw, School, Settings2, ArrowRight, Pencil, Save, Trash2,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../auth/AuthProvider';
@@ -11,6 +11,8 @@ import { Link } from 'react-router-dom';
 import { permanentlyDeleteAdminRecord, type AdminDeletableRecord } from '../lib/adminRecordDeletion';
 
 type CatalogueTable = 'programmes' | 'academic_levels' | 'subjects' | 'courses';
+type EditableCatalogueTable = 'programmes' | 'academic_levels' | 'subjects';
+type CatalogueEdit = {table:EditableCatalogueTable;id:string;name:string;description:string;sortOrder:string};
 
 type BaseRecord = { id: string; is_active: boolean };
 type Programme = BaseRecord & {
@@ -64,6 +66,7 @@ function ErrorMessage({ message }: { message: string | null }) {
 export default function AcademicSetupPage() {
   const { account } = useAuth();
   const canManageProgrammeFinance = account?.role === 'owner' || account?.role === 'admin';
+  const canManageCatalogue = canManageProgrammeFinance;
   const canDeleteCatalogue = canManageProgrammeFinance;
   const [programmes, setProgrammes] = useState<Programme[]>([]);
   const [programmeTutorTerms, setProgrammeTutorTerms] = useState<Record<string, ProgrammeTutorTerms>>({});
@@ -75,6 +78,7 @@ export default function AcademicSetupPage() {
   const [saving, setSaving] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [editingRecord,setEditingRecord]=useState<CatalogueEdit|null>(null);
   const [viewProgramme, setViewProgramme] = useState('');
   const [viewLevel, setViewLevel] = useState('');
 
@@ -174,7 +178,7 @@ export default function AcademicSetupPage() {
 
   async function create(table: CatalogueTable, values: Record<string, unknown>,
     successMessage: string, reset: () => void) {
-    if (!supabase || saving) return;
+    if (!supabase || saving || !canManageCatalogue) return;
     setSaving(table);
     setError(null);
     setNotice(null);
@@ -194,7 +198,7 @@ export default function AcademicSetupPage() {
   }
 
   async function toggle(table: CatalogueTable, item: BaseRecord, name: string) {
-    if (!supabase || saving) return;
+    if (!supabase || saving || !canManageCatalogue) return;
     if (item.is_active && !await confirmAction(
       `Deactivate "${name}"? This hides it from new selections but preserves existing records.`,
     )) return;
@@ -224,6 +228,41 @@ export default function AcademicSetupPage() {
       await refresh();
     } else if (result.state === 'failed') {
       setError(result.message);
+    }
+    setSaving(null);
+  }
+
+  function beginCatalogueEdit(table:EditableCatalogueTable,item:Programme|AcademicLevel|Subject){
+    if(!canManageCatalogue||saving)return;
+    setEditingRecord({table,id:item.id,name:'name' in item?item.name:'',
+      description:table==='programmes'&&'description' in item?item.description:'',
+      sortOrder:table==='academic_levels'&&'sort_order' in item?String(item.sort_order):'100'});
+    setError(null);setNotice(null);
+  }
+
+  async function saveCatalogueEdit(event:FormEvent<HTMLFormElement>){
+    event.preventDefault();
+    if(!supabase||!canManageCatalogue||!editingRecord||saving)return;
+    const name=editingRecord.name.trim();
+    const code=codeFor(name);
+    if(name.length<2||name.length>160||code.length<2){setError('Enter a valid catalogue name.');return;}
+    let values:Record<string,unknown>;
+    if(editingRecord.table==='programmes'){
+      if(editingRecord.description.length>1000){setError('Programme description must be 1000 characters or fewer.');return;}
+      values={name,code,description:editingRecord.description.trim()};
+    }else if(editingRecord.table==='academic_levels'){
+      const sortOrder=Number(editingRecord.sortOrder);
+      if(!Number.isInteger(sortOrder)||sortOrder<0||sortOrder>10000){setError('Enter a display order from 0 to 10000.');return;}
+      values={name,code,sort_order:sortOrder};
+    }else values={name,code};
+    setSaving(`edit-${editingRecord.id}`);setError(null);setNotice(null);
+    const table=editingRecord.table;
+    const result=await supabase.from(table).update(values).eq('id',editingRecord.id).select('id').maybeSingle();
+    if(result.error||!result.data){
+      console.error('Academic catalogue update failed',result.error);
+      setError('The catalogue item was not updated. Check its name and your permissions.');
+    }else{
+      setEditingRecord(null);setNotice('Catalogue item updated.');await refresh();
     }
     setSaving(null);
   }
@@ -425,10 +464,15 @@ export default function AcademicSetupPage() {
               {programmes.map(item => <div className="academic-record" key={item.id}>
                 <div className="academic-record-text">
                   <strong>{item.name}</strong>
+                  {item.description&&<small>{item.description}</small>}
                 </div>
+                {canManageCatalogue&&<button type="button" className="user-outline-button" disabled={Boolean(saving)}
+                  onClick={()=>editingRecord?.id===item.id?setEditingRecord(null):beginCatalogueEdit('programmes',item)}>
+                  <Pencil size={14}/>{editingRecord?.id===item.id?'Close':'Edit'}
+                </button>}
                 <Badge active={item.is_active}/>
-                <ActionButton active={item.is_active} disabled={Boolean(saving)}
-                  onClick={() => { void toggle('programmes', item, item.name); }}/>
+                {canManageCatalogue&&<ActionButton active={item.is_active} disabled={Boolean(saving)}
+                  onClick={() => { void toggle('programmes', item, item.name); }}/>}
                 {canDeleteCatalogue && <button type="button" className="user-outline-button user-danger"
                   disabled={Boolean(saving)} aria-label={`Permanently delete ${item.name}`}
                   onClick={() => { void deleteCatalogueRecord('programme', item.id, item.name); }}>
@@ -455,10 +499,20 @@ export default function AcademicSetupPage() {
                     <CheckCircle2 size={15}/>{saving === `terms-${item.id}` ? 'Saving tutor terms…' : 'Save tutor terms'}
                   </button>
                 </form>}
+                {editingRecord?.table==='programmes'&&editingRecord.id===item.id&&<form className="academic-form academic-inline-editor" onSubmit={saveCatalogueEdit}>
+                  <label htmlFor={'programme-edit-name-'+item.id}>Programme name</label>
+                  <input id={'programme-edit-name-'+item.id} required minLength={2} maxLength={160} value={editingRecord.name}
+                    onChange={event=>setEditingRecord(current=>current?{...current,name:event.target.value}:current)}/>
+                  <label htmlFor={'programme-edit-description-'+item.id}>Description</label>
+                  <textarea id={'programme-edit-description-'+item.id} rows={2} maxLength={1000} value={editingRecord.description}
+                    onChange={event=>setEditingRecord(current=>current?{...current,description:event.target.value}:current)}/>
+                  <div className="user-modal-actions"><button type="button" className="user-outline-button" onClick={()=>setEditingRecord(null)}>Cancel</button>
+                    <button type="submit" className="academic-submit" disabled={Boolean(saving)}><Save size={14}/> Save programme</button></div>
+                </form>}
               </div>)}
               {programmes.length === 0 && <p className="academic-empty">No programmes recorded.</p>}
             </div>}
-          <form className="academic-form" onSubmit={submitProgramme}>
+          {canManageCatalogue&&<form className="academic-form" onSubmit={submitProgramme}>
             <h3><Plus size={15}/> Add programme</h3>
             <label htmlFor="programme-name">Programme name</label>
             <input id="programme-name" required minLength={2} maxLength={160} value={programmeName}
@@ -469,7 +523,7 @@ export default function AcademicSetupPage() {
             <button type="submit" className="academic-submit" disabled={Boolean(saving) || loading}>
               <Plus size={15}/> {saving === 'programmes' ? 'Saving programme…' : 'Save programme'}
             </button>
-          </form>
+          </form>}
         </section>
 
         <section className="panel academic-panel">
@@ -482,18 +536,32 @@ export default function AcademicSetupPage() {
                 <div className="academic-record-text">
                   <strong>{item.name}</strong>
                 </div>
+                {canManageCatalogue&&<button type="button" className="user-outline-button" disabled={Boolean(saving)}
+                  onClick={()=>editingRecord?.id===item.id?setEditingRecord(null):beginCatalogueEdit('academic_levels',item)}>
+                  <Pencil size={14}/>{editingRecord?.id===item.id?'Close':'Edit'}
+                </button>}
                 <Badge active={item.is_active}/>
-                <ActionButton active={item.is_active} disabled={Boolean(saving)}
-                  onClick={() => { void toggle('academic_levels', item, item.name); }}/>
+                {canManageCatalogue&&<ActionButton active={item.is_active} disabled={Boolean(saving)}
+                  onClick={() => { void toggle('academic_levels', item, item.name); }}/>}
                 {canDeleteCatalogue && <button type="button" className="user-outline-button user-danger"
                   disabled={Boolean(saving)} aria-label={`Permanently delete ${item.name}`}
                   onClick={() => { void deleteCatalogueRecord('academic_level', item.id, item.name); }}>
                   <Trash2 size={15}/> Delete permanently
                 </button>}
+                {editingRecord?.table==='academic_levels'&&editingRecord.id===item.id&&<form className="academic-form academic-inline-editor" onSubmit={saveCatalogueEdit}>
+                  <label htmlFor={'level-edit-name-'+item.id}>Level name</label>
+                  <input id={'level-edit-name-'+item.id} required minLength={2} maxLength={160} value={editingRecord.name}
+                    onChange={event=>setEditingRecord(current=>current?{...current,name:event.target.value}:current)}/>
+                  <label htmlFor={'level-edit-order-'+item.id}>Display order</label>
+                  <input id={'level-edit-order-'+item.id} type="number" min={0} max={10000} required value={editingRecord.sortOrder}
+                    onChange={event=>setEditingRecord(current=>current?{...current,sortOrder:event.target.value}:current)}/>
+                  <div className="user-modal-actions"><button type="button" className="user-outline-button" onClick={()=>setEditingRecord(null)}>Cancel</button>
+                    <button type="submit" className="academic-submit" disabled={Boolean(saving)}><Save size={14}/> Save level</button></div>
+                </form>}
               </div>)}
               {levels.length === 0 && <p className="academic-empty">No levels recorded.</p>}
             </div>}
-          <form className="academic-form" onSubmit={submitLevel}>
+          {canManageCatalogue&&<form className="academic-form" onSubmit={submitLevel}>
             <h3><Plus size={15}/> Add academic level</h3>
             <label htmlFor="level-name">Level name</label>
             <input id="level-name" required minLength={2} maxLength={160} value={levelName}
@@ -504,7 +572,7 @@ export default function AcademicSetupPage() {
             <button type="submit" className="academic-submit" disabled={Boolean(saving) || loading}>
               <Plus size={15}/> {saving === 'academic_levels' ? 'Saving level…' : 'Save academic level'}
             </button>
-          </form>
+          </form>}
         </section>
       </div>
 
@@ -524,17 +592,29 @@ export default function AcademicSetupPage() {
                   <strong>{item.name}</strong>
                 </div>
                 <Badge active={item.is_active}/>
-                <ActionButton active={item.is_active} disabled={Boolean(saving)}
+                {canManageCatalogue&&<button type="button" className="user-outline-button" disabled={Boolean(saving)}
+                  onClick={()=>editingRecord?.id===item.id?setEditingRecord(null):beginCatalogueEdit('subjects',item)}>
+                  <Pencil size={14}/>{editingRecord?.id===item.id?'Close':'Edit'}
+                </button>}
+                {canManageCatalogue&&<ActionButton active={item.is_active} disabled={Boolean(saving)}
                   onClick={() => { void toggle('subjects', item, item.name); }}/>
+                }
                 {canDeleteCatalogue && <button type="button" className="user-outline-button user-danger"
                   disabled={Boolean(saving)} aria-label={`Permanently delete ${item.name}`}
                   onClick={() => { void deleteCatalogueRecord('subject', item.id, item.name); }}>
                   <Trash2 size={15}/> Delete permanently
                 </button>}
+                {editingRecord?.table==='subjects'&&editingRecord.id===item.id&&<form className="academic-form academic-inline-editor" onSubmit={saveCatalogueEdit}>
+                  <label htmlFor={'subject-edit-name-'+item.id}>Subject name</label>
+                  <input id={'subject-edit-name-'+item.id} required minLength={2} maxLength={160} value={editingRecord.name}
+                    onChange={event=>setEditingRecord(current=>current?{...current,name:event.target.value}:current)}/>
+                  <div className="user-modal-actions"><button type="button" className="user-outline-button" onClick={()=>setEditingRecord(null)}>Cancel</button>
+                    <button type="submit" className="academic-submit" disabled={Boolean(saving)}><Save size={14}/> Save subject</button></div>
+                </form>}
               </div>)}
               {levelSubjects.length === 0 && <p className="academic-empty">No subjects for this level yet.</p>}
             </div>}
-          <form className="academic-form" onSubmit={submitSubject}>
+          {canManageCatalogue&&<form className="academic-form" onSubmit={submitSubject}>
             <h3><Plus size={15}/> Add subject to selected level</h3>
             <label htmlFor="subject-name">Subject name</label>
             <input id="subject-name" required minLength={2} maxLength={160}
@@ -544,7 +624,7 @@ export default function AcademicSetupPage() {
               disabled={Boolean(saving) || loading || !chosenLevelId}>
               <Plus size={15}/> {saving === 'subjects' ? 'Saving subject…' : 'Save subject'}
             </button>
-          </form>
+          </form>}
         </section>
 
         <section className="panel academic-panel">
@@ -571,8 +651,9 @@ export default function AcademicSetupPage() {
                 <strong>{subjectNameFor(item.subject_id)}</strong>
               </div>
               <Badge active={item.is_active}/>
-              <ActionButton active={item.is_active} disabled={Boolean(saving)}
+              {canManageCatalogue&&<ActionButton active={item.is_active} disabled={Boolean(saving)}
                 onClick={() => { void toggle('courses', item, item.title); }}/>
+              }
               {canDeleteCatalogue && <button type="button" className="user-outline-button user-danger"
                 disabled={Boolean(saving)} aria-label={`Permanently delete ${item.title}`}
                 onClick={() => { void deleteCatalogueRecord('course', item.id, item.title); }}>

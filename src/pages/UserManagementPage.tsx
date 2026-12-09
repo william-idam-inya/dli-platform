@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   CheckCircle2, Clock3, LockKeyhole, RefreshCw, Search,
-  ShieldAlert, ShieldCheck, Users, Save, RotateCcw, Trash2,
+  ShieldAlert, ShieldCheck, Users, Save, RotateCcw, Trash2, MessageSquareText,
 } from 'lucide-react';
 import InviteUserPage from '../auth/InviteUserPage';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -64,10 +64,10 @@ function historyStatusLabel(value:string){
   return statusLabels[value as UserStatus]??'Updated';
 }
 
-export default function UserManagementPage() {
+export default function UserManagementPage({studentsOnly=false}:{studentsOnly?:boolean}) {
   const { account } = useAuth();
   const [params] = useSearchParams();
-  const activeSection = params.get('tab') === 'invites' ? 'invites' : 'staff';
+  const activeSection = studentsOnly?'staff':params.get('tab') === 'invites' ? 'invites' : 'staff';
   const [users, setUsers] = useState<UserRecord[]>([]);
   const [registryAuthIds,setRegistryAuthIds]=useState<Record<string,string>>({});
   const [roles, setRoles] = useState<DliRole[]>([]);
@@ -105,7 +105,8 @@ export default function UserManagementPage() {
     else setLoadingMore(true);
     const nextPage = reset ? 0 : page + 1;
     const { data, error: requestError } = await supabase.functions.invoke<UserListResponse>(
-      'admin-manage-users', { body: { action: 'list', page: nextPage, view, status:filter } },
+      'admin-manage-users', { body: { action: 'list', page: nextPage, view, status:filter,
+        ...(studentsOnly?{role_filter:'student'}:{}) } },
     );
     if (requestError || !data || !Array.isArray(data.users)) {
       setError('Could not load the account registry. Please retry.');
@@ -119,7 +120,7 @@ export default function UserManagementPage() {
     }
     setLoading(false);
     setLoadingMore(false);
-  }, [page,view,filter]);
+  }, [page,view,filter,studentsOnly]);
 
   const loadAudit = useCallback(async () => {
     if (!supabase) return;
@@ -144,7 +145,8 @@ export default function UserManagementPage() {
     setUsers([]);
     (async () => {
       const { data, error: requestError } = await supabase.functions.invoke<UserListResponse>(
-        'admin-manage-users', { body: { action: 'list', page: 0, view, status:filter } },
+        'admin-manage-users', { body: { action: 'list', page: 0, view, status:filter,
+          ...(studentsOnly?{role_filter:'student'}:{}) } },
       );
       if (cancelled) return;
       if (requestError || !data || !Array.isArray(data.users)) {
@@ -160,7 +162,7 @@ export default function UserManagementPage() {
     })();
     void loadAudit();
     return () => { cancelled = true; };
-  }, [loadAudit,view,filter]);
+  }, [loadAudit,view,filter,studentsOnly]);
 
   useEffect(()=>{
     if(!supabase||!(account?.role==='owner'||account?.role==='admin')||!users.length)return;
@@ -176,11 +178,12 @@ export default function UserManagementPage() {
   },[users,account?.role]);
 
   const visible = useMemo(() => users.filter(item => {
-    if(activeSection==='staff'&&item.role==='student')return false;
+    if(studentsOnly&&item.role!=='student')return false;
+    if(!studentsOnly&&activeSection==='staff'&&item.role==='student')return false;
     const q = search.trim().toLowerCase();
     return !q || item.email.toLowerCase().includes(q) ||
         item.full_name.toLowerCase().includes(q) || (roleLabels[item.role]??'Retired role').toLowerCase().includes(q);
-  }), [users, search, activeSection]);
+  }), [users, search, activeSection, studentsOnly]);
   const groupFor=(user:UserRecord)=>{
     if(!isDliRole(user.role))return 'legacy';
     if(user.role!=='student')return user.role;
@@ -267,6 +270,7 @@ export default function UserManagementPage() {
   }
 
   function canManage(user: UserRecord) {
+    if(studentsOnly&&(!account||!['owner','admin'].includes(account.role)||user.role!=='student'))return false;
     return account && user.id !== account.id && roles.includes(user.role);
   }
 
@@ -275,14 +279,14 @@ export default function UserManagementPage() {
       <div className="module-page-hero">
         <span className="module-page-icon"><Users size={25}/></span>
         <div className="module-page-copy">
-          <h1>User management</h1>
+          <h1>{studentsOnly?'Student management':'User management'}</h1>
           
         </div>
 
       </div>
       <div className="dli-user-quick-actions" aria-label="User management shortcuts">
-        <a href="#account-registry"><Users size={17} aria-hidden="true"/> Account registry</a>
-        <a href="#invite-member"><CheckCircle2 size={17} aria-hidden="true"/> Invite a member</a>
+        <a href="#account-registry"><Users size={17} aria-hidden="true"/> {studentsOnly?'Student records':'Account registry'}</a>
+        {!studentsOnly&&<a href="#invite-member"><CheckCircle2 size={17} aria-hidden="true"/> Invite a member</a>}
       </div>
 
 
@@ -296,10 +300,10 @@ export default function UserManagementPage() {
       {activeSection === 'staff' && <section className="panel user-registry" id="account-registry">
         <div data-dli-tour="users" className="panel-heading">
           <div>
-            <h2>Account registry</h2>
+            <h2>{studentsOnly?'Student records':'Account registry'}</h2>
             <p className="user-caption">{error
               ? 'The directory is temporarily unavailable; no account count has been verified.'
-              : `Showing ${users.length} of ${total} ${view==='archived'?'archived':'current'} accounts`}</p>
+              : `Showing ${users.length} of ${total} ${view==='archived'?'archived':'current'} ${studentsOnly?'student':'account'}${total===1?'':'s'}`}</p>
           </div>
           <button type="button" className="user-outline-button" onClick={() => { void loadUsers(true); void loadAudit(); }} disabled={loading || Boolean(saving)}>
             <RefreshCw size={16}/> Refresh
@@ -336,7 +340,7 @@ export default function UserManagementPage() {
           <p className="user-empty">No accounts match this view.</p>
         ) : (
           <div className="user-list">
-            {directoryGroups.map(group=>{
+            {directoryGroups.filter(group=>!studentsOnly||group.key==='student').map(group=>{
               const groupUsers=visible.filter(user=>groupFor(user)===group.key);
               if(!groupUsers.length)return null;
               return <section className="dli-registry-role-group" key={group.key}>
@@ -362,6 +366,10 @@ export default function UserManagementPage() {
                   <div className="user-tags">
                     {(account?.role==='owner'||account?.role==='admin')&&!user.archived_at&&registryAuthIds[user.id]&&
                       <Link className="user-outline-button" to={'/members/'+encodeURIComponent(registryAuthIds[user.id])}>View full profile</Link>}
+                    {studentsOnly&&!user.archived_at&&registryAuthIds[user.id]&&
+                      <Link className="user-outline-button" to={'/communications?compose='+encodeURIComponent(registryAuthIds[user.id])}>
+                        <MessageSquareText size={15}/> Chat
+                      </Link>}
                     <span className="user-role">{isDliRole(user.role)?roleLabels[user.role]:'Retired role'}</span>
                     <span className={`user-status user-status-${user.archived_at?'archived':user.status}`}>
                       {user.archived_at?'Archived':statusLabels[user.status]}
@@ -437,7 +445,7 @@ export default function UserManagementPage() {
                       (account?.role==='owner'||account?.role==='admin') &&
                       <Link className="user-outline-button"
                         to={'/classes?registry='+encodeURIComponent(user.id)}>
-                        Manage classes &amp; fees
+                        Manage assigned subjects &amp; fees
                       </Link>}
                     {saving === user.id && <span className="user-busy" role="status">Applying authorised change…</span>}
                   </div>

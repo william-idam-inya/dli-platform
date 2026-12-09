@@ -61,7 +61,7 @@ function StudentAccessGate({children}:{children:ReactNode}){
 }
 
 function PeopleWorkspace(){const {account}=useAuth();const admin=account?.role==='owner'||account?.role==='admin';const directoryLabel=admin||account?.role==='assistant_admin'?'Students':'Directory';return <WorkspacePage title="People" action={admin?<Link className="redesign-primary-action" to="/people?tab=invites">Invite member</Link>:undefined} views={[
- {id:'students',label:directoryLabel,to:'/people?tab=students',sourcePath:'/people',content:<PeopleDirectoryPage studentsOnly={Boolean(admin||account?.role==='assistant_admin')}/>},
+ {id:'students',label:directoryLabel,to:'/people?tab=students',sourcePath:'/people',content:admin?<UserManagementPage studentsOnly/>:<PeopleDirectoryPage studentsOnly={account?.role==='assistant_admin'}/>},
  {id:'staff',label:'Tutors & Staff',to:'/people?tab=staff',sourcePath:'/users',content:<UserManagementPage/>},
  {id:'invites',label:'Invites',to:'/people?tab=invites',sourcePath:'/users',content:<UserManagementPage/>},
 ]}/>;}
@@ -90,7 +90,7 @@ function ActivityWorkspace(){return <WorkspacePage title="Activity Log" views={[
 ]}/>;}
 function ProfileWorkspace(){return <main className="unified-workspace-page"><PageHeader title="My Profile" description="Update your DLI account details and preferences."/><section className="workspace-tab-content"><MemberProfilePage/></section></main>;}
 function SettingsEntry(){const {account}=useAuth();return account&&canAccessPath(account.role,'/settings',account.hasStudentAccess)?<main className="unified-workspace-page"><PageHeader title="Settings" description="Manage institutional links and access controls."/><section className="workspace-tab-content"><InstitutionalSettingsPage/></section></main>:<Navigate to="/profile#appearance" replace/>;}
-function ClassesRedirect(){const [params]=useSearchParams();return <Navigate to={params.get('tab')==='payments'?'/timetable?tab=weekly&view=classes&classTab=payments':'/timetable?tab=weekly&view=classes'} replace/>;}
+function ClassesRedirect(){const [params]=useSearchParams();const registry=params.get('registry');const suffix=registry?'&registry='+encodeURIComponent(registry):'';return <Navigate to={params.get('tab')==='payments'?'/timetable?tab=weekly&view=classes&classTab=payments'+suffix:'/timetable?tab=weekly&view=classes'+suffix} replace/>;}
 function Workspace(){return <RequireWorkspace><AppShell><ProfileSetupGate><StudentAccessGate><Suspense fallback={<WorkspaceSkeleton/>}><Routes>
  <Route path="/" element={<DashboardPage/>}/>
  <Route path="/change-password" element={<ChangePasswordPage/>}/>

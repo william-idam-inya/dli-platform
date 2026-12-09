@@ -102,8 +102,8 @@ export default function AttendancePage(){
   const session=classSessions.find(s=>s.id===sessionId);
   const activeRoster=useMemo(()=>enrolments.filter(e=>e.offering_id===offering&&e.is_active)
      .sort((a,b)=>{
-       const left=profiles.find(p=>p.id===a.student_id)?.display_name??a.student_id;
-       const right=profiles.find(p=>p.id===b.student_id)?.display_name??b.student_id;
+       const left=profiles.find(p=>p.id===a.student_id)?.display_name??'Student';
+       const right=profiles.find(p=>p.id===b.student_id)?.display_name??'Student';
        return left.localeCompare(right);
      }),[enrolments,offering,profiles]);
   const sessionMarks=marks.filter(m=>m.session_id===sessionId);

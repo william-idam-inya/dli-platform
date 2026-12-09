@@ -74,7 +74,7 @@ export default function PeopleDirectoryPage({studentsOnly=false}:{studentsOnly?:
       {members.filter(m=>m.user_id!==undefined).map(member=><div className="dli-people-row" key={member.user_id}>
        <ChatMemberAvatar userId={member.user_id} name={member.full_name}/>
        <div><strong>{member.full_name}</strong>
-        <small>{member.user_id===authUserId?'You':group.title}</small></div>
+        <small>{member.user_id===authUserId?'You':group.key==='student'?'Student':group.key==='tutor'?'Tutor':group.title}</small></div>
        {member.user_id!==authUserId&&
         <Link className="dli-people-chat" to={'/communications?compose='+encodeURIComponent(member.user_id)}
          aria-label={'Message '+member.full_name}><MessageSquareText size={17}/> Chat</Link>}
