@@ -3,16 +3,12 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
 const paid=read('src/pages/PaidEnrollmentPage.tsx');
+const bank=read('src/components/InstitutionalBankDetails.tsx');
 const settings=read('src/pages/InstitutionalSettingsPage.tsx');
 const bell=read('src/components/WorkspaceNotificationBell.tsx');
 const migration=read('supabase/migrations/20261114094000_stage_q23_bank_verified_manual_enrolment.sql');
 for(const marker of [
-  "const managerRoles=['owner','admin','assistant_admin']",
-  "supabase.from('private_bank_details').update(values)",
-  "supabase.from('private_bank_details').insert({id:true,...values})",
-  "Publish this independently verified account",
-  "applicationsOpen===true&&!values.is_active",
-  "Add and activate a verified bank account before opening applications.",
+  "const managerRoles=['owner','admin']",
   "supabase.from('dli_operational_controls')",
   "current.status==='rejected'",
   "status==='submitted'",
@@ -22,17 +18,17 @@ for(const marker of [
   "dli_review_paid",
   "p_credit_date",
   "p_bank_reference",
-  "Only an authorised bank-credit review can approve",
+  "DLI will verify your transfer before approving the programme",
 ]) assert.ok(paid.includes(marker),'Payment flow missing '+marker);
-assert.ok(paid.includes('setBankDraft')&&paid.includes('bank_name')&&paid.includes('account_number'));
+assert.ok(bank.includes("supabase.from('private_bank_details').update(values)")&&
+ bank.includes("supabase.from('private_bank_details').insert(values)")&&
+ bank.includes('Publish these bank details as DLI payment instructions'));
 assert.ok(paid.includes("await supabase.rpc('dli_apply_paid_v2'"),'Payment applications still use versioned role guard');
 assert.ok(!paid.includes("from('dli_student_entitlements').upsert("),'Client must not grant paid entitlement itself');
-assert.ok(settings.includes('Manage bank details and review uploaded receipts'));
-assert.ok(bell.includes("from('dli_enrollment_requests')")&&bell.includes("eq('status','submitted')"));
-assert.ok(bell.includes('student payment{payments===1?')&&bell.includes("'/finance?tab=approvals'")
-  &&bell.includes("account?.role==='assistant_admin'?'/finance?tab=plans'"));
-assert.ok(bell.includes("['owner','admin','assistant_admin'].includes(account.role)"),
-  'Payment alerts must be role-restricted');
+assert.ok(settings.includes('Manage institutional bank details'));
+assert.match(bell,/from\('dli_enrollment_requests'\)[\s\S]*?\.eq\('status', 'submitted'\)/);
+assert.ok(bell.includes("student payment")&&bell.includes('to="/finance?tab=plans"'));
+assert.match(bell,/canReviewPayments = financeStaff/);
 for(const marker of [
   'dli_require_bank_for_new_enrolment',
   'dli_require_bank_before_admission_open',

@@ -48,8 +48,8 @@ for(const t of ["p.code='dli-scholars-club'",'private.dli_is_paid(auth.uid())',
 ])assert.ok(freeSQL.includes(t),'Missing academic/role security rule '+t);
 assert.ok(!auth.includes("window.addEventListener('focus'")&&!auth.includes("document.addEventListener('visibilitychange'"),
  'Tab focus must not unmount active workspaces');
-assert.ok(auth.includes("current==='active'?'active':'checking'"),
- 'Verified workspace must remain mounted during silent session refresh');
+assert.ok(auth.includes("current==='active'||current==='applicant'?current:'checking'"),
+ 'Verified workspace and pending registration must remain mounted during silent session refresh');
 assert.ok(pwd.includes('auth-password-toggle')&&pwd.includes('<Eye'),
  'All reusable password fields must have reveal button');
 assert.ok(styles.includes('.auth-password-field>.auth-password-toggle')&&styles.includes('right:4px'),

@@ -11,7 +11,7 @@ const payroll=read('src/pages/TutorPayrollPage.tsx');
 const plans=JSON.parse(read('src/data/paidLearningPlans.json'));
 const programmeTerms=read('supabase/migrations/20261209034539_programme_scoped_financial_terms.sql');
 
-assert.ok(finance.includes('if(isStudent)return')&&finance.includes('if(isTutor)return <TutorPayrollPage/>'),
+assert.ok(/if \(isStudent\) return/.test(finance)&&finance.includes('if (isTutor) return <TutorPayrollPage />'),
  'Student and tutor finance pages must remain role-specific');
 assert.ok(!enrollment.includes("from('dli_current_finance_rates')")&&
  enrollment.includes("rpc('dli_enrolment_programme_fee'")&&enrollment.includes("rpc('dli_apply_paid_v2'"),
@@ -23,10 +23,10 @@ assert.ok(privateClasses.includes("const roleStaff=new Set(['owner','admin','ass
  privateClasses.includes('dli_admin_update_assigned_student_fee')&&
  privateClasses.includes("permanentlyDeleteAdminRecord('private_student_fee'"),
  'Staff-assigned student fees and the student-only billing view must remain available');
-assert.ok(payroll.includes("account?.role==='tutor'")&&
+assert.ok(payroll.includes("account?.role === 'tutor'")&&
  payroll.includes("rpc('dli_my_program_tutor_compensation'")&&
  payroll.includes('programmeCompensation.map')&&
- payroll.includes('No programme has been assigned to you yet. Programme compensation will appear here when DLI assigns you to a class.'),
+ payroll.includes('No programmes assigned yet.'),
  'Tutor compensation must be shown only for the tutor’s own programme assignments');
 assert.ok(plans.plans.find(p=>p.id==='group_5_science')?.name==='Group of 5 Students');
 assert.ok(programmeTerms.includes('dli_admin_create_programme_with_terms')&&

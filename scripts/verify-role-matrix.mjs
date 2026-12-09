@@ -27,7 +27,7 @@ const matrix = [
   ['assistant_admin','/tutors',true], ['assistant_admin','/users',false],
   ['assistant_admin','/reports/audit',false],
   ['assistant_admin','/payroll',false], ['assistant_admin','/finance',true],
-  ['assistant_admin','/finance/reviews',false], ['assistant_admin','/enrolment',true],
+  ['assistant_admin','/finance/reviews',false], ['assistant_admin','/enrolment',false],
   ['assistant_admin','/private-classes',true],
   ['tutor','/payroll',true], ['tutor','/my-classes',true],
   ['tutor','/users',false], ['tutor','/settings',false], ['tutor','/finance',true],
@@ -55,7 +55,7 @@ for (const path of ['/','/people','/academics','/timetable','/classes','/my-clas
   assert.equal(canAccessPath('student',path,true),true,'Approved Student route: '+path);
   assert.equal(canAccessPath('student',path,false),false,'Unapproved Student route denied: '+path);
 }
-for (const path of ['/users','/finance/reviews','/payroll','/settings','/reports/audit']) {
+for (const path of ['/users','/payroll','/settings','/reports/audit']) {
   assert.equal(canAccessPath('student',path,true),false,'Student privileged route denied: '+path);
 }
 assert.equal(canAccessPath('student','/finance/overview',false),false,'Unapproved student cannot see finance overview');

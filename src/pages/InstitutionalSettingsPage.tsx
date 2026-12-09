@@ -50,7 +50,7 @@ export default function InstitutionalSettingsPage(){
         .update({is_enabled:next}).eq('setting_key','paid_enrolment_open')
         .select('is_enabled').maybeSingle();
       if(result.error||!result.data){
-      setError(next?'Cannot reopen applications until authorised administration has saved and activated verified bank details under Student Plans.':'Could not confirm this admission setting. Refresh before trying again.');return;
+      setError(next?'Cannot reopen applications until authorised administration has saved and activated verified bank details under Finance → Overview.':'Could not confirm this admission setting. Refresh before trying again.');return;
       }
       setEnrolmentOpen(Boolean(result.data.is_enabled));
       setNotice(next?'New student applications are open.':'New applications paused; existing requests can still be reviewed.');
@@ -97,7 +97,8 @@ export default function InstitutionalSettingsPage(){
           <span>{enrolmentOpen===null?'Verification unavailable':enrolmentOpen?'Open':'Paused'}</span>
           
           <p>Opening student applications requires an active verified bank account. Receipt reviews remain accessible when applications are paused.</p>
-          {(account?.role==='owner'||account?.role==='admin'||account?.role==='assistant_admin')&&<p><Link to="/enrolment">Manage bank details and review uploaded receipts</Link></p>}
+          {(account?.role==='owner'||account?.role==='admin')&&<p><Link to="/finance?tab=overview">Manage institutional bank details</Link></p>}
+          {(account?.role==='owner'||account?.role==='admin')&&<p><Link to="/enrolment">Open student enrolments</Link></p>}
           <button type="button" className="user-outline-button"
             disabled={loading||enrolmentSaving||enrolmentOpen===null}
             onClick={()=>{void changeEnrolmentStatus();}}>

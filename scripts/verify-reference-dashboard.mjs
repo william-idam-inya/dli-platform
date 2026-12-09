@@ -28,7 +28,7 @@ assert.ok(nav.includes("path:'/academics'")&&nav.includes("path:'/timetable'")&&
   'Primary destinations should be unified workspaces');
 assert.equal((nav.match(/path:'\//g)||[]).length,7,'Primary navigation should contain seven workspaces');
 assert.ok(shell.includes('<GlobalSearch/>')&&
- !shell.slice(shell.indexOf('<header className="redesign-topbar">'),shell.indexOf('<AnnouncementTicker/>')).includes('GlobalSearch')&&
+ !shell.slice(shell.indexOf('<header className="redesign-topbar">'),shell.indexOf('</header>')).includes('GlobalSearch')&&
  !shell.includes('DliMessageBadge')&&
   shell.includes('WorkspaceNotificationBell')&&shell.includes('redesign-page-title')&&
   shell.includes('redesign-mobile-drawer'),

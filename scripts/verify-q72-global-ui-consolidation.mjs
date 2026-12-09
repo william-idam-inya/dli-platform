@@ -29,13 +29,13 @@ assert.ok(app.includes('canAccessPath(account.role,path,account.hasStudentAccess
  app.includes('<Route path="/academics"')&&app.includes('<Route path="/timetable"'),
  'Routes must remain protected and include approved workspaces');
 assert.equal((nav.match(/path:'\//g)||[]).length,7,'Use seven primary workspaces');
-for(const token of ['Sidebar','redesign-page-title','AnnouncementTicker','ClassReminderBanner',
+for(const token of ['Sidebar','redesign-page-title','ClassReminderBanner',
  'WorkspaceNotificationBell','ProfileAvatar','disableDliDevicePush','updatePreferredTheme','{children}'])
  assert.ok(shell.includes(token),'Unified shell feature/auth handling missing '+token);
 assert.ok(!shell.includes('WorkspaceFocus')&&!shell.includes('dli-workspace-trigger-row'),
  'Page content stays inline without duplicate global section navigation');
 assert.ok(shell.includes('<GlobalSearch/>')&&
- !shell.slice(shell.indexOf('<header className="redesign-topbar">'),shell.indexOf('<AnnouncementTicker/>')).includes('GlobalSearch')&&
+ !shell.slice(shell.indexOf('<header className="redesign-topbar">'),shell.indexOf('</header>')).includes('GlobalSearch')&&
  !shell.includes('DliMessageBadge'),
  'Keep global search in the sidebar and the compact header free of duplicate shortcuts');
 assert.ok(!shell.includes('DliNoticeCenter')&&!shell.includes('GuidedTour')&&

@@ -11,11 +11,11 @@ assert.ok(!existsSync(new URL('../src/components/WorkspaceFocus.tsx',import.meta
  !shell.includes('WorkspaceFocus')&&shell.includes('<h1 className="redesign-page-title">')&&
  shell.includes('{children}'),
  'Retire the global panel shortcut layer and keep one page title with inline content');
-assert.ok(payroll.includes("<h2>{isTutor?'My transfer status':'Manual tutor transfer records'}</h2>")&&
- payroll.includes('Only actual transfer amount, transfer date and tutor response are shown.'),
+assert.ok(payroll.includes("'My payouts and receipts' : 'Payroll records'")&&
+ payroll.includes('Actual transfer amount')&&payroll.includes('Scheduled payout'),
  'Keep the current actual-transfer history heading and avoid generated payout schedules');
-assert.ok(finance.includes('if(isTutor)return <TutorPayrollPage/>')&&
- finance.includes('Individual private-class fee assignments and manual transfer verification are managed separately.'),
+assert.ok(finance.includes('if (isTutor) return <TutorPayrollPage />')&&
+ finance.includes('<PrivateClassesPage billingOnly embedded />'),
  'Keep the current role-specific finance routes and assigned-fee workflow');
 assert.ok(!read('src/editorial-platform.css').includes('data-dli-focus-panel')&&
  !read('src/mobile-overlay-resilience.css').includes('data-dli-focus-panel'),

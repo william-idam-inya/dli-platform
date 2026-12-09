@@ -11,7 +11,6 @@ type ReportId =
   | 'programmes' | 'courses' | 'cohorts' | 'course_offerings'
   | 'tutor_assignments' | 'student_enrolments'
   | 'learning_quizzes' | 'class_sessions'
-  | 'finance_policy_proposals' | 'finance_proposal_reviews'
   | 'teaching_classes' | 'teaching_class_members' | 'private_student_fees' | 'private_payment_receipts';
 type ReportCategory = 'academic' | 'finance';
 type ReportItem = {
@@ -58,10 +57,6 @@ const ITEMS: ReportItem[] = [
     meaning:'Published assessment records, not attempts',published:true,icon:FileText},
   {id:'class_sessions',category:'academic',label:'Published class sessions',
     meaning:'Published sessions, including cancelled sessions',published:true,icon:CalendarDays},
-  {id:'finance_policy_proposals',category:'finance',label:'Finance proposals',
-    meaning:'Planning proposals only; not approved fees or collected funds',icon:FileText},
-  {id:'finance_proposal_reviews',category:'finance',label:'Finance review entries',
-    meaning:'Review records, not transaction approvals',icon:ClipboardCheck},
 ];
 
 function countLabel(value: ReportValue | undefined):string {
@@ -208,7 +203,7 @@ export default function OperationalReportsPage(){
       </button>
     </div>
     {section('academic','Classes & academic content','Unified weekly teaching appears first; legacy course/cohort records are retained for learning resources and existing assessments. Student-to-class links are records, not unique people.')}
-    {section('finance','Finance & manual payment review','Founder/Admin see receipt-review counts; finance-planning proposals remain non-binding. No report proves funds were received or authorises automated collection/payouts.')}
+    {section('finance','Finance & manual payment review','Student tuition receipts awaiting review and receipts verified by Finance.')}
     {(account?.role==='owner'||account?.role==='admin')&&
       <div className="operational-report-audit-link">
         <LockKeyhole size={15}/>

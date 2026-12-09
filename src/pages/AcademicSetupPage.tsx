@@ -33,8 +33,13 @@ type ProgrammeFinancialTerms = {
   student_monthly_ngn: number | string;
   tutor_per_class_ngn: number | string;
   tutor_data_allowance_monthly_ngn: number | string;
+  tutor_payout_day: number | null;
 };
-type ProgrammeFinanceDraft = { studentMonthly: string; perClass: string; allowance: string };
+type ProgrammeFinanceDraft = { studentMonthly: string; perClass: string; allowance: string; payoutDay: string };
+const blankProgrammeFinance: ProgrammeFinanceDraft = {
+  studentMonthly: '', perClass: '', allowance: '', payoutDay: '',
+};
+const programmeFinanceColumns = 'programme_id,student_monthly_ngn,tutor_per_class_ngn,tutor_data_allowance_monthly_ngn,tutor_payout_day';
 
 function codeFor(label: string): string {
   return label.toLowerCase().normalize('NFKD')
@@ -72,9 +77,7 @@ export default function AcademicSetupPage() {
   const canDeleteCatalogue = canManageProgrammeFinance;
   const [programmes, setProgrammes] = useState<Programme[]>([]);
   const [programmeFinanceDrafts, setProgrammeFinanceDrafts] = useState<Record<string, ProgrammeFinanceDraft>>({});
-  const [newProgrammeFinance, setNewProgrammeFinance] = useState<ProgrammeFinanceDraft>({
-    studentMonthly: '', perClass: '', allowance: '',
-  });
+  const [newProgrammeFinance, setNewProgrammeFinance] = useState(blankProgrammeFinance);
   const [levels, setLevels] = useState<AcademicLevel[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
@@ -113,7 +116,7 @@ export default function AcademicSetupPage() {
         .order('created_at', { ascending: false }),
       canManageProgrammeFinance
         ? supabase.from('dli_program_tutor_compensation')
-          .select('programme_id,student_monthly_ngn,tutor_per_class_ngn,tutor_data_allowance_monthly_ngn')
+          .select(programmeFinanceColumns)
         : Promise.resolve({ data: [] as ProgrammeFinancialTerms[], error: null }),
     ]);
     if (programmesResult.error || levelsResult.error || subjectsResult.error || coursesResult.error || tutorTermsResult.error) {
@@ -128,6 +131,7 @@ export default function AcademicSetupPage() {
         studentMonthly: String(item.student_monthly_ngn),
         perClass: String(item.tutor_per_class_ngn),
         allowance: String(item.tutor_data_allowance_monthly_ngn),
+        payoutDay: item.tutor_payout_day === null ? '' : String(item.tutor_payout_day),
       }])));
       setError(null);
     }
@@ -283,13 +287,15 @@ export default function AcademicSetupPage() {
     const studentMonthly = Number(newProgrammeFinance.studentMonthly);
     const perClass = Number(newProgrammeFinance.perClass);
     const allowance = Number(newProgrammeFinance.allowance);
+    const payoutDay = Number(newProgrammeFinance.payoutDay);
     if (!Number.isFinite(studentMonthly) || studentMonthly <= 0 || studentMonthly > 100000000 ||
         !Number.isFinite(perClass) || perClass <= 0 || perClass > 100000000 ||
         !Number.isFinite(allowance) || allowance < 0 || allowance > 100000000 ||
         !/^\d+(?:\.\d{1,2})?$/.test(newProgrammeFinance.studentMonthly.trim()) ||
         !/^\d+(?:\.\d{1,2})?$/.test(newProgrammeFinance.perClass.trim()) ||
-        !/^\d+(?:\.\d{1,2})?$/.test(newProgrammeFinance.allowance.trim())) {
-      setError('Enter the student monthly fee, tutor per-class amount and monthly data allowance in naira.');
+        !/^\d+(?:\.\d{1,2})?$/.test(newProgrammeFinance.allowance.trim()) ||
+        !Number.isInteger(payoutDay) || payoutDay < 1 || payoutDay > 31) {
+      setError('Enter the student fee, tutor pay per class, data allowance and a monthly payout day from 1 to 31.');
       return;
     }
     setSaving('programmes');
@@ -302,6 +308,7 @@ export default function AcademicSetupPage() {
       p_student_monthly_ngn: studentMonthly,
       p_tutor_per_class_ngn: perClass,
       p_tutor_data_allowance_monthly_ngn: allowance,
+      p_tutor_payout_day: payoutDay,
     });
     if (writeError || !data) {
       console.error('Programme and financial terms could not be created', writeError);
@@ -311,7 +318,7 @@ export default function AcademicSetupPage() {
     } else {
       setProgrammeName('');
       setProgrammeDescription('');
-      setNewProgrammeFinance({ studentMonthly: '', perClass: '', allowance: '' });
+      setNewProgrammeFinance(blankProgrammeFinance);
       setNotice('Programme and its financial terms were saved together.');
       await refresh();
     }
@@ -321,17 +328,19 @@ export default function AcademicSetupPage() {
   async function saveProgrammeFinancialTerms(event: FormEvent<HTMLFormElement>, programme: Programme) {
     event.preventDefault();
     if (!supabase || !canManageProgrammeFinance || saving) return;
-    const draft = programmeFinanceDrafts[programme.id] ?? { studentMonthly: '', perClass: '', allowance: '' };
+    const draft = programmeFinanceDrafts[programme.id] ?? blankProgrammeFinance;
     const studentMonthly = Number(draft.studentMonthly);
     const perClass = Number(draft.perClass);
     const allowance = Number(draft.allowance);
+    const payoutDay = draft.payoutDay === '' ? null : Number(draft.payoutDay);
     if (!Number.isFinite(studentMonthly) || studentMonthly <= 0 || studentMonthly > 100000000 ||
         !Number.isFinite(perClass) || perClass <= 0 || perClass > 100000000 ||
         !Number.isFinite(allowance) || allowance < 0 || allowance > 100000000 ||
         !/^\d+(?:\.\d{1,2})?$/.test(draft.studentMonthly.trim()) ||
         !/^\d+(?:\.\d{1,2})?$/.test(draft.perClass.trim()) ||
-        !/^\d+(?:\.\d{1,2})?$/.test(draft.allowance.trim())) {
-      setError('Enter a positive student monthly fee, positive tutor per-class amount and non-negative monthly data allowance.');
+        !/^\d+(?:\.\d{1,2})?$/.test(draft.allowance.trim()) ||
+        (payoutDay !== null && (!Number.isInteger(payoutDay) || payoutDay < 1 || payoutDay > 31))) {
+      setError('Check the programme amounts and enter a monthly payout day from 1 to 31 if one is agreed.');
       return;
     }
     setSaving(`terms-${programme.id}`);
@@ -340,8 +349,8 @@ export default function AcademicSetupPage() {
     const { data, error: writeError } = await supabase.from('dli_program_tutor_compensation')
       .upsert({ programme_id: programme.id, student_monthly_ngn: studentMonthly,
         tutor_per_class_ngn: perClass,
-        tutor_data_allowance_monthly_ngn: allowance }, { onConflict: 'programme_id' })
-      .select('programme_id,student_monthly_ngn,tutor_per_class_ngn,tutor_data_allowance_monthly_ngn')
+        tutor_data_allowance_monthly_ngn: allowance, tutor_payout_day: payoutDay }, { onConflict: 'programme_id' })
+      .select(programmeFinanceColumns)
       .maybeSingle();
     if (writeError || !data) {
       setError('Programme financial terms were not saved. Check your access and try again.');
@@ -351,10 +360,18 @@ export default function AcademicSetupPage() {
         studentMonthly: String(saved.student_monthly_ngn),
         perClass: String(saved.tutor_per_class_ngn),
         allowance: String(saved.tutor_data_allowance_monthly_ngn),
+        payoutDay: saved.tutor_payout_day === null ? '' : String(saved.tutor_payout_day),
       } }));
       setNotice(`Financial terms for ${programme.name} were saved.`);
     }
     setSaving(null);
+  }
+
+  function updateProgrammeFinanceDraft(id: string, field: keyof ProgrammeFinanceDraft, value: string) {
+    setProgrammeFinanceDrafts(current => ({
+      ...current,
+      [id]: { ...(current[id] ?? blankProgrammeFinance), [field]: value },
+    }));
   }
 
   function submitLevel(event: FormEvent<HTMLFormElement>) {
@@ -521,31 +538,23 @@ export default function AcademicSetupPage() {
                 </button>}
                 {canManageProgrammeFinance && <form className="academic-form academic-programme-finance" onSubmit={event => void saveProgrammeFinancialTerms(event, item)}>
                   <h3>Financial terms for {item.name}</h3>
-                  <p className="academic-code-hint">These amounts apply to this programme. Assigned students see the student fee; assigned tutors see their compensation terms.</p>
                   <label htmlFor={`programme-student-monthly-${item.id}`}>Student monthly fee (₦)</label>
                   <input id={`programme-student-monthly-${item.id}`} type="number" min="0.01" max="100000000" step="0.01" required
                     value={programmeFinanceDrafts[item.id]?.studentMonthly ?? ''}
-                    onChange={event => setProgrammeFinanceDrafts(current => ({ ...current, [item.id]: {
-                      studentMonthly: event.target.value,
-                      perClass: current[item.id]?.perClass ?? '',
-                      allowance: current[item.id]?.allowance ?? '',
-                    } }))}/>
+                    onChange={event => updateProgrammeFinanceDraft(item.id, 'studentMonthly', event.target.value)}/>
                   <label htmlFor={`programme-tutor-per-class-${item.id}`}>Compensation per class taught (₦)</label>
                   <input id={`programme-tutor-per-class-${item.id}`} type="number" min="0.01" max="100000000" step="0.01" required
                     value={programmeFinanceDrafts[item.id]?.perClass ?? ''}
-                    onChange={event => setProgrammeFinanceDrafts(current => ({ ...current, [item.id]: {
-                      studentMonthly: current[item.id]?.studentMonthly ?? '',
-                      perClass: event.target.value,
-                      allowance: current[item.id]?.allowance ?? '',
-                    } }))}/>
+                    onChange={event => updateProgrammeFinanceDraft(item.id, 'perClass', event.target.value)}/>
                   <label htmlFor={`programme-tutor-allowance-${item.id}`}>Monthly data allowance (₦)</label>
                   <input id={`programme-tutor-allowance-${item.id}`} type="number" min="0" max="100000000" step="0.01" required
                     value={programmeFinanceDrafts[item.id]?.allowance ?? ''}
-                    onChange={event => setProgrammeFinanceDrafts(current => ({ ...current, [item.id]: {
-                      studentMonthly: current[item.id]?.studentMonthly ?? '',
-                      perClass: current[item.id]?.perClass ?? '',
-                      allowance: event.target.value,
-                    } }))}/>
+                    onChange={event => updateProgrammeFinanceDraft(item.id, 'allowance', event.target.value)}/>
+                  <label htmlFor={`programme-tutor-payout-day-${item.id}`}>Monthly tutor payout day</label>
+                  <input id={`programme-tutor-payout-day-${item.id}`} type="number" min="1" max="31" step="1"
+                    value={programmeFinanceDrafts[item.id]?.payoutDay ?? ''}
+                    onChange={event => updateProgrammeFinanceDraft(item.id, 'payoutDay', event.target.value)}/>
+                  <p className="academic-code-hint">Choose a day from 1 to 31. Short months use their last day. Changes apply to newly scheduled payouts.</p>
                   <button type="submit" className="academic-submit" disabled={Boolean(saving) || loading}>
                     <CheckCircle2 size={15}/>{saving === `terms-${item.id}` ? 'Saving financial terms…' : 'Save financial terms'}
                   </button>
@@ -572,7 +581,6 @@ export default function AcademicSetupPage() {
             <textarea id="programme-description" maxLength={1000} rows={2}
               value={programmeDescription} onChange={event=>setProgrammeDescription(event.target.value)}/>
             <h4>Set this programme’s financial terms</h4>
-            <p className="academic-code-hint">All three values are required before the programme can be created. No standard amount is filled in automatically.</p>
             <label htmlFor="programme-student-monthly">Student monthly fee (₦)</label>
             <input id="programme-student-monthly" type="number" min="0.01" max="100000000" step="0.01" required
               value={newProgrammeFinance.studentMonthly}
@@ -585,6 +593,11 @@ export default function AcademicSetupPage() {
             <input id="programme-tutor-allowance" type="number" min="0" max="100000000" step="0.01" required
               value={newProgrammeFinance.allowance}
               onChange={event=>setNewProgrammeFinance(current=>({...current,allowance:event.target.value}))}/>
+            <label htmlFor="programme-tutor-payout-day">Monthly tutor payout day</label>
+            <input id="programme-tutor-payout-day" type="number" min="1" max="31" step="1" required
+              value={newProgrammeFinance.payoutDay}
+              onChange={event=>setNewProgrammeFinance(current=>({...current,payoutDay:event.target.value}))}/>
+            <p className="academic-code-hint">Choose a day from 1 to 31. Short months use their last day.</p>
             <button type="submit" className="academic-submit" disabled={Boolean(saving) || loading}>
               <Plus size={15}/> {saving === 'programmes' ? 'Saving programme…' : 'Save programme'}
             </button>

@@ -22,6 +22,7 @@ assert.ok(forward.includes('forwardTarget&&createPortal('),'Message forward dial
 assert.ok(profile.includes('createPortal('),'Member profile dialog remains portalled');
 assert.ok(paid.includes("import {createPortal} from 'react-dom'")&&paid.includes('{preview&&createPortal(<div'),
  'Student payment evidence preview remains in a viewport layer');
-assert.ok(payroll.includes('Download transfer proof'),
+assert.ok(payroll.includes("storage.from('dli-tutor-payout-proofs').download(payment.receipt_path)")&&
+ payroll.includes('onClick={() => void download(payment)}'),
  'Tutor transfer evidence remains available through the private download workflow');
 console.log('Q49 mobile drawer focus handling, responsive tables and current payment evidence workflows verified at source level.');

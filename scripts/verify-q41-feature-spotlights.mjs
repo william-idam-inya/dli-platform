@@ -13,7 +13,7 @@ for(const marker of ['Overview','People','Academics','Timetable','Finance','Mess
  assert.ok(nav.includes("label:'"+marker+"'"),'Primary workspace missing '+marker);
 assert.equal((nav.match(/path:'\//g)||[]).length,7,'Keep exactly seven primary workspaces');
 assert.ok(shell.includes('<GlobalSearch/>')&&
- !shell.slice(shell.indexOf('<header className="redesign-topbar">'),shell.indexOf('<AnnouncementTicker/>')).includes('GlobalSearch')&&
+ !shell.slice(shell.indexOf('<header className="redesign-topbar">'),shell.indexOf('</header>')).includes('GlobalSearch')&&
  !shell.includes('DliMessageBadge')&&
  shell.includes('WorkspaceNotificationBell')&&shell.includes('redesign-page-title')&&
  shell.includes('redesign-account-dropdown')&&app.includes('to="/communications?tab=messages"'),

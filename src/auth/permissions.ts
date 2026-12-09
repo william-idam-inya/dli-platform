@@ -10,7 +10,7 @@ export type Account = {
   email: string;
   full_name: string;
   role: DliRole;
-  status: 'active';
+  status: 'active' | 'pending';
   hasStudentAccess?: boolean;
 };
 
@@ -33,7 +33,7 @@ const routeRoles: Record<string, readonly DliRole[]> = {
   '/': DLI_ROLES,
   '/feedback': DLI_ROLES,
   '/profile': DLI_ROLES,
-  '/enrolment': ['student','owner','admin','assistant_admin'],
+  '/enrolment': ['student','owner','admin'],
   '/payroll': ['owner','admin','tutor'],
   '/academics': DLI_ROLES, // Unified workspace; each academic tab retains its own source permission.
   '/cohorts': ['owner', 'admin', 'assistant_admin'],
@@ -51,7 +51,6 @@ const routeRoles: Record<string, readonly DliRole[]> = {
   '/tutors': ['owner', 'admin', 'assistant_admin', 'tutor'],
   '/finance': DLI_ROLES, // Student plan view is shared; staff-only tabs keep their source permission.
   '/finance/overview': DLI_ROLES,
-  '/finance/reviews': ['owner', 'admin'],
   '/communications': DLI_ROLES, // Per-contact RLS restricts non-admin roles to three administrators.
   '/communications/reminders': ['owner', 'admin', 'assistant_admin', 'tutor'],
   '/announcements': DLI_ROLES,

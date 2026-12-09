@@ -9,7 +9,7 @@ import OfficialDliLogo from '../components/OfficialDliLogo';
 import { isRecoveryEmailRateLimited, recoveryRateLimitMessage } from './recoveryRateLimit';
 import './AuthPages.css';
 
-function AuthLayout({ title, intro, children }: {
+export function AuthLayout({ title, intro, children }: {
   title: string; intro: string; children: ReactNode;
 }) {
   return (
@@ -111,6 +111,7 @@ export function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   if (state === 'active') return <Navigate replace to={afterLogin} />;
+  if (state === 'applicant') return <Navigate replace to="/register" />;
   if (state === 'config-error') return <MissingConfiguration />;
   if (state === 'checking') return <AuthChecking />;
   if (state === 'unavailable') return <AuthTemporarilyUnavailable />;
@@ -150,7 +151,7 @@ export function LoginPage() {
       </button>
     </form>
     <div className="auth-links"><Link to="/forgot-password">Forgot your password?</Link></div>
-    <p className="auth-helper">There is no public registration. Contact DLI administration to request access.</p>
+    <p className="auth-helper">New student? <Link to="/register">Create an account and apply</Link>.</p>
   </AuthLayout>;
 }
 

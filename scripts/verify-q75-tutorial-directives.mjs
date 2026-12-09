@@ -10,8 +10,8 @@ const migration=read('supabase/migrations/20261209034539_programme_scoped_financ
 const originalFinance=read('supabase/migrations/20261207110344_finance_role_privacy_and_current_rates.sql');
 const legacy=JSON.parse(read('src/data/paidLearningPlans.json'));
 const original=read('supabase/migrations/20261126110000_stage_q75_dli_online_comprehensive_tutorial.sql');
-assert.ok(enrol.includes("id:'dli_online_comprehensive',name:'DLI-ONLINE Comprehensive JAMB / WAEC / NECO Tutorial'"));
-assert.ok(enrol.includes("useState('dli_online_comprehensive')"));
+assert.ok(enrol.includes("p_plan:'dli_online_comprehensive'"));
+assert.ok(enrol.includes('programmeChoices(catalogue)'));
 assert.ok(!enrol.includes("from('dli_current_finance_rates')")&&
  enrol.includes("rpc('dli_enrolment_programme_fee'")&&enrol.includes('programmeFee'));
 assert.ok(!enrol.includes('cost:7000'),'Current student price is not embedded in JavaScript');
@@ -25,7 +25,7 @@ assert.ok(!enrol.includes('Saturday classes are free'),'Retired free-class acces
 assert.ok(!finance.includes("from('dli_current_finance_rates')"));
 assert.ok(finance.includes('Programme financial terms'));
 assert.ok(tutor.includes('tutor_per_class_ngn')&&tutor.includes('tutor_data_allowance_monthly_ngn'));
-assert.ok(tutor.includes('does not calculate amounts owed or future payment dates'));
+assert.ok(tutor.includes('Verify classes taught')&&tutor.includes('does not send money'));
 assert.ok(migration.includes('drop table public.dli_current_finance_rates'));
 assert.ok(migration.includes('student_monthly_ngn > 0'));
 assert.ok(migration.includes('private.dli_enrolment_apply_v2'));

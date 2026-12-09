@@ -29,5 +29,6 @@ const tutor=read('src/pages/TutorPayrollPage.tsx');
 assert.ok(enrolled.includes("rpc('dli_enrolment_programme_fee'")&&enrolled.includes('programmeFee')&&!enrolled.includes('cost:7000'));
 assert.ok(tutor.includes('tutor_per_class_ngn')&&tutor.includes('tutor_data_allowance_monthly_ngn'));
 assert.ok(!tutor.includes('proposed_monthly_ngn')&&!tutor.includes('due_on'));
+assert.ok(tutor.includes('Payout month')&&tutor.includes('Actual transfer amount'));
 assert.ok(programmeTerms.includes('delete from public.dli_program_tutor_compensation')&&programmeTerms.includes('drop table public.dli_current_finance_rates'));
 console.log('Paid plan checks passed: old rates are archival, current terms are programme-scoped, and no defaults ship in the app.');

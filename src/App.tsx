@@ -9,6 +9,7 @@ import {AccessDeniedPage,AuthChecking,AuthTemporarilyUnavailable,ChangePasswordP
 import {lazy,Suspense,type ReactNode} from 'react';
 import PushNotificationNavigation from './components/PushNotificationNavigation';
 
+const StudentRegistrationPage=lazy(()=>import('./auth/StudentRegistrationPage'));
 const DashboardPage=lazy(()=>import('./pages/DashboardPage'));
 const PaidEnrollmentPage=lazy(()=>import('./pages/PaidEnrollmentPage'));
 const TutorPayrollPage=lazy(()=>import('./pages/TutorPayrollPage'));
@@ -23,7 +24,6 @@ const LearningHubPage=lazy(()=>import('./pages/LearningHubPage'));
 const SchedulePage=lazy(()=>import('./pages/SchedulePage'));
 const BroadcastChannelsPage=lazy(()=>import('./pages/BroadcastChannelsPage'));
 const FinancePage=lazy(()=>import('./pages/FinancePage'));
-const FinanceReviewPage=lazy(()=>import('./pages/FinanceReviewPage'));
 const DirectMessagesPage=lazy(()=>import('./pages/DirectMessagesPage'));
 const MeetingsPage=lazy(()=>import('./pages/MeetingsPage'));
 const AuditLogPage=lazy(()=>import('./pages/AuditLogPage'));
@@ -36,6 +36,7 @@ function RequireWorkspace({children}:{children:ReactNode}){
  if(state==='config-error')return <MissingConfiguration/>;
  if(state==='checking')return <AuthChecking/>;
  if(state==='unavailable')return <AuthTemporarilyUnavailable/>;
+ if(state==='applicant')return <Navigate to="/register" replace/>;
  if(state!=='active')return <Navigate to="/login" replace state={{from:location.pathname+location.search}}/>;
  return <>{children}</>;
 }
@@ -73,11 +74,10 @@ function TimetableWorkspace(){const [params]=useSearchParams();const view=params
  {id:'weekly',label:'Weekly Schedule',to:'/timetable?tab=weekly',sourcePath:view==='classes'?'/classes':'/schedule',content:view==='classes'?<ClassesWorkspacePage/>:<SchedulePage/>},
  {id:'meet',label:'Live Meet Links',to:'/timetable?tab=meet',sourcePath:'/meetings',content:<MeetingsPage/>},
 ]}/>;}
-function FinanceWorkspace(){return <WorkspacePage title="Finance" views={[
+function FinanceWorkspace(){const {account}=useAuth();return <WorkspacePage title="Finance" views={[
  {id:'overview',label:'Overview',to:'/finance?tab=overview',sourcePath:'/finance/overview',content:<FinancePage/>},
- {id:'plans',label:'Student Plans',to:'/finance?tab=plans',sourcePath:'/enrolment',content:<PaidEnrollmentPage/>},
+ {id:'plans',label:account?.role==='student'?'Student Plans':'Enrolments',to:'/finance?tab=plans',sourcePath:'/enrolment',content:<PaidEnrollmentPage/>},
  {id:'payroll',label:'Tutor Payroll',to:'/finance?tab=payroll',sourcePath:'/payroll',content:<TutorPayrollPage/>},
- {id:'approvals',label:'Approvals',to:'/finance?tab=approvals',sourcePath:'/finance/reviews',content:<FinanceReviewPage/>},
 ]}/>;}
 function CommunicationWorkspace(){return <WorkspacePage title="Messages & Support" views={[
  {id:'messages',label:'Messages',to:'/communications?tab=messages',sourcePath:'/communications',content:<DirectMessagesPage/>},
@@ -121,7 +121,7 @@ function Workspace(){return <RequireWorkspace><AppShell><ProfileSetupGate><Stude
  <Route path="/quizzes" element={<Navigate to="/study" replace/>}/>
  <Route path="/schedule" element={<AllowedArea path="/schedule"><Navigate to="/timetable?tab=weekly" replace/></AllowedArea>}/>
  <Route path="/attendance" element={<AllowedArea path="/attendance"><Navigate to="/study?tab=attendance" replace/></AllowedArea>}/>
- <Route path="/finance/reviews" element={<AllowedArea path="/finance/reviews"><Navigate to="/finance?tab=approvals" replace/></AllowedArea>}/>
+ <Route path="/finance/reviews" element={<Navigate to="/finance?tab=overview" replace/>}/>
  <Route path="/communications/reminders" element={<Navigate to="/communications?tab=messages" replace/>}/>
  <Route path="/announcements" element={<Navigate to="/communications?tab=broadcasts" replace/>}/>
  <Route path="/reports/audit" element={<AllowedArea path="/reports/audit"><Navigate to="/activity?tab=changes" replace/></AllowedArea>}/>
@@ -130,4 +130,4 @@ function Workspace(){return <RequireWorkspace><AppShell><ProfileSetupGate><Stude
  <Route path="/settings" element={<SettingsEntry/>}/>
  <Route path="*" element={<NotFoundPage/>}/>
  </Routes></Suspense></StudentAccessGate></ProfileSetupGate></AppShell></RequireWorkspace>;}
-export default function App(){return <><PushNotificationNavigation/><Routes><Route path="/login" element={<LoginPage/>}/><Route path="/forgot-password" element={<ForgotPasswordPage/>}/><Route path="/auth/confirm" element={<ConfirmLinkPage/>}/><Route path="/set-password" element={<SetPasswordPage/>}/><Route path="/*" element={<Workspace/>}/></Routes></>;}
+export default function App(){return <><PushNotificationNavigation/><Routes><Route path="/login" element={<LoginPage/>}/><Route path="/register" element={<Suspense fallback={<AuthChecking/>}><StudentRegistrationPage/></Suspense>}/><Route path="/forgot-password" element={<ForgotPasswordPage/>}/><Route path="/auth/confirm" element={<ConfirmLinkPage/>}/><Route path="/set-password" element={<SetPasswordPage/>}/><Route path="/*" element={<Workspace/>}/></Routes></>;}

@@ -90,7 +90,7 @@ export default function ClassesWorkspacePage(){
   const [levels,setLevels]=useState<AcademicLevel[]>([]);
   const [courses,setCourses]=useState<Course[]>([]);
   const [programmes,setProgrammes]=useState<Programme[]>([]);
-  const [studentsWithAccess,setStudentsWithAccess]=useState<string[]>([]);
+  const [programmeStudents,setProgrammeStudents]=useState<{student_id:string;programme_id:string}[]>([]);
   const [classes,setClasses]=useState<ClassRow[]>([]);
   const [members,setMembers]=useState<Member[]>([]);
   const [coTutors,setCoTutors]=useState<CoTutor[]>([]);
@@ -129,7 +129,7 @@ export default function ClassesWorkspacePage(){
         staff?supabase.from('academic_levels').select('id,code,name,sort_order,is_active').eq('is_active',true).order('sort_order'):Promise.resolve({data:[],error:null}),
         staff?supabase.from('courses').select('id,title,programme_id,academic_level_id,subject_id,is_active').eq('is_active',true).limit(500):Promise.resolve({data:[],error:null}),
         staff?supabase.from('programmes').select('id,name,code').eq('is_active',true).order('name'):Promise.resolve({data:[],error:null}),
-        staff?supabase.from('dli_student_entitlements').select('student_id'):Promise.resolve({data:[],error:null}),
+        staff?supabase.rpc('dli_class_programme_students'):Promise.resolve({data:[],error:null}),
         supabase.from('dli_class_co_tutors').select('class_id,tutor_id,tutor_name,is_active').limit(1000),
         staff?supabase.from('dli_class_curricula').select('class_group_id,cohort_id').limit(500):Promise.resolve({data:[],error:null}),
         staff?supabase.from('cohorts').select('id,name,programme_id,academic_level_id,is_active').eq('is_active',true).order('name'):Promise.resolve({data:[],error:null}),
@@ -146,11 +146,11 @@ export default function ClassesWorkspacePage(){
         setMembers((m.data??[]) as Member[]);
         setCoTutors((coRows.data??[]) as CoTutor[]);
         setClassCurricula((curriculumRows.data??[]) as ClassCurriculum[]);
-        const onlineProgrammeIds=new Set(((pr.data??[]) as Programme[])
-          .filter(programme=>programme.code==='dli-online').map(programme=>programme.id));
-        const onlineCohorts=((h.data??[]) as Cohort[]).filter(cohort=>onlineProgrammeIds.has(cohort.programme_id));
-        setCohorts(onlineCohorts);
-        setOfferings(((o.data??[]) as Offering[]).filter(offering=>onlineCohorts.some(cohort=>cohort.id===offering.cohort_id)));
+        const activeProgrammes=((pr.data??[]) as Programme[]).filter(programme=>programme.code!=='dli-scholars-club');
+        const activeProgrammeIds=new Set(activeProgrammes.map(programme=>programme.id));
+        const activeCohorts=((h.data??[]) as Cohort[]).filter(cohort=>activeProgrammeIds.has(cohort.programme_id));
+        setCohorts(activeCohorts);
+        setOfferings(((o.data??[]) as Offering[]).filter(offering=>activeCohorts.some(cohort=>cohort.id===offering.cohort_id)));
         setTopics((t.data??[]) as Topic[]);
         setCohortPlans((sequence.data??[]) as CohortPlan[]);
         setPacingRows((pacing.data??[]) as Pacing[]);
@@ -159,8 +159,8 @@ export default function ClassesWorkspacePage(){
         setSubjects((s.data??[]) as Subject[]);
         setLevels((l.data??[]) as AcademicLevel[]);
         setCourses((co.data??[]) as Course[]);
-        setProgrammes(((pr.data??[]) as Programme[]).filter(programme=>programme.code==='dli-online'));
-        setStudentsWithAccess((accessRows.data??[]).map(x=>x.student_id));
+        setProgrammes(activeProgrammes);
+        setProgrammeStudents(accessRows.data??[]);
         setError(null);
       }
     }catch{setError('The class register could not be reached. Check your internet connection.');}
@@ -175,14 +175,15 @@ export default function ClassesWorkspacePage(){
   const programmeId=selectedCohort?.programme_id??'';
   const levelId=selectedCohort?.academic_level_id??'';
   const cohortProgramme=programmes.find(p=>p.id===programmeId);
-  const isDliOnlineCohort=cohortProgramme?.code==='dli-online';
+  const isLearningCohort=Boolean(cohortProgramme);
   const cohortOfferings=offerings.filter(o=>o.cohort_id===selectedCohortId&&o.is_active&&
     courses.some(c=>c.id===o.course_id&&c.is_active));
   const availableSubjects=subjects.filter(s=>s.academic_level_id===levelId&&s.is_active&&
     cohortOfferings.some(o=>courses.some(c=>c.id===o.course_id&&c.subject_id===s.id)));
   const cohortReady=cohortOfferings.length>0&&cohortOfferings.every(o=>cohortPlans.some(p=>
     p.cohort_id===selectedCohortId&&p.course_id===o.course_id));
-  const eligibleStudents=students.filter(p=>studentsWithAccess.includes(p.auth_user_id));
+  const eligibleStudents=students.filter(p=>programmeStudents.some(entry=>
+    entry.student_id===p.auth_user_id&&entry.programme_id===programmeId));
   const studentOptions=eligibleStudents.filter(p=>p.full_name.toLowerCase().includes(search.trim().toLowerCase()));
   const chosenSet=useMemo(()=>new Set(chosen),[chosen]);
   const topicsById=useMemo(()=>new Map(topics.map(topic=>[topic.id,topic.title])),[topics]);
@@ -266,7 +267,7 @@ export default function ClassesWorkspacePage(){
     const student=students.find(s=>s.id===requested);
     if(student&&eligibleStudents.some(s=>s.auth_user_id===student.auth_user_id))
       setChosen(current=>current.length?current:[student.auth_user_id]);
-  },[requested,students.length,studentsWithAccess.length,form.class_type]);
+  },[requested,students.length,programmeStudents,programmeId,form.class_type]);
 
   function editGroup(groupId:string){
     const group=draftGroups.find(g=>g.id===groupId);
@@ -322,7 +323,7 @@ export default function ClassesWorkspacePage(){
 
   function chooseType(type:ClassType){
     if(!selectedCohort||Boolean(editing))return;
-    if(!isDliOnlineCohort)return;
+    if(!isLearningCohort)return;
     setChosen([]);
     setForm(v=>({...v,class_type:type}));
     setError(null);
@@ -500,14 +501,14 @@ export default function ClassesWorkspacePage(){
           </p>}
           <div className="classes-section-heading"><span>2</span><div><h3>Billing mode &amp; class capacity</h3><p>Select the student capacity. Payment assignments are available below.</p></div></div>
           <div className="classes-tier-grid" role="group" aria-label="Class type">
-            {CLASS_TYPES.filter(()=>selectedCohort&&isDliOnlineCohort).map(type=><button key={type.id} type="button" disabled={busy||Boolean(editing)}
+            {CLASS_TYPES.filter(()=>selectedCohort&&isLearningCohort).map(type=><button key={type.id} type="button" disabled={busy||Boolean(editing)}
               aria-pressed={form.class_type===type.id}
               className={'classes-tier'+(form.class_type===type.id?' selected':'')}
               onClick={()=>chooseType(type.id)}>
               <strong>{type.label}</strong><small>{type.hint}</small>
             </button>)}
           </div>
-          <p className="academic-code-hint">Programme: <strong>{cohortProgramme?.name??'Choose a cohort first'}</strong>. Students must have approved access before publication.</p>
+          <p className="academic-code-hint">Programme: <strong>{cohortProgramme?.name??'Choose a cohort first'}</strong>. Only students enrolled in this programme are eligible.</p>
 
           <div className="classes-section-heading"><span>3</span><div><h3>Class start date and identity</h3>
             <p>The programme and academic level are inherited from the selected cohort.</p></div></div>
@@ -666,7 +667,7 @@ export default function ClassesWorkspacePage(){
           </div>
         </form>
       </section>}
-      {staff&&selectedCohort&&isDliOnlineCohort&&<details className="panel classes-cohort-billing" id="cohort-billing">
+      {staff&&selectedCohort&&isLearningCohort&&<details className="panel classes-cohort-billing" id="cohort-billing">
         <summary><Wallet size={19}/> Payment assignment &amp; billing configuration — {selectedCohort.name}</summary>
         <p>This is a DLI-ONLINE cohort. Assign each approved student's monthly fee using the existing audited
           manual-transfer workflow. DLI account details are set by authorised administrators.
