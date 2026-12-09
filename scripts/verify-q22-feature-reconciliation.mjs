@@ -29,9 +29,9 @@ assert.ok(app.includes('to="/communications?tab=messages"')&&app.includes('to="/
 assert.ok(alerts.includes("from('dli_enrollment_requests')")&&alerts.includes("from('dli_tutor_payout_proofs')"),
  'Operational payment and tutor alerts remain available');
 assert.ok(!settings.includes("from('communication_feature_flags')"),'Legacy flag cannot represent active notices');
-assert.ok(finance.includes('if(isTutor)return <TutorPayrollPage/>')&&finance.includes('Proposals cannot collect funds')
+assert.ok(finance.includes('if (isTutor) return <TutorPayrollPage />')&&finance.includes('<InstitutionalBankDetails />')
  &&enrollment.includes("rpc('dli_apply_paid_v2'")&&enrollment.includes('submit payment evidence')
- &&payroll.includes('Record an actual manual transfer')&&payroll.includes('Confirm transfer received'),
+ &&payroll.includes('Approve completed transfer')&&payroll.includes('Confirm received'),
  'Student applications, manual tutor transfers and transaction warnings must stay available');
 assert.ok(comm.includes('manual preparation'),'Manual communication drafts unavailable');
 assert.ok(templates.includes('manual sharing'),'Reviewed template handoff unavailable');

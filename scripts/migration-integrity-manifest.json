@@ -604,6 +604,18 @@
     {
       "file": "20261209034539_programme_scoped_financial_terms.sql",
       "gitBlobSha1": "3e6961ebc6fdd8c2e5b9cffee1acd118166bab9b"
+    },
+    {
+      "file": "20261209040852_programme_tutor_payroll.sql",
+      "gitBlobSha1": "266c9485fa8d116bea74ecf00aec4153cd33b9a1"
+    },
+    {
+      "file": "20261209040913_retire_finance_proposals_and_realtime_alerts.sql",
+      "gitBlobSha1": "6ee83b86094458290944716e798d73ce7d780a6e"
+    },
+    {
+      "file": "20261209040926_multi_programme_student_enrolment.sql",
+      "gitBlobSha1": "b3eaf4fa3476da8d53b0818f8ff675fbf81bc69b"
     }
   ]
 }

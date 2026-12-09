@@ -74,7 +74,7 @@ export default function BroadcastChannelsPage(){
     <label>Audience<select value={audience} onChange={event=>setAudience(asRole(event.target.value))}>{roleOrder.map(item=><option key={item} value={item}>{roleNames[item]}</option>)}</select></label>
     <label>Headline<input required minLength={3} maxLength={160} value={title} onChange={event=>setTitle(event.target.value)} placeholder="A clear, specific update"/></label>
     <label>Message<textarea required minLength={10} maxLength={5000} rows={4} value={body} onChange={event=>setBody(event.target.value)} placeholder="Write the message for this audience."/></label>
-    <label className="dli-broadcast-urgent"><input type="checkbox" checked={urgent} onChange={event=>setUrgent(event.target.checked)}/><BellRing size={15}/> Mark as urgent for the platform ticker</label>
+    <label className="dli-broadcast-urgent"><input type="checkbox" checked={urgent} onChange={event=>setUrgent(event.target.checked)}/><BellRing size={15}/> Mark as urgent in notifications</label>
     <p className="dli-broadcast-approval">A draft is visible only to permitted staff. The Founder publishes it in a separate approval step.</p>
     <button className="academic-submit" type="submit" disabled={saving}>{saving?'Saving…':<><Send size={15}/> Save draft</>}</button>
    </form>

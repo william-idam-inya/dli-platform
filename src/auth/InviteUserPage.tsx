@@ -15,7 +15,7 @@ type InvitationResult = {
   invitation_url: string;
 };
 
-export default function InviteUserPage({ embedded = false, onCreated, allowedRoles }: { embedded?: boolean; onCreated?: () => void; allowedRoles?: DliRole[] }) {
+export default function InviteUserPage({ embedded = false, onCreated, allowedRoles }: { embedded?: boolean; onCreated?: (result: InvitationResult) => void; allowedRoles?: DliRole[] }) {
   const { account } = useAuth();
   const options = account ? (allowedRoles ?? permittedRoles[account.role] ?? []) : [];
   const [email, setEmail] = useState('');
@@ -48,7 +48,7 @@ export default function InviteUserPage({ embedded = false, onCreated, allowedRol
       setError('The invitation could not be created. Check your permissions and whether this email is already registered. No invitation has been sent.');
     } else {
       setResult(data);
-      onCreated?.();
+      onCreated?.(data);
     }
     setPending(false);
   };

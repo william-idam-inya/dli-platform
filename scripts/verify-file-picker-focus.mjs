@@ -23,6 +23,6 @@ assert.doesNotMatch(provider,/window\.addEventListener\('focus'/,
   'Switching browser windows must not revalidate and unmount a draft');
 assert.doesNotMatch(provider,/document\.addEventListener\('visibilitychange'/,
   'File picker return must not revalidate and unmount the editor');
-assert.match(provider,/current==='active'\?'active':'checking'/,
+assert.match(provider,/current==='active'\|\|current==='applicant'\?current:'checking'/,
   'Background auth token validation must not reset an active workspace');
 console.log('Q35 file-picker and tab-focus state preservation checks passed.');

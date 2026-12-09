@@ -12,10 +12,10 @@ const labels=[...nav.matchAll(/label:'([^']+)'/g)].map(match=>match[1]);
 for(const label of ['Overview','People','Academics','Timetable','Finance','Messages & Support','Activity Log'])
  assert.ok(labels.includes(label),'Missing consolidated workspace '+label);
 assert.equal((nav.match(/path:'\//g)||[]).length,7,'Sidebar has exactly seven consolidated items');
-for(const item of ['desktop-sidebar','redesign-topbar','redesign-nav-link','redesign-page-title','AnnouncementTicker','ClassReminderBanner','WorkspaceNotificationBell'])
+for(const item of ['desktop-sidebar','redesign-topbar','redesign-nav-link','redesign-page-title','ClassReminderBanner','WorkspaceNotificationBell'])
  assert.ok(shell.includes(item),'Unified shell is missing '+item);
 assert.ok(shell.includes('<GlobalSearch/>')&&
- !shell.slice(shell.indexOf('<header className="redesign-topbar">'),shell.indexOf('<AnnouncementTicker/>')).includes('GlobalSearch')&&
+ !shell.slice(shell.indexOf('<header className="redesign-topbar">'),shell.indexOf('</header>')).includes('GlobalSearch')&&
  !shell.includes('DliMessageBadge')&&
  !shell.includes('dli-primary-tabs')&&!shell.includes('GuidedTour'),
  'Duplicate navigation, header search shortcut and replay tour are retired');

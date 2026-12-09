@@ -8,7 +8,7 @@ const styles=read('src/editorial-platform.css');
 const permissions=read('src/auth/permissions.ts');
 const resources=read('src/pages/LearningHubPage.tsx');
 const broadcasts=read('src/pages/BroadcastChannelsPage.tsx');
-const ticker=read('src/components/AnnouncementTicker.tsx');
+const bell=read('src/components/WorkspaceNotificationBell.tsx');
 const reminder=read('src/components/ClassReminderBanner.tsx');
 const app=read('src/App.tsx');
 const main=read('src/main.tsx');
@@ -21,10 +21,10 @@ const studentAccess=read('supabase/migrations/20261208071534_student_only_paid_a
 const manifest=JSON.parse(read('scripts/migration-integrity-manifest.json'));
 
 assert.equal((shell.match(/<header className="redesign-topbar">/g)||[]).length,1,'App has one compact title/profile/notification header');
-assert.ok(shell.includes('<AnnouncementTicker/>')&&
+assert.ok(shell.includes('<WorkspaceNotificationBell ')&&
  shell.includes('<header className="redesign-topbar">')&&shell.includes('<ClassReminderBanner/>'),
- 'The urgent updates ticker stays inside the compact header and class reminders stay mounted');
-assert.ok(shell.includes('redesign-page-title')&&shell.includes('redesign-profile-label')&&shell.includes('WorkspaceNotificationBell'),'Header contains title, profile and bell');
+ 'Notifications stay inside the compact header and class reminders stay mounted');
+assert.ok(shell.includes('redesign-page-title')&&shell.includes('<ProfileAvatar')&&shell.includes('WorkspaceNotificationBell'),'Header contains title, profile and bell');
 assert.ok(shell.includes('<GlobalSearch/>')&&
  !shell.slice(shell.indexOf('<header className="redesign-topbar">'),shell.indexOf('<ClassReminderBanner/>')).includes('GlobalSearch')&&
  !shell.includes('DliMessageBadge'),'Global search lives in the sidebar, not the compact header');
@@ -62,7 +62,10 @@ assert.ok(!resources.includes('learning_assignments')&&!resources.includes('lear
 for(const file of ['src/pages/AssessmentPage.tsx','src/pages/LearningPage.tsx','src/pages/LessonFilesPanel.tsx','src/components/CourseOutlinePanel.tsx'])
  assert.equal(existsSync(new URL('../'+file,import.meta.url)),false,'Deprecated LMS component remains: '+file);
 assert.ok(broadcasts.includes("from('in_app_announcements')")&&broadcasts.includes("update({status:'published'})")&&broadcasts.includes('The DLI Founder must publish it'),'Broadcasts use audited role-targeted records and a separate Founder publish step');
-assert.ok(ticker.includes("eq('is_urgent',true)")&&ticker.includes('audience_role'),'Urgent ticker reads published role-scoped announcements');
+assert.match(bell,/from\('in_app_announcements'\)[\s\S]*?\.eq\('status', 'published'\)[\s\S]*?\.eq\('audience_role', role\)/,
+ 'Notification previews only use published broadcasts within the permitted audience');
+assert.match(bell,/aria-expanded={open}[\s\S]*?redesign-notification-panel/);
+assert.doesNotMatch(bell,/Platform updates|No urgent updates at this time\.|All updates/);
 assert.ok(reminder.includes("from('dli_external_meetings')")&&reminder.includes('30*60*1000')&&reminder.includes('meet_url'),'Meet reminder is attendee-scoped and links directly to the external session');
 assert.ok(app.includes('tab=broadcasts')&&app.includes('<BroadcastChannelsPage/>'),'Broadcast channel route is active');
 assert.ok(q84.includes('enable row level security')&&q84.includes('can_read_class_drive_folder')&&q84.includes('is_urgent boolean')&&q84.includes('grant update(folder_url)'),'Q84 schema enables RLS and least-privilege link/urgency fields');

@@ -44,3 +44,20 @@
 @media(prefers-reduced-motion:reduce){
   .dli-welcome-loading-spinner{animation:none;border-color:#efc963;}
 }
+
+.auth-form select {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  padding: .65rem;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-soft);
+  color: var(--text);
+  font: inherit;
+}
+.registration-workspace .auth-panel { width: min(46rem, 100%); }
+.registration-workspace .paid-upgrade { margin: 0; padding: 0; }
+.registration-bank-details { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .35rem .7rem; }
+.registration-bank-details dd { margin: 0; overflow-wrap: anywhere; font-weight: 650; }

@@ -45,7 +45,9 @@ for(const token of [
  "rpc('dli_save_cohort_class'", "'dli_set_cohort_class_state'",
  'makeTopicPacingPreview','classes-pacing-control','classes-pacing-preview',
  'classes-cohort-billing','<PrivateClassesPage billingOnly embedded/>',
- "cohortProgramme?.code==='dli-online'",
+ "programme.code!=='dli-scholars-club'",
+ "rpc('dli_class_programme_students')",
+ 'entry.programme_id===programmeId',
  'classes-delivery-list'
 ])assert.ok(classes.includes(token),'Missing cohort timetable integration '+token);
 assert.ok(pacing.includes('Date.UTC')&&pacing.includes('topic')&&pacing.includes('perMeeting'),

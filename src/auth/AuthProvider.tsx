@@ -6,11 +6,12 @@ import { supabase } from '../lib/supabase';
 import { sessionPresence } from './sessionPresence';
 import { isDliRole, type Account } from './permissions';
 
-export type AuthState = 'checking' | 'guest' | 'active' | 'unavailable' | 'config-error';
+export type AuthState = 'checking' | 'guest' | 'applicant' | 'active' | 'unavailable' | 'config-error';
 export type AuthContextValue = {
   state: AuthState;
   account: Account | null;
   authUserId: string | null;
+  registrationProgramme: string | null;
   hasCompletedProfile: boolean | null;
   preferredTheme: 'system' | 'light' | 'dark';
   notice: string | null;
@@ -26,6 +27,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [account, setAccount] = useState<Account | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [authUserId,setAuthUserId]=useState<string|null>(null);
+  const [registrationProgramme,setRegistrationProgramme]=useState<string|null>(null);
   const [hasCompletedProfile,setHasCompletedProfile]=useState<boolean|null>(null);
   const [preferredTheme,setPreferredTheme]=useState<'system'|'light'|'dark'>('system');
   const verification = useRef(0);
@@ -34,7 +36,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const run = ++verification.current;
     // A failed or revoked identity may never retain a cached profile gate.
     const clearIdentity=()=>{
-      setAuthUserId(null);setHasCompletedProfile(null);setPreferredTheme('system');
+      setAuthUserId(null);setRegistrationProgramme(null);setHasCompletedProfile(null);setPreferredTheme('system');
     };
     if (!supabase) {clearIdentity();
       setState('config-error');
@@ -43,7 +45,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     // A verification triggered by token refresh must never unmount the active
     // workspace, close a focus overlay or discard a draft.
-    setState(current=>current==='active'?'active':'checking');
+    setState(current=>current==='active'||current==='applicant'?current:'checking');
 
     // No stored session is the normal, anonymous state, not an outage.
     // Only check presence here; this local data is NEVER used to grant access.
@@ -90,11 +92,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     let record;
     try {
-      const { data, error: recordError } = await supabase
-        .from('authorised_users')
-        .select('id,email,full_name,role,status')
-        .eq('auth_user_id', user.id)
-        .maybeSingle();
+      const readRegistry=()=>supabase!.from('authorised_users')
+        .select('id,email,full_name,role,status,self_registered')
+        .eq('auth_user_id',user.id).maybeSingle();
+      let {data,error:recordError}=await readRegistry();
+      if(!data&&!recordError&&user.email_confirmed_at&&user.user_metadata?.dli_registration==='student'){
+        const claim=await supabase.rpc('dli_claim_student_registration');
+        if(claim.error){
+          if(run!==verification.current)return;
+          setAccount(null);clearIdentity();setState('unavailable');return;
+        }
+        if(claim.data===true)({data,error:recordError}=await readRegistry());
+      }
       if (run !== verification.current) return;
 
       if (recordError) {
@@ -110,8 +119,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
 
+    const pendingApplicant = record?.status==='pending'&&record.role==='student'&&record.self_registered;
     const authorised = record &&
-      record.status === 'active' &&
+      (record.status === 'active'||pendingApplicant) &&
       isDliRole(record.role) &&
       !!user.email_confirmed_at &&
       !!user.email &&
@@ -121,7 +131,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setAccount(null);clearIdentity();
       setState('guest');
       // Sign out locally; an existing Auth account does not constitute DLI authorisation.
-      setNotice('This account is not authorised for DLI access. Contact your administrator.');
+      setNotice(user.user_metadata?.dli_registration==='student'
+        ?'We could not open your DLI application. Check whether registration is open or contact DLI support.'
+        :'This account is not authorised for DLI access. Contact your administrator.');
       await supabase.auth.signOut({ scope: 'local' });
       return;
     }
@@ -142,15 +154,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     const profile=checks[0].value,entitlement=checks[1].value;
     if(entitlement.error){setAccount(null);clearIdentity();setState('unavailable');return;}
-    const hasStudentAccess=record?.role==='student'&&Boolean(entitlement.data);
+    const hasStudentAccess=record?.role==='student'&&!pendingApplicant&&Boolean(entitlement.data);
     setAuthUserId(user.id);
+    setRegistrationProgramme(pendingApplicant&&typeof user.user_metadata?.dli_programme==='string'
+      ?user.user_metadata.dli_programme:null);
     // null is deliberately NOT "complete": an unavailable read fails closed.
     setHasCompletedProfile(profile.error?null:Boolean(profile.data));
     const theme=profile.data?.preferred_theme;
     setPreferredTheme(theme==='dark'||theme==='light'?theme:'system');
     setAccount({...record,hasStudentAccess} as Account);
     setNotice(null);
-    setState('active');
+    setState(pendingApplicant?'applicant':'active');
   }, []);
 
   useEffect(() => {
@@ -161,7 +175,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (event === 'SIGNED_OUT') {
         ++verification.current;
         setAccount(null);
-        setAuthUserId(null);setHasCompletedProfile(null);setPreferredTheme('system');
+        setAuthUserId(null);setRegistrationProgramme(null);setHasCompletedProfile(null);setPreferredTheme('system');
         setState('guest');
       } else if (
         event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' ||
@@ -222,7 +236,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider value={{
-      state, account, authUserId, hasCompletedProfile, preferredTheme,
+      state, account, authUserId, registrationProgramme, hasCompletedProfile, preferredTheme,
       notice, refresh, clearNotice: () => setNotice(null), updatePreferredTheme,
     }}>
       {children}

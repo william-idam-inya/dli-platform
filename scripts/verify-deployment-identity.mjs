@@ -39,7 +39,7 @@ assert.match(login,/state === 'config-error'\) return <MissingConfiguration \/>/
 assert.match(login,/if \(deploymentIdentity\.mismatch\) return <AuthLayout/);
 assert.match(login,/Detailed Learning Institute/);
 assert.doesNotMatch(login,/Contacting Supabase Auth|Checking access…|>PRODUCTION</);
-assert.match(login,/There is no public registration/);
+assert.match(login,/to="\/register">Create an account and apply/);
 assert.match(login,/Only authorised students and staff can access this workspace/);
 assert.match(login,/Forgot your password\?/);
 console.log('DLI Cloudflare QA/production build and login identity checks passed.');

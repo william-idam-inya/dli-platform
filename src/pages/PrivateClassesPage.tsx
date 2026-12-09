@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import {confirmAction} from '../components/ConfirmationDialogService';
-import { Banknote, CalendarClock, CheckCircle2, Download, LockKeyhole, Pencil, Plus, RefreshCw, Save, Trash2, Upload, Users, Video, X } from 'lucide-react';
+import { CalendarClock, CheckCircle2, Download, LockKeyhole, Pencil, Plus, RefreshCw, Save, Trash2, Upload, Users, Video, X } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import { supabase } from '../lib/supabase';
@@ -38,15 +38,14 @@ function feedback(error:unknown):string {
   return 'The operation could not be completed. Verify your selections and refresh.';
 }
 
-export default function PrivateClassesPage({billingOnly=false,embedded=false}:{billingOnly?:boolean;embedded?:boolean}={}){
+export default function PrivateClassesPage({billingOnly=false,embedded=false,onPaymentReviewed}:{billingOnly?:boolean;embedded?:boolean;onPaymentReviewed?:()=>void}={}){
   const {account}=useAuth();
   const [params]=useSearchParams();
   const requestedRegistry=params.get('registry')??'';
   const isStaff=Boolean(account&&roleStaff.has(account.role));
   const isStudent=account?.role==='student';
   const isTutor=account?.role==='tutor';
-  const canManageBank=account?.role==='owner'||account?.role==='admin';
-  const canManageFinance=canManageBank;
+  const canManageFinance=account?.role==='owner'||account?.role==='admin';
   const [members,setMembers]=useState<Member[]>([]);
   const [subjects,setSubjects]=useState<Subject[]>([]);
   const [programmes,setProgrammes]=useState<Programme[]>([]);
@@ -55,7 +54,6 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false}:{b
   const [renewals,setRenewals]=useState<Renewal[]>([]);
   const [slots,setSlots]=useState<Slot[]>([]);
   const [bank,setBank]=useState<Bank|null>(null);
-  const [bankDraft,setBankDraft]=useState({bank_name:'',account_name:'',account_number:'',is_active:false});
   const [student,setStudent]=useState('');
   const [month,setMonth]=useState(new Date().toISOString().slice(0,7));
   const [amount,setAmount]=useState('');
@@ -73,7 +71,7 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false}:{b
   const [creditDates,setCreditDates]=useState<Record<string,string>>({});
   const [tutorFilter,setTutorFilter]=useState('');
   const [editingSlotId,setEditingSlotId]=useState<string|null>(null);
-  const [adminStep,setAdminStep]=useState<'bank'|'fee'|'verify'|'schedule'|'roster'>(()=>canManageFinance?'fee':'schedule');
+  const [adminStep,setAdminStep]=useState<'fee'|'verify'|'schedule'|'roster'>(()=>canManageFinance?'fee':'schedule');
   const [loading,setLoading]=useState(true);
   const [busy,setBusy]=useState<string|null>(null);
   const [error,setError]=useState<string|null>(null);
@@ -87,12 +85,12 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false}:{b
         (canManageFinance||isStudent)?supabase.from('private_student_fees').select('id,student_id,programme_id,student_name,billing_month,plan_label,amount_ngn,payment_status,created_at,period_starts_on,next_due_on').order('billing_month',{ascending:false}):Promise.resolve({data:[],error:null}),
         (canManageFinance||isStudent)?supabase.from('private_payment_receipts').select('id,fee_id,student_id,object_path,status,review_note,submitted_at,confirmed_credit_on').order('submitted_at',{ascending:false}):Promise.resolve({data:[],error:null}),
         supabase.from('private_class_slots').select('id,student_id,student_name,subject_id,subject_name,weekday,starts_at,ends_at,tutor_id,tutor_name,meeting_url,is_active').order('weekday').order('starts_at'),
-        (isStudent||canManageBank)?supabase.from('private_bank_details').select('id,bank_name,account_name,account_number,is_active').maybeSingle():Promise.resolve({data:null,error:null}),
+        isStudent?supabase.from('private_bank_details').select('id,bank_name,account_name,account_number,is_active').maybeSingle():Promise.resolve({data:null,error:null}),
         isStaff?supabase.from('authorised_users').select('id,auth_user_id,full_name,role,status').eq('status','active').in('role',['student','tutor']).order('full_name'):Promise.resolve({data:[],error:null}),
         isStaff?supabase.from('subjects').select('id,name,is_active').eq('is_active',true).order('name'):Promise.resolve({data:[],error:null}),
         (canManageFinance||isStudent)?supabase.from('dli_tuition_renewals').select('student_id,last_fee_id,last_credit_on,next_due_on,plan_label,monthly_amount_ngn,state').order('next_due_on'):Promise.resolve({data:[],error:null}),
         isStaff?supabase.from('programmes').select('id,name').eq('is_active',true).order('name'):Promise.resolve({data:[],error:null}),
-        canManageBank?supabase.from('dli_program_tutor_compensation').select('programme_id,student_monthly_ngn'):Promise.resolve({data:[] as ProgrammeStudentFee[],error:null}),
+        canManageFinance?supabase.from('dli_program_tutor_compensation').select('programme_id,student_monthly_ngn'):Promise.resolve({data:[] as ProgrammeStudentFee[],error:null}),
       ]);
       if([f,r,s,b,people,topics,contracts,programmeResult,programmeTermsResult].some(x=>x.error)){
         setError('Some private-class data could not be read. Check your connection and current permissions.');
@@ -102,7 +100,6 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false}:{b
         setRenewals((contracts.data??[]) as Renewal[]);
         setSlots((s.data??[]) as Slot[]);
         setBank((b.data??null) as Bank|null);
-        if(canManageBank&&b.data)setBankDraft({bank_name:b.data.bank_name,account_name:b.data.account_name,account_number:b.data.account_number,is_active:b.data.is_active});
         const directory=(people.data??[]) as Member[];
         setMembers(directory);
         const linkedStudent=directory.find(m=>m.id===requestedRegistry&&m.role==='student');
@@ -129,7 +126,7 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false}:{b
     }catch{
       setError('The private-class service could not be reached. Refresh after checking the connection.');
     }finally{setLoading(false);}
-  },[account?.id,isStaff,canManageFinance,canManageBank,isStudent,requestedRegistry,programmeId]);
+  },[account?.id,isStaff,canManageFinance,isStudent,requestedRegistry,programmeId]);
   useEffect(()=>{void refresh();},[refresh]);
 
   const students=members.filter(m=>m.role==='student');
@@ -153,23 +150,8 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false}:{b
     finally{setBusy(null);}
   }
 
-  function saveBank(event:FormEvent<HTMLFormElement>){
-    event.preventDefault();if(!supabase||!canManageBank)return;
-    void execute('bank',async()=>{
-      if(!/^\d{10}$/.test(bankDraft.account_number.trim())){
-        setError('Enter the 10-digit Nigerian bank account number.');return;
-      }
-      const values={bank_name:bankDraft.bank_name.trim(),account_name:bankDraft.account_name.trim(),
-        account_number:bankDraft.account_number.trim(),is_active:bankDraft.is_active};
-      const response=bank?await supabase!.from('private_bank_details').update(values).eq('id',true).select('id').maybeSingle():
-        await supabase!.from('private_bank_details').insert(values).select('id').maybeSingle();
-      if(response.error||!response.data){setError(feedback(response.error));return;}
-      setNotice('Bank-transfer instructions saved. Check the account details independently before enabling them.');await refresh();
-    });
-  }
-
   function assignFee(event:FormEvent<HTMLFormElement>){
-    event.preventDefault();if(!supabase||!canManageBank)return;
+    event.preventDefault();if(!supabase||!canManageFinance)return;
     void execute('fee',async()=>{
       if(!chosenStudent||!chosenProgramme||!/^[0-9a-f-]{36}$/i.test(chosenProgramme.id)||
          chosenProgramme.student_monthly_ngn===null||chosenProgramme.student_monthly_ngn===undefined||
@@ -186,7 +168,7 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false}:{b
   }
 
   function beginFeeEdit(fee:Fee){
-    if(!canManageBank||fee.payment_status!=='assigned')return;
+    if(!canManageFinance||fee.payment_status!=='assigned')return;
     setEditingFeeId(fee.id);
     setFeeEdit({programmeId:fee.programme_id??programmes[0]?.id??'',
       month:fee.billing_month.slice(0,7),amount:String(fee.amount_ngn)});
@@ -194,7 +176,7 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false}:{b
   }
 
   function saveFeeEdit(event:FormEvent<HTMLFormElement>,fee:Fee){
-    event.preventDefault();if(!supabase||!canManageBank||fee.payment_status!=='assigned')return;
+    event.preventDefault();if(!supabase||!canManageFinance||fee.payment_status!=='assigned')return;
     void execute('fee-edit-'+fee.id,async()=>{
       if(!programmes.some(p=>p.id===feeEdit.programmeId)||!/^\d{4}-\d{2}$/.test(feeEdit.month)||
          !/^\d+(?:\.\d{1,2})?$/.test(feeEdit.amount)||Number(feeEdit.amount)<=0||Number(feeEdit.amount)>100000000){
@@ -213,7 +195,7 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false}:{b
   }
 
   function deleteFee(fee:Fee){
-    if(!canManageBank||fee.payment_status!=='assigned')return;
+    if(!canManageFinance||fee.payment_status!=='assigned')return;
     void execute('fee-delete-'+fee.id,async()=>{
       const result=await permanentlyDeleteAdminRecord('private_student_fee',fee.id,fee.student_name+' · '+fee.plan_label);
       if(result.state==='deleted'){setNotice('Unpaid fee assignment permanently deleted.');await refresh();}
@@ -256,7 +238,7 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false}:{b
       const {data,error:e}=await supabase!.storage.from('dli-payment-proofs').download(r.object_path);
       if(e||!data){setError('Could not download the authorised receipt file.');return;}
       const url=URL.createObjectURL(data);
-      const link=document.createElement('a');link.href=url;link.download='dli-payment-proof-'+r.id+'.'+(r.object_path.split('.').pop()??'pdf');
+      const link=document.createElement('a');link.href=url;link.download='dli-payment-proof.'+(r.object_path.split('.').pop()??'pdf');
       document.body.appendChild(link);link.click();link.remove();
       window.setTimeout(()=>URL.revokeObjectURL(url),30000);
     });
@@ -279,6 +261,7 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false}:{b
           confirmed_credit_on:status==='verified'?confirmed:null})
         .eq('id',receipt.id).select('id,status').maybeSingle();
       if(e||!data){setError(feedback(e));return;}
+      onPaymentReviewed?.();
       setNotice(status==='verified'?'Actual bank credit confirmed. The next tuition due date is now calculated from that credit date.':'Receipt rejected; student may upload another.');
       await refresh();
     });
@@ -362,32 +345,12 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false}:{b
 
     {isStaff&&<nav className="private-step-nav" aria-label={billingOnly?'Payment administration steps':'Private class administration steps'}>
       {([
-        ['fee','1 · Assign fee'],['bank','2 · Bank details'],['verify','3 · Verify proof'],
-        ...(!billingOnly ? ([['schedule','4 · Assign subject'],['roster','5 · Tutor roster']] as const) : []),
-      ] as const).filter(([step])=>!['bank','fee','verify'].includes(step)||canManageFinance).map(([step,label])=><button type="button" key={step}
+        ['fee','Assign fee'],['verify','Verify payment evidence'],
+        ...(!billingOnly ? ([['schedule','Assign subject'],['roster','Tutor roster']] as const) : []),
+      ] as const).filter(([step])=>!['fee','verify'].includes(step)||canManageFinance).map(([step,label])=><button type="button" key={step}
         className={adminStep===step?'selected':''} aria-current={adminStep===step?'step':undefined}
         onClick={()=>setAdminStep(step)}>{label}</button>)}
     </nav>}
-    {canManageBank&&adminStep==='bank'&&<section className="panel">
-      <div className="panel-heading"><div><h2>Institutional account for transfers</h2>
-        <p className="user-caption">The account is hidden from Students until you activate it. Confirm ownership independently before activation.</p>
-      </div></div>
-      <form className="academic-form private-form" onSubmit={saveBank}>
-        <label htmlFor="l1-bank">Bank name</label><input id="l1-bank" required maxLength={120} minLength={2} value={bankDraft.bank_name}
-          onChange={e=>setBankDraft(v=>({...v,bank_name:e.target.value}))}/>
-        <label htmlFor="l1-account-name">Account holder name</label><input id="l1-account-name" required maxLength={140} minLength={3} value={bankDraft.account_name}
-          onChange={e=>setBankDraft(v=>({...v,account_name:e.target.value}))}/>
-        <label htmlFor="l1-account-number">Account number (10 digits)</label><input id="l1-account-number" required inputMode="numeric"
-          minLength={10} maxLength={10} pattern="[0-9]{10}" value={bankDraft.account_number}
-          onChange={e=>setBankDraft(v=>({...v,account_number:e.target.value}))}/>
-        <label className="private-checkbox"><input type="checkbox" checked={bankDraft.is_active}
-          onChange={e=>setBankDraft(v=>({...v,is_active:e.target.checked}))}/>
-          Show this verified bank account to students who have an assigned private fee
-        </label>
-        <button type="submit" disabled={!!busy||loading} className="academic-submit"><Banknote size={15}/> Save transfer account details</button>
-      </form>
-    </section>}
-
     {canManageFinance&&adminStep==='fee'&&<section className="panel">
       <div className="panel-heading"><div><h2>Student's individual billing record</h2>
         <p className="user-caption">Choose an active programme and enter the amount authorised for this Student. The approved billing cycle is monthly. Fees are assigned manually; no payment is collected automatically.</p>

@@ -17,8 +17,9 @@ for(const phrase of ['dli-dashboard-grid','Your workspace','Study resources',
  'Google Drive folder for each assigned subject','communications?tab=messages',
  'communications?tab=broadcasts',"canAccessPath(account.role,'/study',account.hasStudentAccess)"])
   assert.ok(dash.includes(phrase),'Q15 dashboard missing: '+phrase);
-assert.ok(shell.includes("{account&&<div className=\"redesign-topbar-center\"><AnnouncementTicker/></div>}"),
- 'Keep the platform updates ticker inside the compact authenticated header on every role view');
+assert.match(shell, /<div className="redesign-topbar-actions">[\s\S]*?<WorkspaceNotificationBell[\s\S]*?<ProfileAvatar/,
+ 'The authenticated header groups notifications and profile picture on the right');
+assert.doesNotMatch(shell, /redesign-topbar-center|redesign-profile-label/);
 for(const phrase of ['id="login-email" name="username"','id="login-password" name="password"',"new FormData(event.currentTarget)",'PasswordInput'])
   assert.ok(auth.includes(phrase),'Q15 login/autofill regression: '+phrase);
 for(const phrase of ["type={visible ? 'text' : 'password'}",'aria-pressed={visible}','type="button"'])

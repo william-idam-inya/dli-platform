@@ -23,8 +23,8 @@ assert.ok(notices.includes('onClick={()=>void enableBrowserAlerts()}'),
  'Request permission only on direct click');
 assert.ok(notices.includes('Not an offline Web Push subscription')&&
  notices.includes('never a background-service claim'),'Do not advertise offline delivery');
-assert.ok(settings.includes("account?.role==='assistant_admin')&&<p><Link to=\"/enrolment\""),'Assistant Admin finance route missing');
-assert.ok(settings.includes('Pause new applications')&&settings.includes('Manage bank details and review uploaded receipts'),
+assert.ok(settings.includes("account?.role==='admin')&&<p><Link to=\"/finance?tab=overview\""),'Admin bank management route missing');
+assert.ok(settings.includes('Pause new applications')&&settings.includes('Open student enrolments'),
  'Do not remove real paid-enrolment controls or payment-review navigation');
 assert.ok(payment.includes('dli_review_paid')&&payroll.includes('dli_tutor_acknowledge_payout'),'Protect manual payment confirmations');
 for(const phrase of ['Real Tutor and Student accounts','No bank details','Paid admissions remain closed','QA password recovery redirect','Backup restoration','External provider credentials']){

@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react';
-import {ChevronDown,LogOut,Menu,Moon,PanelLeftClose,PanelLeftOpen,Sun,X} from 'lucide-react';
+import {LogOut,Menu,Moon,PanelLeftClose,PanelLeftOpen,Sun,X} from 'lucide-react';
 import {Link,NavLink,useLocation} from 'react-router-dom';
 import {navigationItems} from '../data/navigation';
 import {useAuth} from '../auth/AuthProvider';
@@ -10,7 +10,6 @@ import ProfileAvatar from './ProfileAvatar';
 import {disableDliDevicePush} from '../lib/pushNotifications';
 import WorkspaceNotificationBell from './WorkspaceNotificationBell';
 import ClassReminderBanner from './ClassReminderBanner';
-import AnnouncementTicker from './AnnouncementTicker';
 import GlobalSearch from './GlobalSearch';
 import {ConfirmationDialogHost} from './ConfirmationDialogService';
 
@@ -90,7 +89,7 @@ export default function AppShell({children}:{children:ReactNode}){
  async function toggleTheme(){if(themeBusy)return;const next=!dark;setDark(next);setThemeBusy(true);setThemeWarning(null);const result=await updatePreferredTheme(next?'dark':'light');if(!result.ok)setThemeWarning(result.warning??'Theme changed on this device but could not be saved.');setThemeBusy(false);}
  const activeItem=navigationItems.find(item=>item.path===location.pathname)||navigationItems.find(item=>item.path!=='/'&&location.pathname.startsWith(item.path));
  const tabName=new URLSearchParams(location.search).get('tab');
- const tabLabels:Record<string,string>={students:'Students',staff:'Tutors & Staff',invites:'Invites',classes:'Classes & Subjects',setup:'Academic Setup',weekly:'Weekly Schedule',meet:'Google Meet',overview:'Overview',plans:'Student Plans',payroll:'Tutor Payroll',approvals:'Approvals',messages:'Messages',broadcasts:'Broadcasts',support:'Feedback & Support',reports:'Reports',changes:'Change History',attendance:'Attendance'};
+ const tabLabels:Record<string,string>={students:'Students',staff:'Tutors & Staff',invites:'Invites',classes:'Classes & Subjects',setup:'Academic Setup',weekly:'Weekly Schedule',meet:'Google Meet',overview:'Overview',plans:account?.role==='student'?'Student Plans':'Enrolments',payroll:'Tutor Payroll',messages:'Messages',broadcasts:'Broadcasts',support:'Feedback & Support',reports:'Reports',changes:'Change History',attendance:'Attendance'};
  const routeTitles:Record<string,string>={'/profile':'My Profile','/settings':'Settings','/study':'Study resources','/change-password':'Change password','/members/:userId':'Member profile'};
  const routeTitle=routeTitles[location.pathname]??(location.pathname.startsWith('/members/')?routeTitles['/members/:userId']:undefined);
  const pageTitle=(tabName?(tabLabels[tabName]??activeItem?.label):activeItem?.label)??routeTitle??'Not found';
@@ -117,13 +116,11 @@ export default function AppShell({children}:{children:ReactNode}){
      <button type="button" className="redesign-mobile-menu icon-button" aria-label="Open navigation" aria-expanded={mobileOpen} onClick={event=>openDrawer(event.currentTarget)}><Menu size={20}/></button>
      <h1 className="redesign-page-title">{pageTitle}</h1>
     </div>
-    {account&&<div className="redesign-topbar-center"><AnnouncementTicker/></div>}
     <div className="redesign-topbar-actions">
-     {workspaceAccess&&<WorkspaceNotificationBell/>}
+     {account&&<WorkspaceNotificationBell key={account.id+account.role}/>}
      <div ref={menuRef} className="redesign-account-menu">
       <button type="button" className="redesign-avatar-trigger" aria-label="Open profile menu" aria-expanded={menuOpen} aria-controls="redesign-account-dropdown" onClick={()=>setMenuOpen(value=>!value)}>
        {account?<ProfileAvatar key={account.id} name={account.full_name}/>:<span className="profile-placeholder">D</span>}
-       <span className="redesign-profile-label">{account?.full_name||'DLI member'}<small>{account?accountRoleLabel(account):'Account'}</small></span><ChevronDown size={15}/>
       </button>
       {menuOpen&&<div id="redesign-account-dropdown" className="redesign-account-dropdown" role="menu">
        <div className="redesign-account-summary"><strong>{account?.full_name||'DLI member'}</strong><span>{account?accountRoleLabel(account):'Account'}</span></div>

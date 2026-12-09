@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import {confirmAction} from '../components/ConfirmationDialogService';
 import {createPortal} from 'react-dom';
-import { Banknote, BookOpen, CheckCircle2, Copy, Download, Eye, RefreshCw, Upload, Wallet } from 'lucide-react';
+import { BookOpen, CheckCircle2, Copy, Download, Eye, RefreshCw, Upload, Wallet } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import { supabase } from '../lib/supabase';
@@ -11,45 +11,41 @@ import './PaidEnrollmentPage.css';
 
 type Subject={id:string;name:string};
 type CatalogueRow=EnrolmentCatalogueRow;
-type Request={id:string;student_id:string;plan_code:string;subject_ids:string[];amount_ngn:number|string;
+type Request={id:string;student_id:string;programme_id:string;programme_name:string;subject_ids:string[];amount_ngn:number|string;
  status:'awaiting_payment'|'submitted'|'approved'|'rejected';submitted_at:string;review_note:string};
 type Proof={id:string;request_id:string;student_id:string;object_path:string;submitted_at:string};
 type Bank={bank_name:string;account_name:string;account_number:string;is_active:boolean};
-const plans=[
- {id:'dli_online_comprehensive',name:'DLI-ONLINE Comprehensive JAMB / WAEC / NECO Tutorial'},
-];
+type ProgrammeEnrolment={programme_id:string;programme_name:string;enrolled_at:string};
 const statusText:Record<Request['status'],string>={
  awaiting_payment:'Awaiting bank transfer and evidence',
  submitted:'Receipt submitted · awaiting manual verification',
- approved:'Student access approved',
+ approved:'Programme approved',
  rejected:'Evidence rejected · contact DLI support',
 };
-const money=(v:number|string)=>new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(Number(v));
-const managerRoles=['owner','admin','assistant_admin'];
+const money=(v:number|string)=>new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:2}).format(Number(v));
+const managerRoles=['owner','admin'];
 
-export default function PaidEnrollmentPage(){
- const {account,refresh:refreshAccess}=useAuth();
+export default function PaidEnrollmentPage({registration=false,initialProgramme=null}:{registration?:boolean;initialProgramme?:string|null}={}){
+ const {account,authUserId,refresh:refreshAccess}=useAuth();
  const isManager=Boolean(account&&managerRoles.includes(account.role));
- const canManageBank=account?.role==='owner'||account?.role==='admin';
  const isStudent=account?.role==='student';
  const [subjects,setSubjects]=useState<Subject[]>([]);
  const [catalogue,setCatalogue]=useState<CatalogueRow[]>([]);
- const [programme,setProgramme]=useState('');
+ const [programme,setProgramme]=useState(initialProgramme??'');
  const [level,setLevel]=useState('');
  const [selected,setSelected]=useState<string[]>([]);
- const [plan,setPlan]=useState('dli_online_comprehensive');
  const [requests,setRequests]=useState<Request[]>([]);
+ const [enrolments,setEnrolments]=useState<ProgrammeEnrolment[]>([]);
  const [studentNames,setStudentNames]=useState<Record<string,string>>({});
  const [proofs,setProofs]=useState<Proof[]>([]);
  const [bank,setBank]=useState<Bank|null>(null);
  const [programmeFee,setProgrammeFee]=useState<number|null>(null);
  const [programmeFeeState,setProgrammeFeeState]=useState<'idle'|'loading'|'ready'|'unavailable'>('idle');
- const [bankDraft,setBankDraft]=useState({bank_name:'',account_name:'',account_number:'',is_active:false});
  const [preview,setPreview]=useState<{url:string;name:string;mime:string}|null>(null);
  const previewUrl=useRef<string|null>(null);
  const [applicationsOpen,setApplicationsOpen]=useState<boolean|null>(null);
  const [studentProfileReady,setStudentProfileReady]=useState<boolean|null>(null);
- const [file,setFile]=useState<File|null>(null);
+ const [files,setFiles]=useState<Record<string,File|null>>({});
  const [reviewNotes,setReviewNotes]=useState<Record<string,string>>({});
  const [bankRefs,setBankRefs]=useState<Record<string,string>>({});
  const [creditDates,setCreditDates]=useState<Record<string,string>>({});
@@ -59,21 +55,24 @@ export default function PaidEnrollmentPage(){
  const [notice,setNotice]=useState<string|null>(null);
 
  const load=useCallback(async()=>{
-  if(!supabase||!account){setLoading(false);return;}
+  if(!supabase||!account||(!isStudent&&!isManager)){setLoading(false);return;}
   setLoading(true);
   try{
-   const [s,r,p,b,control]=await Promise.all([
+   const [s,r,p,b,control,active]=await Promise.all([
     isStudent?supabase.rpc('dli_enrolment_catalogue'):
        Promise.resolve({data:[] as CatalogueRow[],error:null}),
     supabase.from('dli_enrollment_requests')
-      .select('id,student_id,plan_code,subject_ids,amount_ngn,status,submitted_at,review_note')
+      .select('id,student_id,programme_id,programme_name,subject_ids,amount_ngn,status,submitted_at,review_note')
       .order('submitted_at',{ascending:false}).limit(200),
     supabase.from('dli_enrollment_proofs').select('id,request_id,student_id,object_path,submitted_at').limit(200),
-    (isStudent||canManageBank)?supabase.from('private_bank_details').select('bank_name,account_name,account_number,is_active').maybeSingle():
+    isStudent?supabase.from('private_bank_details').select('bank_name,account_name,account_number,is_active').maybeSingle():
       Promise.resolve({data:null,error:null}),
     supabase.from('dli_operational_controls').select('is_enabled').eq('setting_key','paid_enrolment_open').maybeSingle(),
+    isStudent&&authUserId?supabase.from('dli_programme_enrolments')
+      .select('programme_id,programme_name,enrolled_at').eq('student_id',authUserId).order('enrolled_at',{ascending:false})
+      :Promise.resolve({data:[],error:null}),
    ]);
-   if([s,r,p,b,control].some(x=>x.error)||!control.data){
+   if([s,r,p,b,control,active].some(x=>x.error)||!control.data){
     setError('The enrolment data could not be verified. Refresh before continuing.');return;
    }
    const rows=(s.data??[]) as CatalogueRow[];
@@ -81,6 +80,7 @@ export default function PaidEnrollmentPage(){
    setSubjects([...new Map(rows.filter(item=>item.subject_id&&item.subject_name)
      .map(item=>[item.subject_id!,{id:item.subject_id!,name:item.subject_name!}])).values()]);
    setRequests(([...(r.data??[])] as Request[]).sort((a,b)=>Number(b.status==='submitted')-Number(a.status==='submitted') || b.submitted_at.localeCompare(a.submitted_at)));
+   setEnrolments((active.data??[]) as ProgrammeEnrolment[]);
    if(isManager){
      const studentIds=[...new Set((r.data??[]).map(item=>item.student_id))];
      if(studentIds.length){
@@ -93,13 +93,9 @@ export default function PaidEnrollmentPage(){
    }
    setProofs((p.data??[]) as Proof[]);
    setBank((b.data??null) as Bank|null);
-   if(canManageBank){
-     const value=(b.data??null) as Bank|null;
-     setBankDraft(value?{bank_name:value.bank_name,account_name:value.account_name,account_number:value.account_number,is_active:value.is_active}:
-       {bank_name:'',account_name:'',account_number:'',is_active:false});
-   }
    setApplicationsOpen(Boolean(control.data.is_enabled));
-   if(isStudent){
+   if(isStudent&&registration)setStudentProfileReady(true);
+   else if(isStudent){
      const auth=await supabase.auth.getUser();
      if(auth.error||!auth.data.user){setStudentProfileReady(null);}
      else{
@@ -112,9 +108,17 @@ export default function PaidEnrollmentPage(){
    setError(null);
   }catch(cause){console.error('Student plan data load failed',cause);setError('Student plan information could not be loaded right now. Please try again.');}
   finally{setLoading(false);}
- },[account?.id,isStudent,isManager,canManageBank]);
+ },[account?.id,authUserId,isStudent,isManager,registration]);
  useEffect(()=>()=>{if(previewUrl.current)URL.revokeObjectURL(previewUrl.current);},[]);
  useEffect(()=>{void load();},[load]);
+ useEffect(()=>{
+  if(!supabase||!isStudent||!authUserId)return;
+  const client=supabase;
+  const channel=client.channel('programme-enrolment-'+authUserId)
+   .on('postgres_changes',{event:'*',schema:'public',table:'dli_programme_enrolments',
+    filter:'student_id=eq.'+authUserId},()=>{void load();}).subscribe();
+  return ()=>{void client.removeChannel(channel);};
+ },[load,isStudent,authUserId]);
  useEffect(()=>{
   let active=true;
   setProgrammeFee(null);
@@ -135,31 +139,34 @@ export default function PaidEnrollmentPage(){
   })();
   return ()=>{active=false;};
  },[isStudent,programme]);
- const current=requests.find(r=>r.status==='awaiting_payment'||r.status==='submitted'||r.status==='approved'||r.status==='rejected');
  const pendingCount=requests.filter(r=>r.status==='submitted').length;
- const programmes=programmeChoices(catalogue);
+ const programmes=programmeChoices(catalogue).filter(p=>
+  !requests.some(request=>request.programme_id===p.id)&&!enrolments.some(enrolment=>enrolment.programme_id===p.id));
+ const selectedProgramme=programmes.find(p=>p.id===programme);
  const levels=levelChoices(catalogue,programme);
  const eligibleSubjects=subjectChoices(catalogue,programme,level);
  async function submit(event:FormEvent<HTMLFormElement>){
   event.preventDefault();
-  if(!supabase||busy||!isStudent||account?.hasStudentAccess===true||applicationsOpen!==true)return;
+  if(!supabase||busy||!isStudent||applicationsOpen!==true)return;
   if(programmeFeeState!=='ready'||programmeFee===null){setError('The selected programme does not have student fee terms yet. Contact DLI administration before applying.');return;}
   if(studentProfileReady!==true){setError('Complete your school, class and location in My profile before applying.');return;}
-  if(!programme||!level||!validSubjectSelection(catalogue,programme,level,selected)){
+  if(!selectedProgramme||!level||!validSubjectSelection(catalogue,programme,level,selected)){
     setError('Choose a valid programme, academic level and 1–6 matching subjects.');return;
   }
   setBusy(true);setError(null);setNotice(null);
   try{
    const res=await supabase.rpc('dli_apply_paid_v2',{
-     p_plan:plan,p_programme:programme,p_level:level,p_subjects:selected,
+     p_plan:'dli_online_comprehensive',p_programme:programme,p_level:level,p_subjects:selected,
    });
    if(res.error||!res.data){setError('Could not create the application. Check your existing request and refresh.');return;}
    setNotice('Application created. Follow the verified DLI transfer instructions and submit payment evidence.');
+   setProgramme('');setLevel('');setSelected([]);
    await load();
   }catch{setError('Application was not confirmed. Refresh before submitting again.');}
   finally{setBusy(false);}
  }
  async function upload(request:Request){
+  const file=files[request.id];
   if(!supabase||!isStudent||!file||busy)return;
   const mime=file.type;
   const ext:Record<string,string>={'application/pdf':'pdf','image/png':'png','image/jpeg':'jpg'};
@@ -183,7 +190,8 @@ export default function PaidEnrollmentPage(){
        :'Receipt confirmation failed. Any still-unattached file was cleaned up where permitted. Refresh your application before retrying.');
      return;
    }
-   setFile(null);setNotice('Evidence submitted. Only an authorised bank-credit review can approve your student access.');
+   setFiles(value=>({...value,[request.id]:null}));
+   setNotice('Receipt submitted. DLI will verify your transfer before approving the programme.');
    await load();
   }catch{setError('Receipt submission was interrupted. Refresh before trying again.');}
   finally{setBusy(false);}
@@ -217,60 +225,9 @@ export default function PaidEnrollmentPage(){
     p_bank_reference:decision==='approved'?reference:null,
    });
    if(res.error||res.data!==true){setError('Review was not confirmed. Verify the application status and bank receipt before retrying.');return;}
-   setNotice(decision==='approved'?'Student access approved. Class assignment may now proceed.':'Request rejected and recorded.');
+   setNotice(decision==='approved'?'Programme approved. The student can now access it in their account.':'Request rejected and recorded.');
    await load();
   }catch{setError('The review result could not be confirmed. Refresh before retrying.');}
-  finally{setBusy(false);}
- }
- async function saveBank(event:FormEvent<HTMLFormElement>){
-  event.preventDefault();
-  if(!supabase||!canManageBank||busy||loading)return;
-  const values={bank_name:bankDraft.bank_name.trim(),account_name:bankDraft.account_name.trim(),
-    account_number:bankDraft.account_number.trim(),is_active:bankDraft.is_active};
-  if(values.bank_name.length<2||values.bank_name.length>120||
-      values.account_name.length<3||values.account_name.length>140||
-      !/^[0-9]{10}$/.test(values.account_number)){
-    setError('Enter the bank name, account holder name and a valid 10-digit account number.');return;
-  }
-  if(applicationsOpen===true&&!values.is_active){
-    setError('Pause new student applications before hiding the active transfer account.');return;
-  }
-  if((values.is_active||bank?.is_active)&&
-    !await confirmAction('Confirm the bank and account holder independently. Changes affect the transfer instructions students see; verify any transfers already in progress against the account the student used. Save these details?'))return;
-  setBusy(true);setError(null);setNotice(null);
-  try{
-    const result=bank?await supabase.from('private_bank_details').update(values)
-      .eq('id',true).select('id').maybeSingle():
-      await supabase.from('private_bank_details').insert({id:true,...values}).select('id').maybeSingle();
-    if(result.error||!result.data){setError('Bank details could not be saved. Confirm your Founder/Admin access and refresh.');return;}
-    await load();
-    setNotice(values.is_active
-      ?'Verified bank instructions saved and activated. Open new student applications below when ready.'
-      :'Bank details saved as inactive. Students will not be instructed to transfer to this account.');
-  }catch{setError('The bank change was not confirmed. Refresh before trying again.');}
-  finally{setBusy(false);}
- }
- async function changeAdmissions(){
-  if(!supabase||!isManager||busy||loading||applicationsOpen===null)return;
-  const enable=!applicationsOpen;
-  if(enable&&!bank?.is_active){
-    setError('Add and activate a verified bank account before opening applications.');return;
-  }
-  if(!await confirmAction(enable
-    ?'Open new student applications using the verified bank details? No payment is automatically collected or approved.'
-    :'Pause new student applications? Existing applications and receipts will remain available for review.'))return;
-  setBusy(true);setError(null);setNotice(null);
-  try{
-    const result=await supabase.from('dli_operational_controls')
-      .update({is_enabled:enable}).eq('setting_key','paid_enrolment_open')
-      .select('is_enabled').maybeSingle();
-    if(result.error||!result.data||Boolean(result.data.is_enabled)!==enable){
-      setError('The server did not confirm this setting. Ensure an active verified bank account and refresh.');return;
-    }
-    await load();
-    setNotice(enable?'New student applications are open. Transfers still require manual verification.'
-      :'New student applications are paused. Existing payment reviews are still available.');
-  }catch{setError('The enrolment-window change was not confirmed.');}
   finally{setBusy(false);}
  }
  async function previewReceipt(proof:Proof){
@@ -298,29 +255,33 @@ export default function PaidEnrollmentPage(){
  }
 
  function toggle(id:string){setSelected(v=>v.includes(id)?v.filter(x=>x!==id):[...v,id]);}
+ if(!isStudent&&!isManager)return <section className="panel">
+  <h2>Programme enrolments</h2>
+  <p>Only DLI’s authorised finance administrators can review enrolment payments.</p>
+ </section>;
  return <div className="module-page paid-upgrade">
-  <div data-dli-tour="enrolment" className="module-page-hero">
+  {!registration&&<div data-dli-tour="enrolment" className="module-page-hero">
    <span className="module-page-icon"><Wallet size={25}/></span>
    <div className="module-page-copy">
-    <h1>{isManager?'Student plan approvals':'Student plans'}</h1>
-    
+    <h1>{isManager?'Programme enrolments':'Student plans'}</h1>
    </div>
-  </div>
+  </div>}
   
   {error&&<p className="auth-feedback error" role="alert">{error}</p>}
   {notice&&<p className="auth-feedback success" role="status">{notice}</p>}
   <button type="button" className="user-outline-button" disabled={loading||busy}
    onClick={()=>{void load();void refreshAccess();}}><RefreshCw size={16}/> Refresh status</button>
 
-  {isStudent&&account?.hasStudentAccess===true&&<section className="panel">
-   <h2><CheckCircle2 size={19}/> Student access is active</h2>
-   <p>Your approved account can access assigned subjects and their schedules. Your Admin or Assistant Admin will assign the tutors and Google Meet links.</p>
+  {isStudent&&enrolments.length>0&&<section className="panel">
+   <h2><CheckCircle2 size={19}/> My programmes</h2>
+   <ul>{enrolments.map(enrolment=><li key={enrolment.programme_id}>{enrolment.programme_name}</li>)}</ul>
    <Link className="user-outline-button" to="/classes">Open my classes</Link>
+   <a className="user-outline-button" href="#add-programme-enrolment">Enroll in another program</a>
   </section>}
 
-  {isStudent&&account?.hasStudentAccess!==true&&!current&&<section className="panel">
-   <div className="panel-heading"><div><h2>Apply for a learning plan</h2>
-    <p className="user-caption">One monthly plan covers the DLI-ONLINE JAMB, WAEC and NECO tutorial programme. Choose your programme, level and subjects; DLI administration will assign your approved classes.</p>
+  {isStudent&&<section className="panel" id="add-programme-enrolment">
+   <div className="panel-heading"><div><h2>{account?.hasStudentAccess?'Enroll in another program':'Apply for a programme'}</h2>
+    <p className="user-caption">Choose your programme, level and subjects. DLI verifies your payment before activating that programme.</p>
    </div></div>
    <form className="upgrade-form" onSubmit={e=>void submit(e)}>
     {studentProfileReady!==true&&<p className="auth-feedback error" role="status">
@@ -331,13 +292,16 @@ export default function PaidEnrollmentPage(){
        ?'New student applications are temporarily paused by DLI administration. Current requests are unaffected.'
        :'Application status cannot be verified. Refresh before submitting.'}
     </p>}
-    <label htmlFor="upgrade-plan">Plan</label>
-    <select id="upgrade-plan" value={plan} onChange={e=>setPlan(e.target.value)}>
-      {plans.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
+    <label htmlFor="upgrade-programme">Programme</label>
+    <select id="upgrade-programme" required value={selectedProgramme?.id??''} onChange={e=>{
+      setProgramme(e.target.value);setLevel('');setSelected([]);
+    }}>
+      <option value="">Select a programme</option>
+      {programmes.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
     </select>
-    <strong>Monthly learner fee: {programmeFeeState==='ready'&&programmeFee!==null?money(programmeFee):programmeFeeState==='loading'?'Checking selected programme…':'Shown after you select a programme'}</strong>
-    {programme&&programmeFeeState==='unavailable'&&<p className="auth-feedback error" role="status">This programme has no student financial terms yet. Contact DLI administration before applying.</p>}
-    <div className="upgrade-programme-details">
+    <strong>Monthly learner fee: {selectedProgramme&&programmeFeeState==='ready'&&programmeFee!==null?money(programmeFee):selectedProgramme&&programmeFeeState==='loading'?'Checking selected programme…':'Shown after you select a programme'}</strong>
+    {selectedProgramme&&programmeFeeState==='unavailable'&&<p className="auth-feedback error" role="status">The fee for this programme is unavailable. Contact DLI before applying.</p>}
+    {selectedProgramme?.code==='dli-online'&&<div className="upgrade-programme-details">
      <h3>Programme timetable</h3>
      <ul>
       <li><strong>Schedule Window:</strong> Classes begin 1 December 2026. The schedule is Tuesday, Wednesday and Friday, 7–10 PM WAT. Friday includes a one-hour assessment.</li>
@@ -345,16 +309,9 @@ export default function PaidEnrollmentPage(){
       <li><strong>Daily Structure:</strong> One past-question video and a five-question quiz, with subject rotation. Tutor selection includes theory and practical LIVEBOARD assessment. Lessons, quizzes and assignment instructions are provided through each class's authorised Google Drive folder.</li>
       <li><strong>Review Policy:</strong> The two-hour subject allocation is a proposed, configurable timetable and remains subject to DLI administration review.</li>
      </ul>
-    </div>
-    <label htmlFor="upgrade-programme">Programme</label>
-    <select id="upgrade-programme" required value={programme} onChange={e=>{
-      setProgramme(e.target.value);setLevel('');setSelected([]);
-    }}>
-      <option value="">Select a programme</option>
-      {programmes.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
-    </select>
+    </div>}
     <label htmlFor="upgrade-academic-level">Academic level</label>
-    <select id="upgrade-academic-level" required value={level} disabled={!programme}
+    <select id="upgrade-academic-level" required value={level} disabled={!selectedProgramme}
       onChange={e=>{setLevel(e.target.value);setSelected([]);}}>
       <option value="">Select an academic level</option>
       {levels.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}
@@ -363,71 +320,46 @@ export default function PaidEnrollmentPage(){
     <div className="upgrade-subjects">{eligibleSubjects.map(s=><label key={s.id}>
        <input type="checkbox" checked={selected.includes(s.id)} onChange={()=>toggle(s.id)}/>{s.name}
     </label>)}</div>
-    {!catalogue.length&&!loading&&<p className="academic-empty" role="status">No programme is open for applications yet. DLI administration must configure its active academic courses and current financial terms.</p>}
+    {!programmes.length&&!loading&&<p className="academic-empty" role="status">There are no additional programmes available for you to apply for right now.</p>}
     {Boolean(programme&&level&&!eligibleSubjects.length)&&<p className="academic-empty">No active subjects are configured for this academic level.</p>}
-    <button className="academic-submit" type="submit" disabled={busy||loading||studentProfileReady!==true||applicationsOpen!==true||programmeFeeState!=='ready'||programmeFee===null||!programme||!level||!selected.length}>
+    <button className="academic-submit" type="submit" disabled={busy||loading||studentProfileReady!==true||applicationsOpen!==true||programmeFeeState!=='ready'||programmeFee===null||!selectedProgramme||!level||!selected.length}>
       <BookOpen size={16}/> Submit enrolment application
     </button>
    </form>
   </section>}
 
-  {isStudent&&current&&<section className="panel">
+  {isStudent&&requests.map(current=><section className="panel" key={current.id}>
    <div className="panel-heading"><div>
-    <h2>{plans.find(p=>p.id===current.plan_code)?.name??'DLI-ONLINE Comprehensive JAMB / WAEC / NECO Tutorial'}</h2>
+    <h2>{current.programme_name}</h2>
     <p className="user-caption">{statusText[current.status]}</p>
    </div></div>
    <p className="upgrade-amount">{money(current.amount_ngn)} / month</p>
    <p>Subjects: {current.subject_ids.map(id=>subjects.find(s=>s.id===id)?.name??'Selected subject').join(' · ')}</p>
    {current.review_note&&<p>Admin note: {current.review_note}</p>}
-   {(current.status==='awaiting_payment'||current.status==='rejected')&&<div className="upgrade-bank" id="dli-transfer-instructions">
+   {(current.status==='awaiting_payment'||current.status==='rejected')&&<div className="upgrade-bank">
     {bank?.is_active?<><h3>{current.status==='rejected'?'Resubmit payment evidence':'Verified DLI transfer instructions'}</h3>
       {current.status==='rejected'&&<p>Your previous proof was rejected. Check the Admin note, then upload a corrected receipt for this same application.</p>}
       <p>Bank: <strong>{bank.bank_name}</strong></p><p>Name: <strong>{bank.account_name}</strong></p>
       <p>Account number: <strong>{bank.account_number}</strong> <button type="button" className="user-outline-button" onClick={()=>void copyAccount()}><Copy size={14}/> Copy</button></p>
-      <label htmlFor="upgrade-proof">Upload payment evidence · PDF, JPEG or PNG (max 5 MB)</label>
-      <input id="upgrade-proof" type="file" accept=".pdf,.jpg,.jpeg,.png"
-       onChange={e=>setFile(e.target.files?.[0]??null)}/>
-      <button className="academic-submit" type="button" disabled={busy||!file}
+      <label htmlFor={'upgrade-proof-'+current.id}>Upload payment evidence · PDF, JPEG or PNG (max 5 MB)</label>
+      <input id={'upgrade-proof-'+current.id} type="file" accept=".pdf,.jpg,.jpeg,.png"
+       onChange={e=>setFiles(value=>({...value,[current.id]:e.target.files?.[0]??null}))}/>
+      <button className="academic-submit" type="button" disabled={busy||!files[current.id]}
        onClick={()=>void upload(current)}><Upload size={16}/> Submit receipt for review</button>
       </>:<p className="academic-empty">DLI has not activated its verified institutional bank details. Do not make a transfer yet.</p>}
    </div>}
-  </section>}
+  </section>)}
 
-  {canManageBank&&<section className="panel" id="enrolment-bank-settings">
-   <div className="panel-heading"><div>
-    <h2>Institutional bank details</h2>
-    <p className="user-caption">Owner and Admin may add or change the verified recipient account shown to applicants. Do not publish a personal or unconfirmed account.</p>
-   </div></div>
-   <form className="upgrade-bank-form" onSubmit={e=>void saveBank(e)}>
-    <label>Bank name<input required minLength={2} maxLength={120} value={bankDraft.bank_name}
-      onChange={e=>setBankDraft(v=>({...v,bank_name:e.target.value}))}/></label>
-    <label>Account holder name<input required minLength={3} maxLength={140} value={bankDraft.account_name}
-      onChange={e=>setBankDraft(v=>({...v,account_name:e.target.value}))}/></label>
-    <label>Account number (10 digits)<input required inputMode="numeric" pattern="[0-9]{10}"
-      minLength={10} maxLength={10} value={bankDraft.account_number}
-      onChange={e=>setBankDraft(v=>({...v,account_number:e.target.value.replace(/[^0-9]/g,'').slice(0,10)}))}/></label>
-    <label className="upgrade-bank-checkbox"><input type="checkbox" checked={bankDraft.is_active}
-      onChange={e=>setBankDraft(v=>({...v,is_active:e.target.checked}))}/>
-      Publish this independently verified account to eligible applicants</label>
-    <button className="academic-submit" type="submit" disabled={busy||loading}>
-     <Banknote size={17}/> {bank?'Save bank account changes':'Add transfer bank account'}</button>
-   </form>
-   <div className="upgrade-admissions-status">
-    <p><strong>New student applications: {applicationsOpen===null?'Cannot verify':applicationsOpen?'Open':'Paused'}</strong></p>
-    <p>Applicants can only apply while this switch is open and a valid bank account is active. A submitted receipt never activates student access automatically.</p>
-    <button type="button" className="user-outline-button" disabled={busy||loading||applicationsOpen===null||(!bank?.is_active&&!applicationsOpen)}
-      onClick={()=>void changeAdmissions()}>{applicationsOpen?'Pause new student applications':'Open new student applications'}</button>
-   </div>
-  </section>}
 
   {isManager&&<section className="panel">
    <div className="panel-heading"><div>
-    <h2>Incoming paid-enrolment applications</h2>
-    <p className="user-caption">{pendingCount} receipt{pendingCount===1?'':'s'} awaiting your review. View evidence, independently confirm the credit in the bank account and then approve or reject. Tutor assignment is separate.</p>
+    <h2>Pending Enrolments</h2>
+    <p className="user-caption">{pendingCount} receipt{pendingCount===1?'':'s'} awaiting your review. Confirm the bank credit before approving a programme.</p>
+    <Link className="user-outline-button" to="/people?tab=students#manual-student-onboarding">Add Student Manually</Link>
    </div></div>
    {!requests.length&&!loading&&<p className="academic-empty">No paid-enrolment applications have been received.</p>}
    <div className="upgrade-requests">{requests.map(req=><article key={req.id}>
-     <div><strong>{plans.find(p=>p.id===req.plan_code)?.name??'DLI learning plan'} · {money(req.amount_ngn)}</strong>
+     <div><strong>{req.programme_name} · {money(req.amount_ngn)}</strong>
      <small>Status: {statusText[req.status]}</small>
      <small>Student: <strong>{studentNames[req.student_id]||'Name unavailable'}</strong></small>
      <Link className="user-outline-button" to={'/members/'+encodeURIComponent(req.student_id)}>
@@ -446,7 +378,7 @@ export default function PaidEnrollmentPage(){
        value={creditDates[req.id]??''} onChange={e=>setCreditDates(v=>({...v,[req.id]:e.target.value}))}/></label>
      <label>Bank transfer reference<input maxLength={120} value={bankRefs[req.id]??''}
        onChange={e=>setBankRefs(v=>({...v,[req.id]:e.target.value}))}/></label>
-     <div><button type="button" disabled={busy} onClick={()=>void decide(req,'approved')}>Verify and upgrade to Paid</button>
+     <div><button type="button" disabled={busy} onClick={()=>void decide(req,'approved')}>Approve enrolment</button>
       <button type="button" disabled={busy} onClick={()=>void decide(req,'rejected')}>Reject evidence</button></div>
     </div>}
    </article>)}</div>

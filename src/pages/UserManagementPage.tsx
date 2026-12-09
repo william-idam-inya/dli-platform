@@ -4,6 +4,7 @@ import {
   ShieldAlert, ShieldCheck, Users, Save, RotateCcw, Trash2, MessageSquareText,
 } from 'lucide-react';
 import InviteUserPage from '../auth/InviteUserPage';
+import ManualStudentEnrolment from './ManualStudentEnrolment';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import { displayRoleLabel, isDliRole, roleLabels, type DliRole } from '../auth/permissions';
@@ -289,6 +290,10 @@ export default function UserManagementPage({studentsOnly=false}:{studentsOnly?:b
         {!studentsOnly&&<a href="#invite-member"><CheckCircle2 size={17} aria-hidden="true"/> Invite a member</a>}
       </div>
 
+      {studentsOnly&&account&&['owner','admin'].includes(account.role)&&<ManualStudentEnrolment
+        students={users.filter(user=>user.role==='student'&&!user.archived_at&&
+          user.has_auth_identity&&(user.status==='active'||user.status==='pending'))}
+        onAssigned={()=>{void loadUsers(true);void loadAudit();}}/>}
 
       {error && <p className="auth-feedback error" role="alert">{error}</p>}
       {notice && <div className="user-action-toast" role="status" aria-live="polite">

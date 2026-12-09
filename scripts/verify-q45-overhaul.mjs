@@ -10,19 +10,19 @@ const css=read('src/editorial-platform.css');
 const overview=read('src/pages/DashboardPage.tsx');
 const workspace=read('src/components/WorkspacePage.tsx');
 const inbox=read('src/pages/DirectMessagesPage.tsx');
-for(const token of ['<WorkspaceNotificationBell/>','function Sidebar','<Sidebar collapsed=',
+for(const token of ['<WorkspaceNotificationBell ','function Sidebar','<Sidebar collapsed=',
  'redesign-account-dropdown','desktop-sidebar','redesign-mobile-menu',
- 'redesign-page-title','<AnnouncementTicker/>','<ClassReminderBanner/>'])
+ 'redesign-page-title','<ClassReminderBanner/>'])
  assert.ok(shell.includes(token),'Unified app shell missing '+token);
 assert.ok(shell.includes('<GlobalSearch/>')&&
- !shell.slice(shell.indexOf('<header className="redesign-topbar">'),shell.indexOf('<AnnouncementTicker/>')).includes('GlobalSearch')&&
+ !shell.slice(shell.indexOf('<header className="redesign-topbar">'),shell.indexOf('</header>')).includes('GlobalSearch')&&
  !shell.includes('DliMessageBadge'),
  'The compact title header must not grow duplicate search or message shortcuts');
 assert.ok(!shell.includes('QuickMenu')&&!shell.includes('FloatingMessenger')&&
  !shell.includes('DliAnnouncementTicker')&&!shell.includes('dli-primary-tabs'),
  'Legacy navigation and app surfaces must not return');
 assert.ok(nav.includes("path:'/activity'")&&nav.includes("path:'/timetable'"),'Canonical workspaces missing');
-for(const view of ['students','staff','invites','classes','setup','weekly','meet','overview','plans','payroll','approvals','messages','broadcasts','support','reports','changes'])
+for(const view of ['students','staff','invites','classes','setup','weekly','meet','overview','plans','payroll','messages','broadcasts','support','reports','changes'])
  assert.ok(app.includes("id:'"+view+"'"),'Missing role-filtered workspace view '+view);
 for(const token of ['canAccessPath(account.role,view.sourcePath,account.hasStudentAccess)',
  'selected.to','replace'])assert.ok(workspace.includes(token),'Tab permissions/legacy selection missing '+token);
