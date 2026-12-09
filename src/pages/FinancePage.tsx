@@ -83,7 +83,7 @@ export default function FinancePage() {
       <Link to="/academics?tab=setup" className="user-outline-button">Open Academic Setup</Link>
     </section>
     <section className="finance-tuition" aria-labelledby="assigned-tuition-title">
-      <h2 id="assigned-tuition-title">Assigned tuition</h2>
+      <h2 id="assigned-tuition-title">Programme tuition</h2>
       <PrivateClassesPage billingOnly embedded onPaymentReviewed={() => setRevision(current => current + 1)} />
     </section>
   </div>;

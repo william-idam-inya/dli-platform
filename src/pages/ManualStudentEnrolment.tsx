@@ -1,11 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { UserPlus } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import InviteUserPage from '../auth/InviteUserPage';
 import { confirmAction } from '../components/ConfirmationDialogService';
 import { supabase } from '../lib/supabase';
 
 type Student = { id: string; full_name: string; email: string };
-type Programme = { id: string; name: string };
+type Programme = { id: string; name: string; fee: number | string };
+const tuition = new Intl.NumberFormat('en-NG', { style:'currency', currency:'NGN' });
 
 export default function ManualStudentEnrolment({ students, onAssigned }: {
   students: Student[]; onAssigned: () => void;
@@ -27,11 +29,18 @@ export default function ManualStudentEnrolment({ students, onAssigned }: {
     setLoading(true);
     void (async () => {
       try {
-        const result = await client.from('programmes').select('id,name').eq('is_active',true)
-          .neq('code','dli-scholars-club').order('name');
+        const [catalogue, terms] = await Promise.all([
+          client.from('programmes').select('id,name').eq('is_active',true)
+            .neq('code','dli-scholars-club').order('name'),
+          client.from('dli_program_tutor_compensation').select('programme_id,student_monthly_ngn'),
+        ]);
         if (!active) return;
-        if (result.error) throw result.error;
-        setProgrammes(result.data ?? []);
+        if (catalogue.error || terms.error) throw catalogue.error ?? terms.error;
+        const fees = new Map((terms.data ?? []).map(row => [row.programme_id, row.student_monthly_ngn]));
+        setProgrammes((catalogue.data ?? []).flatMap(programme => {
+          const fee = fees.get(programme.id);
+          return Number(fee) > 0 ? [{...programme, fee}] : [];
+        }));
       } catch (cause) {
         console.error('Manual enrolment programme list failed', cause);
         if (active) setError('Programmes could not be loaded. Close this section and try again.');
@@ -73,11 +82,11 @@ export default function ManualStudentEnrolment({ students, onAssigned }: {
         p_registry: student.id, p_programme: programme.id,
       });
       if (result.error || result.data !== true) throw result.error ?? new Error('Enrolment was not confirmed');
-      setNotice(`${student.full_name} is enrolled in ${programme.name}.`);
+      setNotice(`${student.full_name} is enrolled in ${programme.name}. The programme tuition is in Finance Overview.`);
       onAssigned();
     } catch (cause) {
       console.error('Manual programme enrolment failed', cause);
-      setError('Could not enrol the student. Check their account and review any existing transfer application for this programme.');
+      setError('Could not enrol the student. Check the programme’s financial terms, the student account and any existing transfer application.');
     } finally {
       setSaving(false);
     }
@@ -108,8 +117,9 @@ export default function ManualStudentEnrolment({ students, onAssigned }: {
         <select id="manual-enrolment-programme" required value={programmeId}
           onChange={event => setProgrammeId(event.target.value)}>
           <option value="">{loading ? 'Loading programmes…' : 'Select a programme'}</option>
-          {programmes.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+          {programmes.map(p => <option key={p.id} value={p.id}>{p.name} · {tuition.format(Number(p.fee))} per month</option>)}
         </select>
+        {!loading && programmes.length===0 && <p>Set the student tuition for a programme in <Link to="/academics?tab=setup">Academic Setup</Link> before enrolling the student.</p>}
         <button type="submit" className="academic-submit" disabled={saving || loading || !studentId || !programmeId}>
           {saving ? 'Recording enrolment…' : 'Confirm offline enrolment'}
         </button>
