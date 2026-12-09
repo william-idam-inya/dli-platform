@@ -225,7 +225,7 @@ export default function PaidEnrollmentPage({registration=false,initialProgramme=
     p_bank_reference:decision==='approved'?reference:null,
    });
    if(res.error||res.data!==true){setError('Review was not confirmed. Verify the application status and bank receipt before retrying.');return;}
-   setNotice(decision==='approved'?'Programme approved. The student can now access it in their account.':'Request rejected and recorded.');
+   setNotice(decision==='approved'?'Programme approved. Verified tuition is recorded, and the student can now access the programme.':'Request rejected and recorded.');
    await load();
   }catch{setError('The review result could not be confirmed. Refresh before retrying.');}
   finally{setBusy(false);}

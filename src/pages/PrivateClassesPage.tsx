@@ -10,11 +10,10 @@ import './PrivateClassesPage.css';
 
 type Member = {id:string;auth_user_id:string;full_name:string;role:'student'|'tutor';status:'active'};
 type Subject = {id:string;name:string;is_active:boolean};
-type Programme = {id:string;name:string;student_monthly_ngn?:number|string|null};
-type ProgrammeStudentFee = {programme_id:string;student_monthly_ngn:number|string};
-type Fee = {id:string;student_id:string;programme_id:string|null;student_name:string;billing_month:string;plan_label:string;amount_ngn:string|number;payment_status:'assigned'|'submitted'|'verified'|'rejected';created_at:string;period_starts_on:string|null;next_due_on:string|null};
+type Programme = {id:string;name:string};
+type Fee = {id:string;student_id:string;programme_id:string|null;enrolment_tuition:boolean;enrolment_request_id:string|null;student_name:string;billing_month:string;plan_label:string;amount_ngn:string|number;payment_status:'assigned'|'submitted'|'verified'|'rejected';created_at:string;period_starts_on:string|null;next_due_on:string|null};
 type Receipt = {id:string;fee_id:string;student_id:string;object_path:string;status:'submitted'|'verified'|'rejected';review_note:string;submitted_at:string;confirmed_credit_on:string|null};
-type Renewal = {student_id:string;last_fee_id:string;last_credit_on:string;next_due_on:string;plan_label:string;monthly_amount_ngn:string|number;state:'active'|'paused'|'completed'};
+type Renewal = {student_id:string;programme_id:string|null;last_fee_id:string;last_credit_on:string;next_due_on:string;plan_label:string;monthly_amount_ngn:string|number;state:'active'|'paused'|'completed'};
 type Slot = {id:string;student_id:string;student_name:string;subject_id:string;subject_name:string;weekday:number;starts_at:string;ends_at:string;tutor_id:string;tutor_name:string;meeting_url:string;is_active:boolean};
 type Bank = {id:boolean;bank_name:string;account_name:string;account_number:string;is_active:boolean};
 const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -55,9 +54,6 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false,onP
   const [slots,setSlots]=useState<Slot[]>([]);
   const [bank,setBank]=useState<Bank|null>(null);
   const [student,setStudent]=useState('');
-  const [month,setMonth]=useState(new Date().toISOString().slice(0,7));
-  const [amount,setAmount]=useState('');
-  const [programmeId,setProgrammeId]=useState('');
   const [editingFeeId,setEditingFeeId]=useState<string|null>(null);
   const [feeEdit,setFeeEdit]=useState({programmeId:'',month:'',amount:''});
   const [subject,setSubject]=useState('');
@@ -71,7 +67,7 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false,onP
   const [creditDates,setCreditDates]=useState<Record<string,string>>({});
   const [tutorFilter,setTutorFilter]=useState('');
   const [editingSlotId,setEditingSlotId]=useState<string|null>(null);
-  const [adminStep,setAdminStep]=useState<'fee'|'verify'|'schedule'|'roster'>(()=>canManageFinance?'fee':'schedule');
+  const [adminStep,setAdminStep]=useState<'verify'|'schedule'|'roster'>(()=>canManageFinance?'verify':'schedule');
   const [loading,setLoading]=useState(true);
   const [busy,setBusy]=useState<string|null>(null);
   const [error,setError]=useState<string|null>(null);
@@ -81,18 +77,17 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false,onP
     if(!supabase||!account){setLoading(false);setError('You need a verified DLI session.');return;}
     setLoading(true);
     try {
-      const [f,r,s,b,people,topics,contracts,programmeResult,programmeTermsResult]=await Promise.all([
-        (canManageFinance||isStudent)?supabase.from('private_student_fees').select('id,student_id,programme_id,student_name,billing_month,plan_label,amount_ngn,payment_status,created_at,period_starts_on,next_due_on').order('billing_month',{ascending:false}):Promise.resolve({data:[],error:null}),
+      const [f,r,s,b,people,topics,contracts,programmeResult]=await Promise.all([
+        (canManageFinance||isStudent)?supabase.from('private_student_fees').select('id,student_id,programme_id,enrolment_tuition,enrolment_request_id,student_name,billing_month,plan_label,amount_ngn,payment_status,created_at,period_starts_on,next_due_on').order('billing_month',{ascending:false}):Promise.resolve({data:[],error:null}),
         (canManageFinance||isStudent)?supabase.from('private_payment_receipts').select('id,fee_id,student_id,object_path,status,review_note,submitted_at,confirmed_credit_on').order('submitted_at',{ascending:false}):Promise.resolve({data:[],error:null}),
         supabase.from('private_class_slots').select('id,student_id,student_name,subject_id,subject_name,weekday,starts_at,ends_at,tutor_id,tutor_name,meeting_url,is_active').order('weekday').order('starts_at'),
         isStudent?supabase.from('private_bank_details').select('id,bank_name,account_name,account_number,is_active').maybeSingle():Promise.resolve({data:null,error:null}),
         isStaff?supabase.from('authorised_users').select('id,auth_user_id,full_name,role,status').eq('status','active').in('role',['student','tutor']).order('full_name'):Promise.resolve({data:[],error:null}),
         isStaff?supabase.from('subjects').select('id,name,is_active').eq('is_active',true).order('name'):Promise.resolve({data:[],error:null}),
-        (canManageFinance||isStudent)?supabase.from('dli_tuition_renewals').select('student_id,last_fee_id,last_credit_on,next_due_on,plan_label,monthly_amount_ngn,state').order('next_due_on'):Promise.resolve({data:[],error:null}),
+        (canManageFinance||isStudent)?supabase.from('dli_tuition_renewals').select('student_id,programme_id,last_fee_id,last_credit_on,next_due_on,plan_label,monthly_amount_ngn,state').order('next_due_on'):Promise.resolve({data:[],error:null}),
         isStaff?supabase.from('programmes').select('id,name').eq('is_active',true).order('name'):Promise.resolve({data:[],error:null}),
-        canManageFinance?supabase.from('dli_program_tutor_compensation').select('programme_id,student_monthly_ngn'):Promise.resolve({data:[] as ProgrammeStudentFee[],error:null}),
       ]);
-      if([f,r,s,b,people,topics,contracts,programmeResult,programmeTermsResult].some(x=>x.error)){
+      if([f,r,s,b,people,topics,contracts,programmeResult].some(x=>x.error)){
         setError('Some private-class data could not be read. Check your connection and current permissions.');
       }else{
         setFees((f.data??[]) as Fee[]);
@@ -105,28 +100,13 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false,onP
         const linkedStudent=directory.find(m=>m.id===requestedRegistry&&m.role==='student');
         if(linkedStudent)setStudent(previous=>previous||linkedStudent.auth_user_id);
         setSubjects((topics.data??[]) as Subject[]);
-        const activeProgrammes=(programmeResult.data??[]) as Programme[];
-        const feeByProgramme=Object.fromEntries(((programmeTermsResult.data??[]) as ProgrammeStudentFee[])
-          .map(term=>[term.programme_id,term.student_monthly_ngn]));
-        const programmesWithFees=activeProgrammes.map(item=>({
-          ...item,student_monthly_ngn:feeByProgramme[item.id]??null,
-        }));
-        setProgrammes(programmesWithFees);
-        const nextProgrammeId=programmesWithFees.some(item=>item.id===programmeId)
-          ?programmeId:(programmesWithFees[0]?.id??'');
-        const nextProgrammeFee=programmesWithFees.find(item=>item.id===nextProgrammeId)?.student_monthly_ngn;
-        if(nextProgrammeId!==programmeId){
-          setProgrammeId(nextProgrammeId);
-          setAmount(String(nextProgrammeFee??''));
-        }else{
-          setAmount(previous=>previous||String(nextProgrammeFee??''));
-        }
+        setProgrammes((programmeResult.data??[]) as Programme[]);
         setError(null);
       }
     }catch{
       setError('The private-class service could not be reached. Refresh after checking the connection.');
     }finally{setLoading(false);}
-  },[account?.id,isStaff,canManageFinance,isStudent,requestedRegistry,programmeId]);
+  },[account?.id,isStaff,canManageFinance,isStudent,requestedRegistry]);
   useEffect(()=>{void refresh();},[refresh]);
 
   const students=members.filter(m=>m.role==='student');
@@ -134,13 +114,12 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false,onP
   const chosenStudent=students.some(m=>m.auth_user_id===student)?student:(students[0]?.auth_user_id??'');
   const chosenTutor=tutors.some(m=>m.auth_user_id===tutor)?tutor:(tutors[0]?.auth_user_id??'');
   const chosenSubject=subjects.some(s=>s.id===subject)?subject:(subjects[0]?.id??'');
-  const chosenProgramme=programmes.find(p=>p.id===programmeId);
   const selectedFees=fees.filter(f=>!isStaff||f.student_id===chosenStudent);
   const verifiedStudents=new Set(fees.filter(f=>f.payment_status==='verified').map(f=>f.student_id));
-  const selectedRenewal=renewals.find(r=>r.student_id===chosenStudent);
   const visibleSlots=useMemo(()=>slots.filter(s=>!isStaff ? s.is_active : (tutorFilter
     ? s.tutor_id===tutorFilter
     : (!chosenStudent || s.student_id===chosenStudent))),[slots,isStaff,chosenStudent,tutorFilter]);
+  const hasPayableFee=selectedFees.some(fee=>fee.payment_status==='assigned'||fee.payment_status==='rejected');
   const pending=receipts.filter(r=>r.status==='submitted');
 
   async function execute(key:string,action:()=>Promise<void>){
@@ -150,25 +129,33 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false,onP
     finally{setBusy(null);}
   }
 
-  function assignFee(event:FormEvent<HTMLFormElement>){
-    event.preventDefault();if(!supabase||!canManageFinance)return;
-    void execute('fee',async()=>{
-      if(!chosenStudent||!chosenProgramme||!/^[0-9a-f-]{36}$/i.test(chosenProgramme.id)||
-         chosenProgramme.student_monthly_ngn===null||chosenProgramme.student_monthly_ngn===undefined||
-         !/^\d{4}-\d{2}$/.test(month)||!/^\d+(?:\.\d{1,2})?$/.test(amount)||Number(amount)<=0||Number(amount)>100000000){
-        setError('Choose an active student and a programme with saved financial terms, then enter a billing month and positive NGN amount.');return;
+  function issueRenewal(renewal:Renewal){
+    if(!supabase||!canManageFinance||renewal.state!=='active')return;
+    void execute('renewal-'+renewal.last_fee_id,async()=>{
+      const result=await supabase!.rpc('dli_issue_tuition_renewal',{p_last_fee_id:renewal.last_fee_id});
+      if(result.error||!result.data){
+        console.error('Could not issue tuition renewal', result.error);
+        setError('Unable to issue the next tuition fee. Refresh and check the renewal status.');
+        return;
       }
-      const {error:e}=await supabase!.from('private_student_fees').insert({
-        student_id:chosenStudent,programme_id:chosenProgramme.id,billing_month:month+'-01',
-        amount_ngn:amount,plan_label:chosenProgramme.name});
-      if(e){setError(feedback(e));return;}
-      setNotice('Programme fee assigned to this Student. No money was collected; the Student can now see the fee and submit payment proof.');
+      setNotice('The next monthly tuition fee is available.');
+      await refresh();
+    });
+  }
+
+  function changeRenewalState(renewal:Renewal,state:Renewal['state']){
+    if(!supabase||!canManageFinance)return;
+    void execute('renewal-'+renewal.last_fee_id,async()=>{
+      const result=await supabase!.from('dli_tuition_renewals')
+        .update({state}).eq('last_fee_id',renewal.last_fee_id).select('last_fee_id').maybeSingle();
+      if(result.error||!result.data){setError('Unable to update this programme’s renewal status. Refresh and try again.');return;}
+      setNotice('Programme renewal status updated.');
       await refresh();
     });
   }
 
   function beginFeeEdit(fee:Fee){
-    if(!canManageFinance||fee.payment_status!=='assigned')return;
+    if(!canManageFinance||fee.enrolment_tuition||fee.payment_status!=='assigned')return;
     setEditingFeeId(fee.id);
     setFeeEdit({programmeId:fee.programme_id??programmes[0]?.id??'',
       month:fee.billing_month.slice(0,7),amount:String(fee.amount_ngn)});
@@ -176,7 +163,7 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false,onP
   }
 
   function saveFeeEdit(event:FormEvent<HTMLFormElement>,fee:Fee){
-    event.preventDefault();if(!supabase||!canManageFinance||fee.payment_status!=='assigned')return;
+    event.preventDefault();if(!supabase||!canManageFinance||fee.enrolment_tuition||fee.payment_status!=='assigned')return;
     void execute('fee-edit-'+fee.id,async()=>{
       if(!programmes.some(p=>p.id===feeEdit.programmeId)||!/^\d{4}-\d{2}$/.test(feeEdit.month)||
          !/^\d+(?:\.\d{1,2})?$/.test(feeEdit.amount)||Number(feeEdit.amount)<=0||Number(feeEdit.amount)>100000000){
@@ -195,7 +182,7 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false,onP
   }
 
   function deleteFee(fee:Fee){
-    if(!canManageFinance||fee.payment_status!=='assigned')return;
+    if(!canManageFinance||fee.enrolment_tuition||fee.payment_status!=='assigned')return;
     void execute('fee-delete-'+fee.id,async()=>{
       const result=await permanentlyDeleteAdminRecord('private_student_fee',fee.id,fee.student_name+' · '+fee.plan_label);
       if(result.state==='deleted'){setNotice('Unpaid fee assignment permanently deleted.');await refresh();}
@@ -333,8 +320,7 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false,onP
       </button>
     </div>
     {isStaff&&<section className="panel private-student-choice">
-      <div className="panel-heading"><div><h2>Select an enrolled student account</h2>
-        <p className="user-caption">Create and verify student accounts in Users &amp; access before assigning a private fee. No fabricated student records appear.</p>
+      <div className="panel-heading"><div><h2>Select a student</h2>
       </div></div>
       <label htmlFor="l1-student">Student</label>
       <select id="l1-student" value={chosenStudent} onChange={e=>setStudent(e.target.value)}>
@@ -343,89 +329,54 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false,onP
       {!students.length&&<p className="academic-empty">No active Student accounts found. <Link to="/users">Open Users &amp; access</Link>.</p>}
     </section>}
 
-    {isStaff&&<nav className="private-step-nav" aria-label={billingOnly?'Payment administration steps':'Private class administration steps'}>
+    {isStaff&&!billingOnly&&<nav className="private-step-nav" aria-label="Private class administration steps">
       {([
-        ['fee','Assign fee'],['verify','Verify payment evidence'],
-        ...(!billingOnly ? ([['schedule','Assign subject'],['roster','Tutor roster']] as const) : []),
-      ] as const).filter(([step])=>!['fee','verify'].includes(step)||canManageFinance).map(([step,label])=><button type="button" key={step}
+        ['verify','Tuition and receipts'],['schedule','Assign subject'],['roster','Tutor roster'],
+      ] as const).filter(([step])=>step!=='verify'||canManageFinance).map(([step,label])=><button type="button" key={step}
         className={adminStep===step?'selected':''} aria-current={adminStep===step?'step':undefined}
         onClick={()=>setAdminStep(step)}>{label}</button>)}
     </nav>}
-    {canManageFinance&&adminStep==='fee'&&<section className="panel">
-      <div className="panel-heading"><div><h2>Student's individual billing record</h2>
-        <p className="user-caption">Choose an active programme and enter the amount authorised for this Student. The approved billing cycle is monthly. Fees are assigned manually; no payment is collected automatically.</p>
-      </div></div>
-      {selectedRenewal&&<div className="private-bank-card">
-        <strong>Existing monthly tuition cycle</strong>
-        <p>Last confirmed bank credit: {localDateLabel(selectedRenewal.last_credit_on)}</p>
-        <p>Next due: <strong>{localDateLabel(selectedRenewal.next_due_on)}</strong></p>
-        <p>Plan: {selectedRenewal.plan_label} · {formatNGN(selectedRenewal.monthly_amount_ngn)} per month</p>
-        <p>Enrolment status: {selectedRenewal.state==='active'?'Active':selectedRenewal.state==='paused'?'Paused':'Completed'}</p>
-        <button type="button" className="user-outline-button" onClick={()=>{
-          setMonth(selectedRenewal.next_due_on.slice(0,7));
-          setAmount(String(selectedRenewal.monthly_amount_ngn));
-          const found=programmes.find(p=>p.name===selectedRenewal.plan_label);
-          if(found)setProgrammeId(found.id);
-        }}>Prepare next renewal fee</button>
-        <div className="private-review">
-          {(['active','paused','completed'] as const).filter(s=>s!==selectedRenewal.state).map(state=>
-            <button type="button" key={state} disabled={!!busy} onClick={()=>{void execute('renewal',async()=>{
-              const result=await supabase!.from('dli_tuition_renewals')
-                .update({state}).eq('student_id',chosenStudent).select('student_id').maybeSingle();
-              if(result.error||!result.data){setError('Could not update the student’s renewal status.');return;}
-              setNotice('Tuition status recorded. This action does not delete or automatically deactivate the Student’s DLI account.');
-              await refresh();
-            });}}>{state==='active'?'Resume renewal':state==='paused'?'Pause renewal':'Mark programme completed'}</button>)}
-        </div>
-      </div>}
-      <form className="academic-form private-form" onSubmit={assignFee}>
-        <label htmlFor="l1-programme">Programme</label>
-        <select id="l1-programme" required value={programmeId} onChange={e=>{
-          const next=programmes.find(item=>item.id===e.target.value);
-          setProgrammeId(e.target.value);setAmount(String(next?.student_monthly_ngn??''));
-        }}>
-          {programmes.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
-        </select>
-        {!programmes.length&&!loading&&<p className="academic-empty">No active programme is available for a fee assignment.</p>}
-        {chosenProgramme?.student_monthly_ngn==null&&<p className="auth-feedback error" role="status">Add student and tutor terms in Academic Setup before assigning this programme fee.</p>}
-        <label htmlFor="l1-month">Billing month</label><input type="month" id="l1-month" required value={month} onChange={e=>setMonth(e.target.value)}/>
-        <label htmlFor="l1-amount">Assigned amount in naira (₦)</label><input id="l1-amount" inputMode="decimal" required
-          value={amount} onChange={e=>setAmount(e.target.value)}/>
-        <p className="academic-code-hint">The amount starts from the selected programme’s saved student fee. Change it only for an approved student-specific agreement.</p>
-        <button className="academic-submit" type="submit" disabled={!!busy||!chosenStudent||!chosenProgramme||chosenProgramme.student_monthly_ngn==null||loading}><Plus size={15}/> Assign programme fee to selected Student</button>
-      </form>
-    </section>}
-
-    {(isStudent||(canManageFinance&&adminStep==='verify'))&&<section className="panel">
+    {(isStudent||(canManageFinance&&(billingOnly||adminStep==='verify')))&&<section className="panel">
       <div className="panel-heading"><div>
-        <h2>{isStaff?'Payment status and uploaded receipts':'My assigned fees'}</h2>
-        <p className="user-caption">Fees are private to each student and finance administrators. Proof is evidence for review, not bank confirmation.</p>
+        <h2>{isStaff?'Tuition and receipts':'My tuition'}</h2>
+        <p className="user-caption">Programme enrolment creates the tuition record. Payment status is updated after DLI verifies the transfer.</p>
       </div></div>
-      {isStudent&&bank?.is_active&&<div className="private-bank-card">
+      {isStudent&&hasPayableFee&&bank?.is_active&&<div className="private-bank-card">
         <strong>Bank transfer instructions</strong>
         <p>Bank: {bank.bank_name}</p><p>Account name: {bank.account_name}</p><p>Account number: <strong>{bank.account_number}</strong></p>
         <small>Confirm recipient name in your banking app. Never pay into an account not displayed in your signed-in DLI workspace.</small>
       </div>}
-      {isStudent&&!bank?.is_active&&<p className="academic-empty">DLI has not published verified bank-transfer instructions. Do not transfer money until they are available.</p>}
-      {(isStudent?renewals:renewals.filter(r=>r.student_id===chosenStudent)).map(r=>
-        <div className="private-bank-card" key={r.student_id}>
-          <strong>Current tuition renewal</strong>
+      {isStudent&&hasPayableFee&&!bank?.is_active&&<p className="academic-empty">DLI has not published verified bank-transfer instructions. Do not transfer money until they are available.</p>}
+      {(isStudent?renewals:renewals.filter(r=>r.student_id===chosenStudent)).map(r=>{
+        const nextFee=selectedFees.find(f=>f.programme_id===r.programme_id&&f.billing_month.slice(0,7)===r.next_due_on.slice(0,7));
+        return <div className="private-bank-card" key={r.last_fee_id}>
+          <strong>{r.plan_label} · {formatNGN(r.monthly_amount_ngn)} per month</strong>
           <p>Last confirmed bank credit: {localDateLabel(r.last_credit_on)}</p>
           <p>Next payment due: <strong>{localDateLabel(r.next_due_on)}</strong></p>
           <p>Cycle status: {r.state==='active'?'Active':r.state==='paused'?'Paused':'Completed'}{r.state==='active'&&new Date(r.next_due_on+'T23:59:59+01:00')<new Date()?' · Overdue for review':''}</p>
-          <small>An overdue date does not automatically revoke admission. DLI administration determines continuation or completion.</small>
-        </div>)}
-      {!selectedFees.length&&!loading&&<p className="academic-empty">No individual monthly fee has been assigned yet.</p>}
+          {canManageFinance&&<div className="private-slot-actions">
+            {r.state==='active'&&(nextFee?<span>Next monthly fee issued</span>:<button type="button" disabled={!!busy} className="user-outline-button"
+              onClick={()=>issueRenewal(r)}>Issue next monthly fee</button>)}
+            {(['active','paused','completed'] as const).filter(state=>state!==r.state).map(state=>
+              <button type="button" key={state} disabled={!!busy} className="user-outline-button"
+                onClick={()=>changeRenewalState(r,state)}>
+                {state==='active'?'Resume renewal':state==='paused'?'Pause renewal':'Complete renewal'}
+              </button>)}
+          </div>}
+        </div>;
+      })}
+      {!selectedFees.length&&!loading&&<p className="academic-empty">Tuition will appear here when the student is enrolled in a programme.</p>}
       <div className="private-fee-list">
         {selectedFees.map(f=>{
           const hasReceipt=receipts.some(r=>r.fee_id===f.id);
           const hasRenewal=renewals.some(r=>r.last_fee_id===f.id);
-          const canEditFee=canManageFinance&&f.payment_status==='assigned'&&!hasReceipt&&!hasRenewal;
+          const canEditFee=canManageFinance&&!f.enrolment_tuition&&f.payment_status==='assigned'&&!hasReceipt&&!hasRenewal;
           return <article className="private-fee-item" key={f.id}>
           <div className="private-fee-header"><div><strong>{isStaff?f.student_name+' · ':''}{f.plan_label}</strong>
             <small>Reference month: {billingMonthLabel(f.billing_month)}</small></div>
             <span className={'private-pill private-'+f.payment_status}>{billingStatus[f.payment_status]}</span></div>
           <p className="private-fee-amount">{formatNGN(f.amount_ngn)}</p>
+          {f.enrolment_request_id&&<p>Payment verified during enrolment. <Link to="/finance?tab=plans">View enrolment</Link></p>}
           {canEditFee&&<div className="private-slot-actions">
             <button type="button" className="user-outline-button" disabled={!!busy} onClick={()=>beginFeeEdit(f)}>
               <Pencil size={14}/> Edit programme fee
@@ -490,7 +441,7 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false,onP
     {!billingOnly&&isStaff&&adminStep==='schedule'&&<section className="panel">
       <div className="panel-heading"><div>
         <h2>Assign a subject, day, time, tutor and Google Meet</h2>
-        <p className="user-caption">Work in this order for each subject. Use a weekday and recurring class time in West Africa Time (UTC+1), not a date calendar. Schedule assignments require at least one manually verified fee for that student.</p>
+        <p className="user-caption">Work in this order for each subject. Use a weekday and recurring class time in West Africa Time (UTC+1), not a date calendar. Schedule assignments require verified tuition for the student.</p>
       </div></div>
       <form className="academic-form private-form" onSubmit={addSlot}>
         <label htmlFor="l1-subject">1. Subject</label><select id="l1-subject" required value={chosenSubject}

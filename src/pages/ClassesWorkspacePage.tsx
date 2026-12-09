@@ -673,7 +673,7 @@ export default function ClassesWorkspacePage(){
           manual-transfer workflow. DLI account details are set by authorised administrators.
           Submitting a receipt never confirms a bank credit or grants access automatically.</p>
         <p><strong>Selected class structure:</strong> {tier(form.class_type).label} · {chosen.length} student{chosen.length===1?'':'s'} selected.
-          Fee amounts and rates are managed in the existing finance editor, not inferred from topic counts.</p>
+          Tuition is assigned when the student enrols in the programme.</p>
         <PrivateClassesPage billingOnly embedded/>
       </details>}
       <section className="panel classes-directory">

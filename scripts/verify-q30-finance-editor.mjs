@@ -17,12 +17,14 @@ assert.ok(!enrollment.includes("from('dli_current_finance_rates')")&&
  enrollment.includes("rpc('dli_enrolment_programme_fee'")&&enrollment.includes("rpc('dli_apply_paid_v2'"),
  'Student fees must come from the selected programme and guarded application workflow');
 assert.ok(privateClasses.includes("const roleStaff=new Set(['owner','admin','assistant_admin'])")&&
- privateClasses.includes('Student\'s individual billing record')&&
- privateClasses.includes('Assigned amount in naira (₦)')&&
- privateClasses.includes('Assign programme fee to selected Student')&&privateClasses.includes('My assigned fees')&&
+ privateClasses.includes('My tuition')&&
+ privateClasses.includes('Payment verified during enrolment')&&
+ privateClasses.includes('dli_issue_tuition_renewal')&&
  privateClasses.includes('dli_admin_update_assigned_student_fee')&&
- privateClasses.includes("permanentlyDeleteAdminRecord('private_student_fee'"),
- 'Staff-assigned student fees and the student-only billing view must remain available');
+ privateClasses.includes("permanentlyDeleteAdminRecord('private_student_fee'")&&
+ !privateClasses.includes("from('private_student_fees').insert")&&
+ !privateClasses.includes('Assign programme fee to selected Student'),
+ 'Programme tuition appears automatically and preserves renewals and legacy billing controls');
 assert.ok(payroll.includes("account?.role === 'tutor'")&&
  payroll.includes("rpc('dli_my_program_tutor_compensation'")&&
  payroll.includes('programmeCompensation.map')&&
