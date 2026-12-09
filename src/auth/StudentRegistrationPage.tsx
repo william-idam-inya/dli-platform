@@ -8,6 +8,7 @@ import { PasswordInput } from './PasswordInput';
 
 type Programme = { programme_id: string; programme_name: string; student_monthly_ngn: number };
 type BankDetails = { bank_name: string; account_name: string; account_number: string };
+type SignupSettings = { disable_signup?: boolean; mailer_autoconfirm?: boolean; external?: { email?: boolean } };
 const formatFee = (amount: number) => new Intl.NumberFormat('en-NG', {
   style: 'currency', currency: 'NGN', maximumFractionDigits: 2,
 }).format(amount);
@@ -27,6 +28,7 @@ export default function StudentRegistrationPage() {
     if (state !== 'guest' || !supabase) return;
     const client = supabase;
     let live = true;
+    const controller = new AbortController();
     void (async () => {
       try {
         const [choices, instructions] = await Promise.all([
@@ -39,8 +41,23 @@ export default function StudentRegistrationPage() {
           setError('Registration information is temporarily unavailable. Please try again later.');
           return;
         }
-        setProgrammes((choices.data ?? []) as Programme[]);
-        setBank(instructions.data as BankDetails | null);
+        const eligible = (choices.data ?? []) as Programme[];
+        if (!instructions.data || !eligible.length) return;
+        // Show bank instructions only after the hosted signup configuration is ready.
+        const response = await fetch(import.meta.env.VITE_SUPABASE_URL.trim() + '/auth/v1/settings', {
+          headers: { apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY.trim() },
+          signal: controller.signal,
+          cache: 'no-store',
+        });
+        if (!response.ok) throw new Error('Signup settings request failed');
+        const settings = await response.json() as SignupSettings;
+        if (!live) return;
+        if (settings.disable_signup !== false || settings.mailer_autoconfirm !== false || settings.external?.email !== true) {
+          setError('Online registration is currently unavailable. Contact DLI for help applying.');
+          return;
+        }
+        setProgrammes(eligible);
+        setBank(instructions.data as BankDetails);
       } catch (cause) {
         if (live) {
           console.error('Registration information could not be loaded', cause);
@@ -50,7 +67,7 @@ export default function StudentRegistrationPage() {
         if (live) setLoading(false);
       }
     })();
-    return () => { live = false; };
+    return () => { live = false; controller.abort(); };
   }, [state]);
 
   if (state === 'config-error') return <MissingConfiguration/>;
