@@ -11,7 +11,8 @@ export type AdminDeletableRecord =
   | 'meeting'
   | 'broadcast_draft'
   | 'support_feedback'
-  | 'removed_message';
+  | 'removed_message'
+  | 'private_student_fee';
 
 type DeleteResult =
   | { state: 'cancelled' }
@@ -23,8 +24,10 @@ export async function permanentlyDeleteAdminRecord(
   recordId: string,
   displayName: string,
 ): Promise<DeleteResult> {
-  const confirmed = await confirmAction(
-    `Permanently delete “${displayName}”? This cannot be undone. Linked learning, payment, communication, or audit history will block removal and remain intact.`,
+  const isUnpaidFee=recordType==='private_student_fee';
+  const confirmed = await confirmAction(isUnpaidFee
+    ? `Permanently delete the unpaid fee assignment for “${displayName}”? This cannot be undone. Any submitted payment evidence or renewal history will block removal and remain intact.`
+    : `Permanently delete “${displayName}”? This cannot be undone. Linked learning, payment, communication, or audit history will block removal and remain intact.`,
   );
   if (!confirmed) return { state: 'cancelled' };
   if (!supabase) {
@@ -34,11 +37,16 @@ export async function permanentlyDeleteAdminRecord(
   let data: unknown;
   let error: { code?: string } | null;
   try {
-    const response = await supabase.rpc('dli_admin_permanently_delete_record', {
-      p_record_type: recordType,
-      p_record_id: recordId,
-      p_reason: 'Permanent removal requested by an authorised administrator.',
-    });
+    const response = isUnpaidFee
+      ? await supabase.rpc('dli_admin_delete_unpaid_student_fee', {
+          p_fee_id: recordId,
+          p_reason: 'Permanent removal requested by an authorised administrator.',
+        })
+      : await supabase.rpc('dli_admin_permanently_delete_record', {
+          p_record_type: recordType,
+          p_record_id: recordId,
+          p_reason: 'Permanent removal requested by an authorised administrator.',
+        });
     data = response.data;
     error = response.error;
   } catch {

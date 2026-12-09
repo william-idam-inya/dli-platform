@@ -34,7 +34,6 @@ function Sidebar({onNavigate,collapsed,onToggle}:{onNavigate?:()=>void;collapsed
 
 export default function AppShell({children}:{children:ReactNode}){
  const location=useLocation();
- const isDashboard=location.pathname==='/';
  const {account,clearNotice,preferredTheme,updatePreferredTheme}=useAuth();
  const workspaceAccess=account?.role!=='student'||account.hasStudentAccess===true;
  const [logoutError,setLogoutError]=useState<string|null>(null);
@@ -118,6 +117,7 @@ export default function AppShell({children}:{children:ReactNode}){
      <button type="button" className="redesign-mobile-menu icon-button" aria-label="Open navigation" aria-expanded={mobileOpen} onClick={event=>openDrawer(event.currentTarget)}><Menu size={20}/></button>
      <h1 className="redesign-page-title">{pageTitle}</h1>
     </div>
+    {account&&<div className="redesign-topbar-center"><AnnouncementTicker/></div>}
     <div className="redesign-topbar-actions">
      {workspaceAccess&&<WorkspaceNotificationBell/>}
      <div ref={menuRef} className="redesign-account-menu">
@@ -136,7 +136,6 @@ export default function AppShell({children}:{children:ReactNode}){
     </div>
    </header>
    {workspaceAccess&&<ClassReminderBanner/>}
-   {!isDashboard&&<AnnouncementTicker/>}
    <section className="page-content redesign-content">
     {logoutError&&<p role="alert" className="auth-feedback error">{logoutError}</p>}{themeWarning&&<p role="status" className="auth-feedback">{themeWarning}</p>}
     {children}

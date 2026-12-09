@@ -178,7 +178,7 @@ export default function PaidEnrollmentPage(){
    const r=await supabase.storage.from('dli-enrolment-proofs').download(proof.object_path);
    if(r.error||!r.data){setError('Private receipt download is not permitted or the file is unavailable.');return;}
    const blob=URL.createObjectURL(r.data);const a=document.createElement('a');
-   a.href=blob;a.download='dli-enrolment-receipt-'+proof.id+'.'+(proof.object_path.split('.').pop()??'pdf');
+   a.href=blob;a.download='dli-enrolment-receipt.'+(proof.object_path.split('.').pop()??'pdf');
    document.body.appendChild(a);a.click();a.remove();
    window.setTimeout(()=>URL.revokeObjectURL(blob),30000);
   }catch{setError('Could not confirm private receipt download.');}finally{setBusy(false);}
@@ -267,7 +267,7 @@ export default function PaidEnrollmentPage(){
     const url=URL.createObjectURL(r.data);
     previewUrl.current=url;
     const ext=proof.object_path.split('.').at(-1)?.toLowerCase();
-    setPreview({url,name:'DLI receipt '+proof.id,mime:ext==='pdf'?'application/pdf':r.data.type.startsWith('image/')?r.data.type:'image/jpeg'});
+    setPreview({url,name:'DLI payment receipt',mime:ext==='pdf'?'application/pdf':r.data.type.startsWith('image/')?r.data.type:'image/jpeg'});
   }catch{setError('The receipt preview could not be loaded. Retry or download the file.');}
   finally{setBusy(false);}
  }

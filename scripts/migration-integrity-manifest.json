@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "purpose": "Reviewed source hashes for production Q90 and the QA-tested Q91/Q92 release candidate. This manifest proves source integrity only; it does not establish schema equivalence, deployment success, or backup recoverability.",
-  "verifiedDate": "2026-12-07",
+  "purpose": "Reviewed production Q94/Q95 Student profile and assigned-fee access controls. This manifest proves source integrity only; it does not establish complete schema equivalence or backup recoverability.",
+  "verifiedDate": "2026-12-09",
   "verifiedDevelopmentProject": "pbepbcdkrdqnepvcwtyw",
   "verifiedProductionProject": "thoinmwqxmqxrnywjuxq",
   "entries": [
@@ -592,6 +592,14 @@
     {
       "file": "20261208071534_student_only_paid_access.sql",
       "gitBlobSha1": "238ea224fd21c92d63d30d49705b494b925a2214"
+    },
+    {
+      "file": "20261209021735_q94_admin_student_profile_editor.sql",
+      "gitBlobSha1": "df50d8a7d7a065ddb2ee4e709ff3e94ec3a1095b"
+    },
+    {
+      "file": "20261209021801_q95_assigned_student_fee_actions.sql",
+      "gitBlobSha1": "4ab7e5a1c98b7ca6831452a1b2e5ca59738faeb5"
     }
   ]
 }

@@ -17,9 +17,8 @@ for(const phrase of ['dli-dashboard-grid','Your workspace','Study resources',
  'Google Drive folder for each assigned subject','communications?tab=messages',
  'communications?tab=broadcasts',"canAccessPath(account.role,'/study',account.hasStudentAccess)"])
   assert.ok(dash.includes(phrase),'Q15 dashboard missing: '+phrase);
-assert.ok(shell.includes("const isDashboard=location.pathname==='/'")&&
- shell.includes('{!isDashboard&&<AnnouncementTicker/>}'),
- 'Hide Platform Updates on all role dashboards while retaining the ticker on other pages');
+assert.ok(shell.includes("{account&&<div className=\"redesign-topbar-center\"><AnnouncementTicker/></div>}"),
+ 'Keep the platform updates ticker inside the compact authenticated header on every role view');
 for(const phrase of ['id="login-email" name="username"','id="login-password" name="password"',"new FormData(event.currentTarget)",'PasswordInput'])
   assert.ok(auth.includes(phrase),'Q15 login/autofill regression: '+phrase);
 for(const phrase of ["type={visible ? 'text' : 'password'}",'aria-pressed={visible}','type="button"'])

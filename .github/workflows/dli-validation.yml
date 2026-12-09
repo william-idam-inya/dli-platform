@@ -94,6 +94,9 @@ jobs:
       - name: Verify Q16 administrator-routed secure direct messaging
         run: npm run check:q16-admin-routed-chat
 
+      - name: Verify Q96 role-scoped finance, CRUD and mobile release hardening
+        run: npm run check:q96-release-hardening
+
 
       - name: Verify verified user actions and accessible confirmation dialogs
         run: npm run check:q22-user-actions

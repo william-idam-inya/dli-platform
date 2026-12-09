@@ -294,7 +294,7 @@ export default function SearchBarWithMediaScope({
     <label htmlFor={queryId} className="sr-only">Search media and DLI workspaces</label>
     <input id={queryId} className="dli-media-query"
       ref={input} type="search" autoComplete="off"
-      placeholder={scope?'Search '+scope+'…':'Search students, tutors, classes…'}
+      placeholder={scope?'Search '+scope+'…':'Search people, classes…'}
       value={term} onChange={event=>{setTerm(event.target.value);setResultsOpen(true);}}
       onFocus={()=>{setResultsOpen(true);setMenuOpen(false);}}
       onKeyDown={event=>{

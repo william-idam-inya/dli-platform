@@ -50,7 +50,9 @@ assert.ok(payroll.includes("from('dli_current_finance_rates')")&&payroll.include
 assert.ok(payroll.includes('Record an actual manual transfer')&&payroll.includes('does not send money'));
 assert.ok(enrolment.includes("from('dli_current_finance_rates')")&&enrolment.includes('student_monthly_ngn'));
 assert.ok(!enrolment.includes('cost:7000'),'Student fee is not hard-coded in the browser');
-assert.ok(privateClasses.includes('const planOptions=')&&!privateClasses.includes('paidLearningPlans'));
+assert.ok(privateClasses.includes("from('programmes')")&&privateClasses.includes('programme_id')&&
+ !privateClasses.includes('paidLearningPlans'),
+ 'Assigned student fees use a selected DLI programme and never the retired historical price list');
 assert.ok(privateClasses.includes('canManageBank')&&privateClasses.includes("account?.role==='admin'"));
 assert.ok(finance.includes("new Set(['owner', 'admin'])")&&finance.includes("from('dli_current_finance_rates')"));
 assert.ok(finance.toLowerCase().includes('historical group and private plan records'));
