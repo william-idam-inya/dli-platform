@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const migration=read('supabase/migrations/20261207110344_finance_role_privacy_and_current_rates.sql');
+const programmeTerms=read('supabase/migrations/20261209034539_programme_scoped_financial_terms.sql');
 const finance=read('src/pages/FinancePage.tsx');
 const payroll=read('src/pages/TutorPayrollPage.tsx');
 const enrolment=read('src/pages/PaidEnrollmentPage.tsx');
@@ -46,16 +47,19 @@ assert.ok(oldProofGrant,'Legacy payout history must grant only selected columns'
 assert.doesNotMatch(oldProofGrant,/engagement_key|cycle_number|due_on/i,'Legacy forecast fields are not returned by the table API');
 assert.ok(!payroll.includes("rpc('dli_payroll_snapshot'"),'No generated payroll forecast is called');
 assert.ok(!payroll.includes('due_on')&&!payroll.includes('cycle_number'),'Tutor view does not expose generated due dates or cycles');
-assert.ok(payroll.includes("from('dli_current_finance_rates')")&&payroll.includes("from('dli_manual_tutor_payments')"));
+assert.ok(!payroll.includes("from('dli_current_finance_rates')")&&payroll.includes("from('dli_manual_tutor_payments')"));
 assert.ok(payroll.includes('Record an actual manual transfer')&&payroll.includes('does not send money'));
-assert.ok(enrolment.includes("from('dli_current_finance_rates')")&&enrolment.includes('student_monthly_ngn'));
+assert.ok(!enrolment.includes("from('dli_current_finance_rates')")&&enrolment.includes("rpc('dli_enrolment_programme_fee'"));
 assert.ok(!enrolment.includes('cost:7000'),'Student fee is not hard-coded in the browser');
 assert.ok(privateClasses.includes("from('programmes')")&&privateClasses.includes('programme_id')&&
  !privateClasses.includes('paidLearningPlans'),
  'Assigned student fees use a selected DLI programme and never the retired historical price list');
 assert.ok(privateClasses.includes('canManageBank')&&privateClasses.includes("account?.role==='admin'"));
-assert.ok(finance.includes("new Set(['owner', 'admin'])")&&finance.includes("from('dli_current_finance_rates')"));
-assert.ok(finance.toLowerCase().includes('historical group and private plan records'));
+assert.ok(finance.includes("new Set(['owner', 'admin'])")&&finance.includes('Programme financial terms'));
+assert.ok(programmeTerms.includes('delete from public.dli_program_tutor_compensation')&&
+ programmeTerms.includes('drop table public.dli_current_finance_rates')&&
+ programmeTerms.includes('dli_admin_create_programme_with_terms')&&
+ programmeTerms.includes('student_monthly_ngn'));
 assert.ok(!finance.includes('<PaidPlanSettings/>'),'Legacy plan editor is no longer mounted');
 assert.ok(!review.includes("'assistant_admin'"),'Assistant admins cannot open broad finance proposal review');
 assert.ok(roles.includes("'/payroll': ['owner','admin','tutor']"));
@@ -65,4 +69,4 @@ assert.ok(bell.includes('paymentReviewStaff')&&bell.includes('financeStaff'));
 assert.ok(!existsSync(new URL('../src/components/TutorPayoutWorkflow.tsx',import.meta.url)));
 assert.ok(!existsSync(new URL('../src/components/PaidPlanSettings.tsx',import.meta.url)));
 assert.ok(!existsSync(new URL('../src/pages/DliTutorCompensation.tsx',import.meta.url)));
-console.log('Finance privacy checks passed: role-specific rates, manual actual transfers, restricted admin scope, and retired forecast UI.');
+console.log('Finance checks passed: programme-scoped terms, manual actual transfers, restricted admin scope, and retired forecast UI.');

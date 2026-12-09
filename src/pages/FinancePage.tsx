@@ -38,7 +38,6 @@ const PROPOSAL_TYPES: {value: ProposalType; label: string}[] = [
   { value: 'other', label: 'Other finance governance item' },
 ];
 const FINANCE_ROLES = new Set(['owner', 'admin']);
-type FinanceRate={audience_role:'student'|'tutor';plan_label:string|null;student_monthly_ngn:number|string|null;tutor_per_class_ngn:number|string|null;tutor_data_allowance_monthly_ngn:number|string|null};
 const WAT = new Intl.DateTimeFormat('en-NG', {
   timeZone: 'Africa/Lagos', month: 'short', day: 'numeric',
   year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true,
@@ -58,7 +57,6 @@ export default function FinancePage() {
   const isTutor=account?.role==='tutor';
   const isAssistant=account?.role==='assistant_admin';
   const [proposals, setProposals] = useState<Proposal[]>([]);
-  const [rates,setRates]=useState<FinanceRate[]>([]);
   const [category, setCategory] = useState<ProposalType>('fee_structure');
   const [title, setTitle] = useState('');
   const [rationale, setRationale] = useState('');
@@ -71,25 +69,19 @@ export default function FinancePage() {
 
   const refresh = useCallback(async () => {
     if (!supabase||!canPropose) {
-      setProposals([]);setRates([]);
+      setProposals([]);
       setLoading(false);
       setError(null);
       return;
     }
     setLoading(true);
-    const [proposalsResult,ratesResult] = await Promise.all([
-      supabase.from('finance_policy_proposals')
+    const proposalsResult = await supabase.from('finance_policy_proposals')
         .select('id,proposal_type,title,rationale,proposed_amount,currency,status,created_at')
-        .order('created_at', { ascending: false }),
-      supabase.from('dli_current_finance_rates')
-        .select('audience_role,plan_label,student_monthly_ngn,tutor_per_class_ngn,tutor_data_allowance_monthly_ngn')
-        .order('audience_role'),
-    ]);
-    if (proposalsResult.error||ratesResult.error) {
+        .order('created_at', { ascending: false });
+    if (proposalsResult.error) {
       setError('Finance proposals could not be loaded. Check your current role and refresh.');
     } else {
       setProposals((proposalsResult.data ?? []) as Proposal[]);
-      setRates((ratesResult.data??[]) as FinanceRate[]);
       setError(null);
     }
     setLoading(false);
@@ -185,16 +177,12 @@ export default function FinancePage() {
         onClick={() => { void refresh(); }}><RefreshCw size={15}/> Refresh</button>
     </div>
 
-    <section className="panel" aria-labelledby="dli-online-current-programme">
+    <section className="panel" aria-labelledby="programme-finance-terms">
       <div className="panel-heading"><div>
-        <h2 id="dli-online-current-programme">Approved current finance terms</h2>
-        <p>Rates supplied by the role-scoped finance policy table</p>
+        <h2 id="programme-finance-terms">Programme financial terms</h2>
       </div></div>
-      {rates.map(rate=><p key={rate.audience_role}>{rate.audience_role==='student'
-        ?<><strong>Student:</strong> {rate.plan_label} — ₦{Number(rate.student_monthly_ngn).toLocaleString('en-NG')} per month.</>
-        :<><strong>Tutor:</strong> ₦{Number(rate.tutor_per_class_ngn).toLocaleString('en-NG')} per class taught plus ₦{Number(rate.tutor_data_allowance_monthly_ngn).toLocaleString('en-NG')} monthly data allowance.</>}</p>)}
-      <p>The historical group and private plan records are retained as unverified reference data. They do not set current fees or tutor compensation. Class-count definitions and payout timing have not been set here; the platform does not calculate upcoming tutor payouts.</p>
-      {!rates.length&&!loading&&<p role="status">Current finance terms could not be loaded.</p>}
+      <p>Student fees and tutor compensation are entered separately for each programme. The platform has no pre-set rates or automatic payouts.</p>
+      <Link to="/academics?tab=setup" className="user-outline-button">Open Academic Setup</Link>
     </section>
 
     {canPropose && <section className="panel finance-proposal-editor">

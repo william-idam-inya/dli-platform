@@ -7,11 +7,6 @@ import './AcademicSetupPage.css';
 import './TutorPayrollPage.css';
 import '../components/TutorPayoutWorkflow.css';
 
-type FinanceRate={
- audience_role:'student'|'tutor';plan_label:string|null;
- student_monthly_ngn:number|string|null;tutor_per_class_ngn:number|string|null;
- tutor_data_allowance_monthly_ngn:number|string|null;
-};
 type ProgrammeCompensation={
  programme_id:string;programme_name:string;
  tutor_per_class_ngn:number|string|null;
@@ -41,7 +36,6 @@ export default function TutorPayrollPage(){
  const isTutor=account?.role==='tutor';
  const canManage=account?.role==='owner'||account?.role==='admin';
  const canView=Boolean(isTutor||canManage);
- const [rates,setRates]=useState<FinanceRate[]>([]);
  const [programmeCompensation,setProgrammeCompensation]=useState<ProgrammeCompensation[]>([]);
  const [payments,setPayments]=useState<Payment[]>([]);
  const [legacy,setLegacy]=useState<LegacyPayment[]>([]);
@@ -59,15 +53,10 @@ export default function TutorPayrollPage(){
  const [notice,setNotice]=useState<string|null>(null);
 
  const refresh=useCallback(async()=>{
-  if(!supabase||!account||!canView){setRates([]);setProgrammeCompensation([]);setPayments([]);setLegacy([]);setLoading(false);return;}
+  if(!supabase||!account||!canView){setProgrammeCompensation([]);setPayments([]);setLegacy([]);setLoading(false);return;}
   setLoading(true);
   try{
-   const [rateResult,programmeResult,paymentResult,legacyResult,tutorResult,bankResult]=await Promise.all([
-    canManage
-     ?supabase.from('dli_current_finance_rates')
-       .select('audience_role,plan_label,student_monthly_ngn,tutor_per_class_ngn,tutor_data_allowance_monthly_ngn')
-       .order('audience_role')
-     :Promise.resolve({data:[] as FinanceRate[],error:null}),
+   const [programmeResult,paymentResult,legacyResult,tutorResult,bankResult]=await Promise.all([
     isTutor
      ?supabase.rpc('dli_my_program_tutor_compensation')
      :Promise.resolve({data:[] as ProgrammeCompensation[],error:null}),
@@ -84,11 +73,10 @@ export default function TutorPayrollPage(){
      .select('tutor_id,bank_name,account_name,account_number')
       :Promise.resolve({data:[] as Bank[],error:null}),
    ]);
-   if(rateResult.error||programmeResult.error||paymentResult.error||legacyResult.error||tutorResult.error||bankResult.error){
+   if(programmeResult.error||paymentResult.error||legacyResult.error||tutorResult.error||bankResult.error){
     setError('Tutor finance records could not be securely verified. Refresh or contact an authorised administrator.');
     return;
    }
-   setRates((rateResult.data??[]) as FinanceRate[]);
    setProgrammeCompensation((programmeResult.data??[]) as ProgrammeCompensation[]);
    setPayments((paymentResult.data??[]) as Payment[]);
    setLegacy((legacyResult.data??[]) as LegacyPayment[]);
@@ -195,14 +183,7 @@ export default function TutorPayrollPage(){
    </article>)}
    {!programmeCompensation.length&&!loading&&<p className="academic-empty">No programme has been assigned to you yet. Programme compensation will appear here when DLI assigns you to a class.</p>}
    <p className="academic-code-hint">These are assignment terms. Class-count rules and payout dates have not been set. This page does not calculate amounts owed or future payment dates. Actual transfer status appears below after DLI records a completed transfer.</p>
-  </section>:<section className="panel">
-   <div className="panel-heading"><div><h2>Approved baseline finance terms</h2></div></div>
-   {rates.map(rate=>rate.audience_role==='tutor'
-     ?<p key={rate.audience_role}><strong>Tutor baseline:</strong> {money(rate.tutor_per_class_ngn??0)} per class taught plus {money(rate.tutor_data_allowance_monthly_ngn??0)} monthly data allowance.</p>
-     :<p key={rate.audience_role}><strong>Student:</strong> {rate.plan_label} — {money(rate.student_monthly_ngn??0)} per month.</p>)}
-   {!rates.length&&!loading&&<p role="status">Current finance terms could not be loaded.</p>}
-   <p className="academic-code-hint">Programme-specific terms are managed in Academic structure. This page does not calculate tutor amounts owed or future payment dates.</p>
-  </section>}
+  </section>:null}
   {canManage&&<section className="panel">
    <div className="panel-heading"><div><h2>Record an actual manual transfer</h2>
     <p className="user-caption">Record proof only after the bank transfer is complete. Enter the amount based on independently verified records; the platform does not count classes or calculate a payable amount.</p></div></div>

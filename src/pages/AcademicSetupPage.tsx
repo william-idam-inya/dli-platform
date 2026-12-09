@@ -28,11 +28,13 @@ type Course = BaseRecord & {
   programme_id: string; academic_level_id: string; subject_id: string;
   title: string; description: string; created_at: string;
 };
-type ProgrammeTutorTerms = {
+type ProgrammeFinancialTerms = {
   programme_id: string;
+  student_monthly_ngn: number | string;
   tutor_per_class_ngn: number | string;
   tutor_data_allowance_monthly_ngn: number | string;
 };
+type ProgrammeFinanceDraft = { studentMonthly: string; perClass: string; allowance: string };
 
 function codeFor(label: string): string {
   return label.toLowerCase().normalize('NFKD')
@@ -69,8 +71,10 @@ export default function AcademicSetupPage() {
   const canManageCatalogue = canManageProgrammeFinance;
   const canDeleteCatalogue = canManageProgrammeFinance;
   const [programmes, setProgrammes] = useState<Programme[]>([]);
-  const [programmeTutorTerms, setProgrammeTutorTerms] = useState<Record<string, ProgrammeTutorTerms>>({});
-  const [programmeTutorDrafts, setProgrammeTutorDrafts] = useState<Record<string, { perClass: string; allowance: string }>>({});
+  const [programmeFinanceDrafts, setProgrammeFinanceDrafts] = useState<Record<string, ProgrammeFinanceDraft>>({});
+  const [newProgrammeFinance, setNewProgrammeFinance] = useState<ProgrammeFinanceDraft>({
+    studentMonthly: '', perClass: '', allowance: '',
+  });
   const [levels, setLevels] = useState<AcademicLevel[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
@@ -109,8 +113,8 @@ export default function AcademicSetupPage() {
         .order('created_at', { ascending: false }),
       canManageProgrammeFinance
         ? supabase.from('dli_program_tutor_compensation')
-          .select('programme_id,tutor_per_class_ngn,tutor_data_allowance_monthly_ngn')
-        : Promise.resolve({ data: [] as ProgrammeTutorTerms[], error: null }),
+          .select('programme_id,student_monthly_ngn,tutor_per_class_ngn,tutor_data_allowance_monthly_ngn')
+        : Promise.resolve({ data: [] as ProgrammeFinancialTerms[], error: null }),
     ]);
     if (programmesResult.error || levelsResult.error || subjectsResult.error || coursesResult.error || tutorTermsResult.error) {
       setError('Could not load the academic catalogue. Check your permissions or try Refresh.');
@@ -119,9 +123,9 @@ export default function AcademicSetupPage() {
       setLevels((levelsResult.data ?? []) as AcademicLevel[]);
       setSubjects((subjectsResult.data ?? []) as Subject[]);
       setCourses((coursesResult.data ?? []) as Course[]);
-      const terms = (tutorTermsResult.data ?? []) as ProgrammeTutorTerms[];
-      setProgrammeTutorTerms(Object.fromEntries(terms.map(item => [item.programme_id, item])));
-      setProgrammeTutorDrafts(Object.fromEntries(terms.map(item => [item.programme_id, {
+      const terms = (tutorTermsResult.data ?? []) as ProgrammeFinancialTerms[];
+      setProgrammeFinanceDrafts(Object.fromEntries(terms.map(item => [item.programme_id, {
+        studentMonthly: String(item.student_monthly_ngn),
         perClass: String(item.tutor_per_class_ngn),
         allowance: String(item.tutor_data_allowance_monthly_ngn),
       }])));
@@ -267,51 +271,88 @@ export default function AcademicSetupPage() {
     setSaving(null);
   }
 
-  function submitProgramme(event: FormEvent<HTMLFormElement>) {
+  async function submitProgramme(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!supabase || saving || !canManageCatalogue) return;
     const name = programmeName.trim();
     const code = codeFor(name);
     if (name.length < 2 || code.length < 2) {
       setError('Enter a programme name that produces a valid code.');
       return;
     }
-    void create('programmes', { name, code, description: programmeDescription.trim() },
-      'Programme saved.', () => {
-        setProgrammeName(''); setProgrammeDescription('');
-      });
+    const studentMonthly = Number(newProgrammeFinance.studentMonthly);
+    const perClass = Number(newProgrammeFinance.perClass);
+    const allowance = Number(newProgrammeFinance.allowance);
+    if (!Number.isFinite(studentMonthly) || studentMonthly <= 0 || studentMonthly > 100000000 ||
+        !Number.isFinite(perClass) || perClass <= 0 || perClass > 100000000 ||
+        !Number.isFinite(allowance) || allowance < 0 || allowance > 100000000 ||
+        !/^\d+(?:\.\d{1,2})?$/.test(newProgrammeFinance.studentMonthly.trim()) ||
+        !/^\d+(?:\.\d{1,2})?$/.test(newProgrammeFinance.perClass.trim()) ||
+        !/^\d+(?:\.\d{1,2})?$/.test(newProgrammeFinance.allowance.trim())) {
+      setError('Enter the student monthly fee, tutor per-class amount and monthly data allowance in naira.');
+      return;
+    }
+    setSaving('programmes');
+    setError(null);
+    setNotice(null);
+    const { data, error: writeError } = await supabase.rpc('dli_admin_create_programme_with_terms', {
+      p_name: name,
+      p_code: code,
+      p_description: programmeDescription.trim(),
+      p_student_monthly_ngn: studentMonthly,
+      p_tutor_per_class_ngn: perClass,
+      p_tutor_data_allowance_monthly_ngn: allowance,
+    });
+    if (writeError || !data) {
+      console.error('Programme and financial terms could not be created', writeError);
+      setError(writeError?.code === '23505'
+        ? 'A programme with this name or code already exists.'
+        : 'The programme and its financial terms were not saved. Check your access and try again.');
+    } else {
+      setProgrammeName('');
+      setProgrammeDescription('');
+      setNewProgrammeFinance({ studentMonthly: '', perClass: '', allowance: '' });
+      setNotice('Programme and its financial terms were saved together.');
+      await refresh();
+    }
+    setSaving(null);
   }
 
-  async function saveProgrammeTutorTerms(event: FormEvent<HTMLFormElement>, programme: Programme) {
+  async function saveProgrammeFinancialTerms(event: FormEvent<HTMLFormElement>, programme: Programme) {
     event.preventDefault();
     if (!supabase || !canManageProgrammeFinance || saving) return;
-    const draft = programmeTutorDrafts[programme.id] ?? { perClass: '', allowance: '' };
+    const draft = programmeFinanceDrafts[programme.id] ?? { studentMonthly: '', perClass: '', allowance: '' };
+    const studentMonthly = Number(draft.studentMonthly);
     const perClass = Number(draft.perClass);
     const allowance = Number(draft.allowance);
-    if (!Number.isFinite(perClass) || perClass <= 0 || perClass > 100000000 ||
+    if (!Number.isFinite(studentMonthly) || studentMonthly <= 0 || studentMonthly > 100000000 ||
+        !Number.isFinite(perClass) || perClass <= 0 || perClass > 100000000 ||
         !Number.isFinite(allowance) || allowance < 0 || allowance > 100000000 ||
+        !/^\d+(?:\.\d{1,2})?$/.test(draft.studentMonthly.trim()) ||
         !/^\d+(?:\.\d{1,2})?$/.test(draft.perClass.trim()) ||
         !/^\d+(?:\.\d{1,2})?$/.test(draft.allowance.trim())) {
-      setError('Enter a positive per-class amount and a non-negative monthly data allowance in naira.');
+      setError('Enter a positive student monthly fee, positive tutor per-class amount and non-negative monthly data allowance.');
       return;
     }
     setSaving(`terms-${programme.id}`);
     setError(null);
     setNotice(null);
     const { data, error: writeError } = await supabase.from('dli_program_tutor_compensation')
-      .upsert({ programme_id: programme.id, tutor_per_class_ngn: perClass,
+      .upsert({ programme_id: programme.id, student_monthly_ngn: studentMonthly,
+        tutor_per_class_ngn: perClass,
         tutor_data_allowance_monthly_ngn: allowance }, { onConflict: 'programme_id' })
-      .select('programme_id,tutor_per_class_ngn,tutor_data_allowance_monthly_ngn')
+      .select('programme_id,student_monthly_ngn,tutor_per_class_ngn,tutor_data_allowance_monthly_ngn')
       .maybeSingle();
     if (writeError || !data) {
-      setError('Programme tutor terms were not saved. Check your access and try again.');
+      setError('Programme financial terms were not saved. Check your access and try again.');
     } else {
-      const saved = data as ProgrammeTutorTerms;
-      setProgrammeTutorTerms(current => ({ ...current, [programme.id]: saved }));
-      setProgrammeTutorDrafts(current => ({ ...current, [programme.id]: {
+      const saved = data as ProgrammeFinancialTerms;
+      setProgrammeFinanceDrafts(current => ({ ...current, [programme.id]: {
+        studentMonthly: String(saved.student_monthly_ngn),
         perClass: String(saved.tutor_per_class_ngn),
         allowance: String(saved.tutor_data_allowance_monthly_ngn),
       } }));
-      setNotice(`Tutor terms for ${programme.name} were saved. Assigned tutors will see them in Finance.`);
+      setNotice(`Financial terms for ${programme.name} were saved.`);
     }
     setSaving(null);
   }
@@ -478,25 +519,35 @@ export default function AcademicSetupPage() {
                   onClick={() => { void deleteCatalogueRecord('programme', item.id, item.name); }}>
                   <Trash2 size={15}/> Delete permanently
                 </button>}
-                {canManageProgrammeFinance && <form className="academic-form academic-programme-finance" onSubmit={event => void saveProgrammeTutorTerms(event, item)}>
-                  <h3>Tutor compensation for {item.name}</h3>
-                  <p className="academic-code-hint">Assigned tutors see these terms once they are assigned to a class in this programme. This does not calculate the number of classes taught or an amount due.</p>
+                {canManageProgrammeFinance && <form className="academic-form academic-programme-finance" onSubmit={event => void saveProgrammeFinancialTerms(event, item)}>
+                  <h3>Financial terms for {item.name}</h3>
+                  <p className="academic-code-hint">These amounts apply to this programme. Assigned students see the student fee; assigned tutors see their compensation terms.</p>
+                  <label htmlFor={`programme-student-monthly-${item.id}`}>Student monthly fee (₦)</label>
+                  <input id={`programme-student-monthly-${item.id}`} type="number" min="0.01" max="100000000" step="0.01" required
+                    value={programmeFinanceDrafts[item.id]?.studentMonthly ?? ''}
+                    onChange={event => setProgrammeFinanceDrafts(current => ({ ...current, [item.id]: {
+                      studentMonthly: event.target.value,
+                      perClass: current[item.id]?.perClass ?? '',
+                      allowance: current[item.id]?.allowance ?? '',
+                    } }))}/>
                   <label htmlFor={`programme-tutor-per-class-${item.id}`}>Compensation per class taught (₦)</label>
                   <input id={`programme-tutor-per-class-${item.id}`} type="number" min="0.01" max="100000000" step="0.01" required
-                    value={programmeTutorDrafts[item.id]?.perClass ?? ''}
-                    onChange={event => setProgrammeTutorDrafts(current => ({ ...current, [item.id]: {
+                    value={programmeFinanceDrafts[item.id]?.perClass ?? ''}
+                    onChange={event => setProgrammeFinanceDrafts(current => ({ ...current, [item.id]: {
+                      studentMonthly: current[item.id]?.studentMonthly ?? '',
                       perClass: event.target.value,
-                      allowance: current[item.id]?.allowance ?? (programmeTutorTerms[item.id] ? String(programmeTutorTerms[item.id].tutor_data_allowance_monthly_ngn) : ''),
+                      allowance: current[item.id]?.allowance ?? '',
                     } }))}/>
                   <label htmlFor={`programme-tutor-allowance-${item.id}`}>Monthly data allowance (₦)</label>
                   <input id={`programme-tutor-allowance-${item.id}`} type="number" min="0" max="100000000" step="0.01" required
-                    value={programmeTutorDrafts[item.id]?.allowance ?? ''}
-                    onChange={event => setProgrammeTutorDrafts(current => ({ ...current, [item.id]: {
-                      perClass: current[item.id]?.perClass ?? (programmeTutorTerms[item.id] ? String(programmeTutorTerms[item.id].tutor_per_class_ngn) : ''),
+                    value={programmeFinanceDrafts[item.id]?.allowance ?? ''}
+                    onChange={event => setProgrammeFinanceDrafts(current => ({ ...current, [item.id]: {
+                      studentMonthly: current[item.id]?.studentMonthly ?? '',
+                      perClass: current[item.id]?.perClass ?? '',
                       allowance: event.target.value,
                     } }))}/>
                   <button type="submit" className="academic-submit" disabled={Boolean(saving) || loading}>
-                    <CheckCircle2 size={15}/>{saving === `terms-${item.id}` ? 'Saving tutor terms…' : 'Save tutor terms'}
+                    <CheckCircle2 size={15}/>{saving === `terms-${item.id}` ? 'Saving financial terms…' : 'Save financial terms'}
                   </button>
                 </form>}
                 {editingRecord?.table==='programmes'&&editingRecord.id===item.id&&<form className="academic-form academic-inline-editor" onSubmit={saveCatalogueEdit}>
@@ -520,6 +571,20 @@ export default function AcademicSetupPage() {
             <label htmlFor="programme-description">Description (optional)</label>
             <textarea id="programme-description" maxLength={1000} rows={2}
               value={programmeDescription} onChange={event=>setProgrammeDescription(event.target.value)}/>
+            <h4>Set this programme’s financial terms</h4>
+            <p className="academic-code-hint">All three values are required before the programme can be created. No standard amount is filled in automatically.</p>
+            <label htmlFor="programme-student-monthly">Student monthly fee (₦)</label>
+            <input id="programme-student-monthly" type="number" min="0.01" max="100000000" step="0.01" required
+              value={newProgrammeFinance.studentMonthly}
+              onChange={event=>setNewProgrammeFinance(current=>({...current,studentMonthly:event.target.value}))}/>
+            <label htmlFor="programme-tutor-per-class">Tutor compensation per class taught (₦)</label>
+            <input id="programme-tutor-per-class" type="number" min="0.01" max="100000000" step="0.01" required
+              value={newProgrammeFinance.perClass}
+              onChange={event=>setNewProgrammeFinance(current=>({...current,perClass:event.target.value}))}/>
+            <label htmlFor="programme-tutor-allowance">Tutor monthly data allowance (₦)</label>
+            <input id="programme-tutor-allowance" type="number" min="0" max="100000000" step="0.01" required
+              value={newProgrammeFinance.allowance}
+              onChange={event=>setNewProgrammeFinance(current=>({...current,allowance:event.target.value}))}/>
             <button type="submit" className="academic-submit" disabled={Boolean(saving) || loading}>
               <Plus size={15}/> {saving === 'programmes' ? 'Saving programme…' : 'Save programme'}
             </button>

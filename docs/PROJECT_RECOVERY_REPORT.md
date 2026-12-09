@@ -20,7 +20,7 @@ The recovery requirement remains to release only after safe production gates. PR
 
 ## 4. Completed and verified features
 
-- Q75 source and safeguards represent the ₦7,000 comprehensive monthly plan, manual student evidence review and manual tutor compensation reference without automating payment or payout.
+- The original Q75 rates are historical only. The 2026-12-09 owner decision replaces them with student and tutor terms entered per programme; applications use the selected programme fee and existing payment records remain intact. Payment review remains manual and no payout is automated.
 - Q64 role-scoped media index and search infrastructure exists in source.
 - Q72/Q73 UI/metadata work is merged; the current metadata verification script covers 36 pages.
 - PR #130 implementation commit `c6c4584` passed hosted GitHub validation run #1968 and deployed to `https://fb921f50.dli-platform-qa.pages.dev`. The public sign-in page renders, but authenticated role views remain unreviewed because QA credentials are unavailable.

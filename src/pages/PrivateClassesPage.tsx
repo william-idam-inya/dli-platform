@@ -10,7 +10,8 @@ import './PrivateClassesPage.css';
 
 type Member = {id:string;auth_user_id:string;full_name:string;role:'student'|'tutor';status:'active'};
 type Subject = {id:string;name:string;is_active:boolean};
-type Programme = {id:string;name:string};
+type Programme = {id:string;name:string;student_monthly_ngn?:number|string|null};
+type ProgrammeStudentFee = {programme_id:string;student_monthly_ngn:number|string};
 type Fee = {id:string;student_id:string;programme_id:string|null;student_name:string;billing_month:string;plan_label:string;amount_ngn:string|number;payment_status:'assigned'|'submitted'|'verified'|'rejected';created_at:string;period_starts_on:string|null;next_due_on:string|null};
 type Receipt = {id:string;fee_id:string;student_id:string;object_path:string;status:'submitted'|'verified'|'rejected';review_note:string;submitted_at:string;confirmed_credit_on:string|null};
 type Renewal = {student_id:string;last_fee_id:string;last_credit_on:string;next_due_on:string;plan_label:string;monthly_amount_ngn:string|number;state:'active'|'paused'|'completed'};
@@ -82,7 +83,7 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false}:{b
     if(!supabase||!account){setLoading(false);setError('You need a verified DLI session.');return;}
     setLoading(true);
     try {
-      const [f,r,s,b,people,topics,contracts,programmeResult]=await Promise.all([
+      const [f,r,s,b,people,topics,contracts,programmeResult,programmeTermsResult]=await Promise.all([
         (canManageFinance||isStudent)?supabase.from('private_student_fees').select('id,student_id,programme_id,student_name,billing_month,plan_label,amount_ngn,payment_status,created_at,period_starts_on,next_due_on').order('billing_month',{ascending:false}):Promise.resolve({data:[],error:null}),
         (canManageFinance||isStudent)?supabase.from('private_payment_receipts').select('id,fee_id,student_id,object_path,status,review_note,submitted_at,confirmed_credit_on').order('submitted_at',{ascending:false}):Promise.resolve({data:[],error:null}),
         supabase.from('private_class_slots').select('id,student_id,student_name,subject_id,subject_name,weekday,starts_at,ends_at,tutor_id,tutor_name,meeting_url,is_active').order('weekday').order('starts_at'),
@@ -91,8 +92,9 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false}:{b
         isStaff?supabase.from('subjects').select('id,name,is_active').eq('is_active',true).order('name'):Promise.resolve({data:[],error:null}),
         (canManageFinance||isStudent)?supabase.from('dli_tuition_renewals').select('student_id,last_fee_id,last_credit_on,next_due_on,plan_label,monthly_amount_ngn,state').order('next_due_on'):Promise.resolve({data:[],error:null}),
         isStaff?supabase.from('programmes').select('id,name').eq('is_active',true).order('name'):Promise.resolve({data:[],error:null}),
+        canManageBank?supabase.from('dli_program_tutor_compensation').select('programme_id,student_monthly_ngn'):Promise.resolve({data:[] as ProgrammeStudentFee[],error:null}),
       ]);
-      if([f,r,s,b,people,topics,contracts,programmeResult].some(x=>x.error)){
+      if([f,r,s,b,people,topics,contracts,programmeResult,programmeTermsResult].some(x=>x.error)){
         setError('Some private-class data could not be read. Check your connection and current permissions.');
       }else{
         setFees((f.data??[]) as Fee[]);
@@ -107,8 +109,21 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false}:{b
         if(linkedStudent)setStudent(previous=>previous||linkedStudent.auth_user_id);
         setSubjects((topics.data??[]) as Subject[]);
         const activeProgrammes=(programmeResult.data??[]) as Programme[];
-        setProgrammes(activeProgrammes);
-        if(!programmeId&&activeProgrammes.length)setProgrammeId(activeProgrammes[0].id);
+        const feeByProgramme=Object.fromEntries(((programmeTermsResult.data??[]) as ProgrammeStudentFee[])
+          .map(term=>[term.programme_id,term.student_monthly_ngn]));
+        const programmesWithFees=activeProgrammes.map(item=>({
+          ...item,student_monthly_ngn:feeByProgramme[item.id]??null,
+        }));
+        setProgrammes(programmesWithFees);
+        const nextProgrammeId=programmesWithFees.some(item=>item.id===programmeId)
+          ?programmeId:(programmesWithFees[0]?.id??'');
+        const nextProgrammeFee=programmesWithFees.find(item=>item.id===nextProgrammeId)?.student_monthly_ngn;
+        if(nextProgrammeId!==programmeId){
+          setProgrammeId(nextProgrammeId);
+          setAmount(String(nextProgrammeFee??''));
+        }else{
+          setAmount(previous=>previous||String(nextProgrammeFee??''));
+        }
         setError(null);
       }
     }catch{
@@ -157,8 +172,9 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false}:{b
     event.preventDefault();if(!supabase||!canManageBank)return;
     void execute('fee',async()=>{
       if(!chosenStudent||!chosenProgramme||!/^[0-9a-f-]{36}$/i.test(chosenProgramme.id)||
+         chosenProgramme.student_monthly_ngn===null||chosenProgramme.student_monthly_ngn===undefined||
          !/^\d{4}-\d{2}$/.test(month)||!/^\d+(?:\.\d{1,2})?$/.test(amount)||Number(amount)<=0||Number(amount)>100000000){
-        setError('Choose an active student, approved programme, billing month and positive NGN amount.');return;
+        setError('Choose an active student and a programme with saved financial terms, then enter a billing month and positive NGN amount.');return;
       }
       const {error:e}=await supabase!.from('private_student_fees').insert({
         student_id:chosenStudent,programme_id:chosenProgramme.id,billing_month:month+'-01',
@@ -401,14 +417,19 @@ export default function PrivateClassesPage({billingOnly=false,embedded=false}:{b
       </div>}
       <form className="academic-form private-form" onSubmit={assignFee}>
         <label htmlFor="l1-programme">Programme</label>
-        <select id="l1-programme" required value={programmeId} onChange={e=>setProgrammeId(e.target.value)}>
+        <select id="l1-programme" required value={programmeId} onChange={e=>{
+          const next=programmes.find(item=>item.id===e.target.value);
+          setProgrammeId(e.target.value);setAmount(String(next?.student_monthly_ngn??''));
+        }}>
           {programmes.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
         {!programmes.length&&!loading&&<p className="academic-empty">No active programme is available for a fee assignment.</p>}
+        {chosenProgramme?.student_monthly_ngn==null&&<p className="auth-feedback error" role="status">Add student and tutor terms in Academic Setup before assigning this programme fee.</p>}
         <label htmlFor="l1-month">Billing month</label><input type="month" id="l1-month" required value={month} onChange={e=>setMonth(e.target.value)}/>
         <label htmlFor="l1-amount">Assigned amount in naira (₦)</label><input id="l1-amount" inputMode="decimal" required
           value={amount} onChange={e=>setAmount(e.target.value)}/>
-        <button className="academic-submit" type="submit" disabled={!!busy||!chosenStudent||!chosenProgramme||loading}><Plus size={15}/> Assign programme fee to selected Student</button>
+        <p className="academic-code-hint">The amount starts from the selected programme’s saved student fee. Change it only for an approved student-specific agreement.</p>
+        <button className="academic-submit" type="submit" disabled={!!busy||!chosenStudent||!chosenProgramme||chosenProgramme.student_monthly_ngn==null||loading}><Plus size={15}/> Assign programme fee to selected Student</button>
       </form>
     </section>}
 

@@ -26,7 +26,6 @@ const statusText:Record<Request['status'],string>={
 };
 const money=(v:number|string)=>new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(Number(v));
 const managerRoles=['owner','admin','assistant_admin'];
-type CurrentStudentRate={audience_role:'student';plan_label:string;student_monthly_ngn:number|string};
 
 export default function PaidEnrollmentPage(){
  const {account,refresh:refreshAccess}=useAuth();
@@ -43,7 +42,8 @@ export default function PaidEnrollmentPage(){
  const [studentNames,setStudentNames]=useState<Record<string,string>>({});
  const [proofs,setProofs]=useState<Proof[]>([]);
  const [bank,setBank]=useState<Bank|null>(null);
- const [studentRate,setStudentRate]=useState<CurrentStudentRate|null>(null);
+ const [programmeFee,setProgrammeFee]=useState<number|null>(null);
+ const [programmeFeeState,setProgrammeFeeState]=useState<'idle'|'loading'|'ready'|'unavailable'>('idle');
  const [bankDraft,setBankDraft]=useState({bank_name:'',account_name:'',account_number:'',is_active:false});
  const [preview,setPreview]=useState<{url:string;name:string;mime:string}|null>(null);
  const previewUrl=useRef<string|null>(null);
@@ -62,7 +62,7 @@ export default function PaidEnrollmentPage(){
   if(!supabase||!account){setLoading(false);return;}
   setLoading(true);
   try{
-   const [s,r,p,b,control,rateResult]=await Promise.all([
+   const [s,r,p,b,control]=await Promise.all([
     isStudent?supabase.rpc('dli_enrolment_catalogue'):
        Promise.resolve({data:[] as CatalogueRow[],error:null}),
     supabase.from('dli_enrollment_requests')
@@ -72,13 +72,10 @@ export default function PaidEnrollmentPage(){
     (isStudent||canManageBank)?supabase.from('private_bank_details').select('bank_name,account_name,account_number,is_active').maybeSingle():
       Promise.resolve({data:null,error:null}),
     supabase.from('dli_operational_controls').select('is_enabled').eq('setting_key','paid_enrolment_open').maybeSingle(),
-    isStudent?supabase.from('dli_current_finance_rates').select('audience_role,plan_label,student_monthly_ngn')
-      .eq('audience_role','student').maybeSingle():Promise.resolve({data:null,error:null}),
    ]);
-   if([s,r,p,b,control].some(x=>x.error)||!control.data||(isStudent&&rateResult.error)){
+   if([s,r,p,b,control].some(x=>x.error)||!control.data){
     setError('The enrolment data could not be verified. Refresh before continuing.');return;
    }
-   setStudentRate((rateResult.data??null) as CurrentStudentRate|null);
    const rows=(s.data??[]) as CatalogueRow[];
    setCatalogue(rows);
    setSubjects([...new Map(rows.filter(item=>item.subject_id&&item.subject_name)
@@ -118,16 +115,35 @@ export default function PaidEnrollmentPage(){
  },[account?.id,isStudent,isManager,canManageBank]);
  useEffect(()=>()=>{if(previewUrl.current)URL.revokeObjectURL(previewUrl.current);},[]);
  useEffect(()=>{void load();},[load]);
+ useEffect(()=>{
+  let active=true;
+  setProgrammeFee(null);
+  if(!isStudent||!programme||!supabase){setProgrammeFeeState('idle');return ()=>{active=false;};}
+  setProgrammeFeeState('loading');
+  void (async()=>{
+   try{
+    const {data,error:feeError}=await supabase.rpc('dli_enrolment_programme_fee',{p_programme:programme});
+    if(!active)return;
+    if(feeError){console.error('Selected programme fee could not be verified',feeError);setProgrammeFeeState('unavailable');return;}
+    const amount=Number(data);
+    if(data===null||!Number.isFinite(amount)||amount<=0){setProgrammeFeeState('unavailable');return;}
+    setProgrammeFee(amount);setProgrammeFeeState('ready');
+   }catch(cause){
+    if(!active)return;
+    console.error('Selected programme fee lookup failed',cause);setProgrammeFeeState('unavailable');
+   }
+  })();
+  return ()=>{active=false;};
+ },[isStudent,programme]);
  const current=requests.find(r=>r.status==='awaiting_payment'||r.status==='submitted'||r.status==='approved'||r.status==='rejected');
  const pendingCount=requests.filter(r=>r.status==='submitted').length;
- const monthlyRate=studentRate?Number(studentRate.student_monthly_ngn):null;
  const programmes=programmeChoices(catalogue);
  const levels=levelChoices(catalogue,programme);
  const eligibleSubjects=subjectChoices(catalogue,programme,level);
  async function submit(event:FormEvent<HTMLFormElement>){
   event.preventDefault();
   if(!supabase||busy||!isStudent||account?.hasStudentAccess===true||applicationsOpen!==true)return;
-  if(monthlyRate===null||!Number.isFinite(monthlyRate)){setError('The current approved student fee could not be verified. Please refresh before applying.');return;}
+  if(programmeFeeState!=='ready'||programmeFee===null){setError('The selected programme does not have student fee terms yet. Contact DLI administration before applying.');return;}
   if(studentProfileReady!==true){setError('Complete your school, class and location in My profile before applying.');return;}
   if(!programme||!level||!validSubjectSelection(catalogue,programme,level,selected)){
     setError('Choose a valid programme, academic level and 1–6 matching subjects.');return;
@@ -317,9 +333,10 @@ export default function PaidEnrollmentPage(){
     </p>}
     <label htmlFor="upgrade-plan">Plan</label>
     <select id="upgrade-plan" value={plan} onChange={e=>setPlan(e.target.value)}>
-      {plans.map(p=><option key={p.id} value={p.id}>{studentRate?.plan_label??p.name} · {monthlyRate===null?'Rate unavailable':money(monthlyRate)+'/month'}</option>)}
+      {plans.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
     </select>
-    <strong>Monthly learner fee: {monthlyRate===null?'Unavailable':money(monthlyRate)}</strong>
+    <strong>Monthly learner fee: {programmeFeeState==='ready'&&programmeFee!==null?money(programmeFee):programmeFeeState==='loading'?'Checking selected programme…':'Shown after you select a programme'}</strong>
+    {programme&&programmeFeeState==='unavailable'&&<p className="auth-feedback error" role="status">This programme has no student financial terms yet. Contact DLI administration before applying.</p>}
     <div className="upgrade-programme-details">
      <h3>Programme timetable</h3>
      <ul>
@@ -346,9 +363,9 @@ export default function PaidEnrollmentPage(){
     <div className="upgrade-subjects">{eligibleSubjects.map(s=><label key={s.id}>
        <input type="checkbox" checked={selected.includes(s.id)} onChange={()=>toggle(s.id)}/>{s.name}
     </label>)}</div>
-    {!catalogue.length&&!loading&&<p className="academic-empty" role="status">No available academic courses. DLI administration must configure active Programme → Academic Level → Subjects and corresponding courses under Academic Setup.</p>}
+    {!catalogue.length&&!loading&&<p className="academic-empty" role="status">No programme is open for applications yet. DLI administration must configure its active academic courses and current financial terms.</p>}
     {Boolean(programme&&level&&!eligibleSubjects.length)&&<p className="academic-empty">No active subjects are configured for this academic level.</p>}
-    <button className="academic-submit" type="submit" disabled={busy||loading||studentProfileReady!==true||applicationsOpen!==true||monthlyRate===null||!Number.isFinite(monthlyRate)||!programme||!level||!selected.length}>
+    <button className="academic-submit" type="submit" disabled={busy||loading||studentProfileReady!==true||applicationsOpen!==true||programmeFeeState!=='ready'||programmeFee===null||!programme||!level||!selected.length}>
       <BookOpen size={16}/> Submit enrolment application
     </button>
    </form>

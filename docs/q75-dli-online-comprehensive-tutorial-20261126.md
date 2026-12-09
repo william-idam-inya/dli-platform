@@ -1,5 +1,7 @@
 # Q75 — DLI-ONLINE comprehensive tutorial directives (26 November 2026)
 
+**Current status (2026-12-09):** This file records the original rates and implementation. The owner has since replaced fixed student and tutor rates with explicit per-programme terms entered by Admin. The old figures below are historical only, not current prices. Current terms are configured in Academic Setup; see `20261209034539_programme_scoped_financial_terms.sql`.
+
 ## Verified before this change
 
 - Production Pages was serving `main` at Q73 (`7798d45f546ae6b509040ec1bcbd031c13baccb3`) and is connected to the production Supabase project.
@@ -8,7 +10,7 @@
 - The new application RPC priced three legacy plans at ₦15,000, ₦25,000 and ₦35,000. Student payment and Tutor payout evidence/review use separate manual workflows.
 - Existing academic, quiz, lesson-resource, assignment/submission, attendance, role and class-link features exist. Their operation still depends on real class assignments, content and authorised accounts.
 
-## Implemented in source
+## Original implementation captured here (historical, not current)
 
 - New paid applications use one `dli_online_comprehensive` offer at ₦7,000 monthly, enforced in the server-side RPC. New applications for the three legacy plans are rejected. Historical plan references and any existing application records are preserved.
 - The application UI presents the start date, WAT class window, Friday assessment, Saturday free classes, shared and simultaneous subject tracks, proposed two-hour subject allocation, rotating video/quiz cadence and tutor assessment requirements.
@@ -17,7 +19,7 @@
 - Legacy paid plan cards remain available and are labelled as historical references. The timetable proposal is explicitly subject to administrative configuration/review.
 - Q75 source guard is part of local prebuild and GitHub validation.
 
-## Release gates and unresolved operations
+## Release gates and unresolved operations recorded at the time
 
 - Apply migration in development first; verify the new RPC accepts only the current plan and prices it at ₦7,000, with no bypass of role, programme/subject validation, duplicate-active-application check, audit, or closed admission control.
 - Confirm Q75 source on a QA preview against development Supabase before promoting. Production deployment must target the existing `main` Pages project and production Supabase reference only.

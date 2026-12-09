@@ -2,7 +2,7 @@
 
 **Source:** User-provided *DLI Paid Learning Plans* (Detailed Learning Institute – Online), 2 pages, received 11 November 2026.
 
-**Status:** A structured, read-only copy of the document's figures has been added to the restricted Finance page. This **does not** enable billing, invoicing, collection, bank transfers, receipts, tutor payouts, or student-facing pricing. No production environment or database record was changed.
+**Status:** Historical reference only. These figures are not current programme prices and are not shown as student-facing pricing. On 2026-12-09 the owner directed that Admin enter student fees and tutor terms per programme, replacing all platform-wide prefilled amounts. The archived source figures remain for historical traceability; they do not enable billing, collection, transfers or payouts.
 
 ## Rates extracted from the source
 

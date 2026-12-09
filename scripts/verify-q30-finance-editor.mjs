@@ -9,13 +9,13 @@ const enrollment=read('src/pages/PaidEnrollmentPage.tsx');
 const privateClasses=read('src/pages/PrivateClassesPage.tsx');
 const payroll=read('src/pages/TutorPayrollPage.tsx');
 const plans=JSON.parse(read('src/data/paidLearningPlans.json'));
-const policy=read('supabase/migrations/20261207110344_finance_role_privacy_and_current_rates.sql');
+const programmeTerms=read('supabase/migrations/20261209034539_programme_scoped_financial_terms.sql');
 
 assert.ok(finance.includes('if(isStudent)return')&&finance.includes('if(isTutor)return <TutorPayrollPage/>'),
  'Student and tutor finance pages must remain role-specific');
-assert.ok(enrollment.includes("from('dli_current_finance_rates')")&&enrollment.includes('student_monthly_ngn')&&
- enrollment.includes("rpc('dli_apply_paid_v2'"),
- 'Student fees must come from approved current rates and the guarded application workflow');
+assert.ok(!enrollment.includes("from('dli_current_finance_rates')")&&
+ enrollment.includes("rpc('dli_enrolment_programme_fee'")&&enrollment.includes("rpc('dli_apply_paid_v2'"),
+ 'Student fees must come from the selected programme and guarded application workflow');
 assert.ok(privateClasses.includes("const roleStaff=new Set(['owner','admin','assistant_admin'])")&&
  privateClasses.includes('Student\'s individual billing record')&&
  privateClasses.includes('Assigned amount in naira (₦)')&&
@@ -29,9 +29,12 @@ assert.ok(payroll.includes("account?.role==='tutor'")&&
  payroll.includes('No programme has been assigned to you yet. Programme compensation will appear here when DLI assigns you to a class.'),
  'Tutor compensation must be shown only for the tutor’s own programme assignments');
 assert.ok(plans.plans.find(p=>p.id==='group_5_science')?.name==='Group of 5 Students');
-assert.ok(policy.includes("'student'," )&&policy.includes('7000')&&policy.includes('5000')&&policy.includes('2000'),
- 'Approved baseline finance terms must remain in the role-scoped policy');
+assert.ok(programmeTerms.includes('dli_admin_create_programme_with_terms')&&
+ programmeTerms.includes('delete from public.dli_program_tutor_compensation')&&
+ programmeTerms.includes('drop table public.dli_current_finance_rates')&&
+ programmeTerms.includes('student_monthly_ngn'),
+ 'Finance terms must be saved per programme with no global defaults');
 assert.ok(!finance.includes('<PaidPlanSettings/>')&&
  !existsSync(new URL('../src/components/PaidPlanSettings.tsx',import.meta.url)),
  'Do not reintroduce the retired client-side historical price editor');
-console.log('Q30 assigned student fees, role-specific tutor terms, approved baseline rates and retired price-editor safeguards verified.');
+console.log('Q30 assigned student fees, role-specific tutor terms, programme pricing and retired price-editor safeguards verified.');

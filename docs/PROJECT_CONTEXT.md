@@ -22,7 +22,7 @@ Last recovered: 2026-12-06 (Africa/Lagos). The repository is the technical sourc
 
 ## Product decisions that must remain configurable or unresolved
 
-The Q75 directive establishes a ₦7,000 monthly comprehensive JAMB/WAEC/NECO access offer; tutor compensation reference of ₦5,000 per class taught plus ₦2,000 monthly data allowance; an intended start date of 2026-12-01; Tue/Wed/Fri 7–10 PM WAT sessions, a one-hour Friday assessment and free Saturday classes; shared English/Physics/Chemistry with separate Mathematics/Biology tracks; daily past-question video and five-question quiz rotation; and tutor theory/practical/LIVEBOARD assessment. These values and activities are recorded in [the Q75 tutorial record](q75-dli-online-comprehensive-tutorial-20261126.md).
+The original Q75 directive specified a ₦7,000 monthly student fee and tutor compensation of ₦5,000 per class plus a ₦2,000 monthly data allowance. The owner superseded those fixed rates on 2026-12-09: current prices and compensation must be entered explicitly for each programme, with no platform-wide default. The Q75 values remain historical only. Its schedule proposal, activity rotation, shared/separate subject tracks and tutor assessment requirements remain in [the Q75 tutorial record](q75-dli-online-comprehensive-tutorial-20261126.md).
 
 Q75 explicitly leaves the definition of “one class taught”, payment timing, subject allocation hours, final schedule, separate meeting links, session staffing, published content and LIVEBOARD assessment setup unresolved. Do not turn proposals into defaults or payroll rules. Paid admission remains closed until the authorised operational review is complete.
 
