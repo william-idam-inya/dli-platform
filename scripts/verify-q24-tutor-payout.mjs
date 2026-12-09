@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const migration=read('supabase/migrations/20261207110344_finance_role_privacy_and_current_rates.sql');
-const programmeTerms=read('supabase/migrations/20261209103000_programme_scoped_financial_terms.sql');
+const programmeTerms=read('supabase/migrations/20261209034539_programme_scoped_financial_terms.sql');
 const finance=read('src/pages/FinancePage.tsx');
 const payroll=read('src/pages/TutorPayrollPage.tsx');
 const enrolment=read('src/pages/PaidEnrollmentPage.tsx');

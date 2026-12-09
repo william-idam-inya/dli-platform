@@ -9,7 +9,7 @@ const enrollment=read('src/pages/PaidEnrollmentPage.tsx');
 const privateClasses=read('src/pages/PrivateClassesPage.tsx');
 const payroll=read('src/pages/TutorPayrollPage.tsx');
 const plans=JSON.parse(read('src/data/paidLearningPlans.json'));
-const programmeTerms=read('supabase/migrations/20261209103000_programme_scoped_financial_terms.sql');
+const programmeTerms=read('supabase/migrations/20261209034539_programme_scoped_financial_terms.sql');
 
 assert.ok(finance.includes('if(isStudent)return')&&finance.includes('if(isTutor)return <TutorPayrollPage/>'),
  'Student and tutor finance pages must remain role-specific');

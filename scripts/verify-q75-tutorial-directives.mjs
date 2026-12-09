@@ -6,7 +6,7 @@ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const enrol=read('src/pages/PaidEnrollmentPage.tsx');
 const finance=read('src/pages/FinancePage.tsx');
 const tutor=read('src/pages/TutorPayrollPage.tsx');
-const migration=read('supabase/migrations/20261209103000_programme_scoped_financial_terms.sql');
+const migration=read('supabase/migrations/20261209034539_programme_scoped_financial_terms.sql');
 const originalFinance=read('supabase/migrations/20261207110344_finance_role_privacy_and_current_rates.sql');
 const legacy=JSON.parse(read('src/data/paidLearningPlans.json'));
 const original=read('supabase/migrations/20261126110000_stage_q75_dli_online_comprehensive_tutorial.sql');

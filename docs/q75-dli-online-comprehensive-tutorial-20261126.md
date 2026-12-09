@@ -1,6 +1,6 @@
 # Q75 — DLI-ONLINE comprehensive tutorial directives (26 November 2026)
 
-**Current status (2026-12-09):** This file records the original rates and implementation. The owner has since replaced fixed student and tutor rates with explicit per-programme terms entered by Admin. The old figures below are historical only, not current prices. Current terms are configured in Academic Setup; see `20261209103000_programme_scoped_financial_terms.sql`.
+**Current status (2026-12-09):** This file records the original rates and implementation. The owner has since replaced fixed student and tutor rates with explicit per-programme terms entered by Admin. The old figures below are historical only, not current prices. Current terms are configured in Academic Setup; see `20261209034539_programme_scoped_financial_terms.sql`.
 
 ## Verified before this change
 
